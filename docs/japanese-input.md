@@ -1,5 +1,7 @@
 # Japanese keyboard and input
 
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+
 Japanese, Chinese and Korean input run inside Omarchy through Fcitx5. macOS IME
 composition is not forwarded into Linux; use the guest's input method while the
 VM is focused.
@@ -40,8 +42,7 @@ With JIS keys:
 
 ## Verification
 
-`make test-guest` covers the hotkey edit, its once-only marker and the
-Chromium flag file.
+The Arch-era guest tests covered the hotkey edit, its once-only marker and the Chromium flag file; they were removed with the Arch guest.
 
 For runtime verification, use a disposable guest. The QMP `input-send-event`
 command can send `lang1` and `lang2`, which reach virtio-keyboard as Linux 122

@@ -1,12 +1,13 @@
 # Docs
 
-How Try Omarchy works, for contributors. User guides are in the [manual](../manual/README.md).
+How Try Nixos works, for contributors. User guides are in the [manual](../manual/README.md).
 
 ## How it works
 
 - [Architecture](architecture.md)
-- Guest specifics: [Ghostty](ghostty.md), [Japanese input](japanese-input.md), [Touch ID for 1Password](onepassword-touch-id.md)
+- Guest specifics: [Try Nixos roadmap](nixos-roadmap.md), [guest README](../guest/README.md), [Arch-era guest integration documents](#deferred-arch-era-guest-integrations)
 - [App updates](app-updates.md) and [integration updates](integration-updates.md)
+- [The VM kit and run mode](vm-kit.md): how another app embeds and runs the VM
 - Integrations:
   - [audio continuity](audio-continuity.md)
   - [camera notch](camera-notch.md)
@@ -28,6 +29,15 @@ How Try Omarchy works, for contributors. User guides are in the [manual](../manu
 - [Performance](performance.md)
 - [Runtime validation](runtime-validation.md)
 - [Releasing](releasing.md)
-- [Shell plan](shell-plan.md): the design record behind the move to stock Omarchy
 - [One app plan](one-app.md): Omarchy Installer as the one app, with Install and Try modes, on the kit this repository builds
-- [The VM kit and run mode](vm-kit.md): how another app embeds and runs the VM
+
+## Deferred Arch-era guest integrations
+
+The following documents describe integrations or design records from the Arch/Omarchy guest. They are not implemented in the current minimal NixOS guest yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+
+- [Ghostty](ghostty.md)
+- [Japanese input](japanese-input.md)
+- [Touch ID for 1Password](onepassword-touch-id.md)
+- [Shell plan](shell-plan.md): design record behind the move to stock Omarchy
+- [Known VM issues](vm-issues.md)
+- [Runtime validation](runtime-validation.md)

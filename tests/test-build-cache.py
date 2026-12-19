@@ -37,20 +37,26 @@ FAKE_FACTORY = textwrap.dedent(
     def write_fake_factory(output, label):
         output.mkdir(parents=True, exist_ok=True)
         disk = f"disk {label}\n".encode()
-        (output / "omarchy-aarch64-edge.img.zst").write_bytes(disk)
+        (output / "try-nixos-aarch64.img.zst").write_bytes(disk)
         factory = {
-            "format": 1, "kind": "upstream-shell-factory", "boot": "uefi-limine",
-            "compressed": {"path": "omarchy-aarch64-edge.img.zst", "sha256": hashlib.sha256(disk).hexdigest()},
+            "format": 1, "kind": "try-nixos-factory", "platform": "aarch64",
+            "boot": "uefi-systemd-boot", "nixos": "26.11",
+            "nixpkgs_revision": "d33083e70a19ddc785e800fe616d5458c4651efb",
+            "built": "2026-12-19T00:00:00Z",
+            "disk": {
+                "path": "try-nixos-aarch64.img", "bytes": 4096,
+                "sha256": hashlib.sha256(b"uncompressed " + disk).hexdigest(),
+            },
+            "compressed": {
+                "path": "try-nixos-aarch64.img.zst",
+                "sha256": hashlib.sha256(disk).hexdigest(),
+            },
         }
         (output / "factory.json").write_text(json.dumps(factory) + "\n")
-        (output / "packages.txt").write_text(f"omarchy {label}\n")
-        (output / "unavailable.txt").write_text("")
-        names = ["factory.json", "omarchy-aarch64-edge.img.zst", "packages.txt", "unavailable.txt"]
+        names = ["factory.json", "try-nixos-aarch64.img.zst"]
         (output / "SHA256SUMS").write_text("".join(
             f"{hashlib.sha256((output / name).read_bytes()).hexdigest()}  {name}\n" for name in names
         ))
-        (output / "packages").mkdir(exist_ok=True)
-        (output / "packages/try-omarchy-0.1.0-1-aarch64.pkg.tar.zst").write_text(label)
     """
 )
 
@@ -77,12 +83,12 @@ FAKE_GUEST_BUILDER = FAKE_FACTORY + textwrap.dedent(
 
 
 class BuildCacheTests(unittest.TestCase):
-    def test_app_fingerprint_tracks_the_bundled_package_and_firmware(self) -> None:
+    def test_app_fingerprint_tracks_the_bundled_image_and_firmware(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            package = root / "dist/guest/packages/try-omarchy-0.1.0-1-aarch64.pkg.tar.zst"
+            image = root / "dist/guest/try-nixos-aarch64.img.zst"
             firmware = root / "macos/.build/firmware/edk2-aarch64-code.fd"
-            for path in (package, firmware):
+            for path in (image, firmware):
                 path.parent.mkdir(parents=True)
                 path.write_text("initial\n")
             for path in build_cache.component_files(root, "app"):
@@ -93,7 +99,7 @@ class BuildCacheTests(unittest.TestCase):
                     patch.object(build_cache, "build_version", return_value={}), \
                     patch.object(build_cache, "app_external_files", return_value=[]):
                 previous = build_cache.fingerprint(root, "app", ["build-app"])
-                for path in (package, firmware):
+                for path in (image, firmware):
                     path.write_text("updated\n")
                     current = build_cache.fingerprint(root, "app", ["build-app"])
                     self.assertNotEqual(previous, current, path.name)
@@ -130,12 +136,11 @@ class BuildCacheTests(unittest.TestCase):
             stderr=subprocess.STDOUT,
             text=True,
         ).stdout
-        package = dry_run.index(" guest-package --")
+        self.assertNotIn("guest-package", dry_run)
         guest = dry_run.index(" guest --")
         runtime = dry_run.index(" runtime --")
         app = dry_run.index(" app --")
-        self.assertLess(package, guest)
-        self.assertIn("--factory-only", dry_run[guest:runtime])
+        self.assertIn('guest/build.sh" --output', dry_run[guest:runtime])
         self.assertIn('OMARCHY_DOWNLOAD_CACHE="' + str(REPOSITORY / ".build/downloads") + '"', dry_run)
         self.assertLess(guest, runtime)
         self.assertLess(runtime, app)
@@ -152,7 +157,7 @@ class BuildCacheTests(unittest.TestCase):
             stderr=subprocess.STDOUT,
             text=True,
         ).stdout
-        self.assertEqual(4, forced.count('OMARCHY_FORCE_BUILD="1"'))
+        self.assertEqual(3, forced.count('OMARCHY_FORCE_BUILD="1"'))
         self.assertIn("stage-uefi-firmware.sh", forced)
 
         invalid_release = subprocess.run(
@@ -210,13 +215,15 @@ class BuildCacheTests(unittest.TestCase):
     def test_guest_fingerprint_tracks_build_inputs_but_not_documentation(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            (root / "guest/package/tests").mkdir(parents=True)
-            (root / "guest/package/__pycache__").mkdir(parents=True)
+            (root / "guest/nixos/tests").mkdir(parents=True)
+            (root / "guest/nixos/__pycache__").mkdir(parents=True)
             (root / "guest/build.sh").write_text("one\n")
+            (root / "guest/nixos/configuration.nix").write_text("first config\n")
+            (root / "guest/nixos/flake.lock").write_text("{}\n")
             (root / "LICENSE").write_text("license\n")
-            (root / "guest/package/README.md").write_text("first docs\n")
-            (root / "guest/package/tests/example.py").write_text("first test\n")
-            bytecode = root / "guest/package/__pycache__/helper.pyc"
+            (root / "guest/nixos/README.md").write_text("first docs\n")
+            (root / "guest/nixos/tests/example.py").write_text("first test\n")
+            bytecode = root / "guest/nixos/__pycache__/helper.pyc"
             bytecode.write_bytes(b"first transient bytecode\n")
             command = [
                 str(root / "guest/build.sh"),
@@ -225,52 +232,21 @@ class BuildCacheTests(unittest.TestCase):
             ]
 
             original = build_cache.fingerprint(root, "guest", command)
-            (root / "guest/package/README.md").write_text("second docs\n")
-            (root / "guest/package/tests/example.py").write_text("second test\n")
+            (root / "guest/nixos/README.md").write_text("second docs\n")
+            (root / "guest/nixos/tests/example.py").write_text("second test\n")
             bytecode.write_bytes(b"second transient bytecode\n")
             self.assertEqual(original, build_cache.fingerprint(root, "guest", command))
 
+            (root / "guest/nixos/configuration.nix").write_text("second config\n")
+            after_config = build_cache.fingerprint(root, "guest", command)
+            self.assertNotEqual(original, after_config)
+            (root / "guest/nixos/flake.lock").write_text('{"locked": true}\n')
+            after_lock = build_cache.fingerprint(root, "guest", command)
+            self.assertNotEqual(after_config, after_lock)
             (root / "guest/build.sh").write_text("two\n")
             self.assertNotEqual(
-                original, build_cache.fingerprint(root, "guest", command)
+                after_lock, build_cache.fingerprint(root, "guest", command)
             )
-
-    def test_a_package_change_rebuilds_the_package_not_the_factory(self) -> None:
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
-            recipe = root / "guest/package/try-omarchy/PKGBUILD"
-            script = root / "guest/package/try-omarchy/files/usr/lib/try-omarchy/menu-entries"
-            console = root / "guest/package/try-omarchy/files/etc/limine-entry-tool.d/50-console.conf"
-            initramfs = root / "guest/package/try-omarchy/files/etc/mkinitcpio.conf.d/90-vm.conf"
-            for path in (recipe, script, console, initramfs, root / "guest/factory/build-image.sh"):
-                path.parent.mkdir(parents=True, exist_ok=True)
-            recipe.write_text("pkgrel=1\ndepends=(\n  'bash'\n)\noptdepends=(\n  'wf-recorder: x'\n)\n")
-            script.write_text("one\n")
-            console.write_text("console=hvc0\n")
-            initramfs.write_text("MODULES+=(virtio_gpu)\n")
-            (root / "guest/factory/build-image.sh").write_text("factory\n")
-            (root / "LICENSE").write_text("license\n")
-            factory = [str(root / "guest/build.sh"), "--factory-only"]
-            package = [str(root / "guest/package/build.sh")]
-            factory_before = build_cache.fingerprint(root, "guest", factory)
-            package_before = build_cache.fingerprint(root, "guest-package", package)
-
-            # Package contents and a release bump reach VMs through the app.
-            script.write_text("two\n")
-            recipe.write_text(recipe.read_text().replace("pkgrel=1", "pkgrel=2"))
-            self.assertEqual(factory_before, build_cache.fingerprint(root, "guest", factory))
-            self.assertNotEqual(package_before, build_cache.fingerprint(root, "guest-package", package))
-
-            # What the factory bakes in: the boot image's command line and
-            # initramfs, and the dependencies it installs.
-            console.write_text("console=hvc0 quiet\n")
-            after_console = build_cache.fingerprint(root, "guest", factory)
-            self.assertNotEqual(factory_before, after_console)
-            initramfs.write_text("MODULES+=(virtio_gpu virtio_input)\n")
-            after_initramfs = build_cache.fingerprint(root, "guest", factory)
-            self.assertNotEqual(after_console, after_initramfs)
-            recipe.write_text(recipe.read_text().replace("'wf-recorder: x'", "'wf-recorder: x'\n  'mpv: y'"))
-            self.assertNotEqual(after_initramfs, build_cache.fingerprint(root, "guest", factory))
 
     def test_pinned_downloads_are_kept_and_verified(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -314,12 +290,7 @@ class BuildCacheTests(unittest.TestCase):
                 snapshot, build_cache.validate_guest(root, {"outputs": snapshot})
             )
 
-            # Rebuilding only the package keeps the factory current.
-            package = next((output / "packages").iterdir())
-            package.write_text("rebuilt package")
-            self.assertEqual(snapshot, build_cache.validate_guest(root, {"outputs": snapshot}))
-
-            artifact = output / "omarchy-aarch64-edge.img.zst"
+            artifact = output / "try-nixos-aarch64.img.zst"
             metadata = artifact.stat()
             os.utime(artifact, ns=(metadata.st_atime_ns, metadata.st_mtime_ns + 1))
             with self.assertRaisesRegex(build_cache.CacheError, "metadata changed"):
@@ -327,14 +298,18 @@ class BuildCacheTests(unittest.TestCase):
 
             artifact.write_bytes(b"other disk\n")
             with self.assertRaisesRegex(build_cache.CacheError, "SHA256SUMS|checksum"):
-                namespace_sums = (output / "SHA256SUMS").read_text()
-                (output / "SHA256SUMS").write_text(namespace_sums.replace(
-                    namespace_sums.split()[2], "0" * 64, 1))
                 build_cache.validate_guest(root, None)
 
             namespace["write_fake_factory"](output, "two")
-            (package.parent / "try-omarchy-0.1.0-2-aarch64.pkg.tar.zst").write_text("second")
-            with self.assertRaisesRegex(build_cache.CacheError, "exactly one try-omarchy package"):
+            (output / "packages").mkdir()
+            with self.assertRaisesRegex(build_cache.CacheError, "missing or unexpected"):
+                build_cache.validate_guest(root, None)
+
+            (output / "packages").rmdir()
+            factory = json.loads((output / "factory.json").read_text())
+            factory["kind"] = "upstream-shell-factory"
+            (output / "factory.json").write_text(json.dumps(factory) + "\n")
+            with self.assertRaisesRegex(build_cache.CacheError, "identity is invalid"):
                 build_cache.validate_guest(root, None)
 
     def test_app_validation_requires_packaged_icon(self) -> None:
@@ -345,7 +320,7 @@ class BuildCacheTests(unittest.TestCase):
                 "Contents/MacOS/omarchy-vm-helper",
                 "Contents/Resources/runtime/bin/Try Omarchy",
                 "Contents/Resources/guest/factory.json",
-                "Contents/Resources/guest/omarchy-aarch64-edge.img.zst",
+                "Contents/Resources/guest/try-nixos-aarch64.img.zst",
                 "Contents/Resources/firmware/edk2-aarch64-code.fd",
             ):
                 path = app / relative
@@ -363,7 +338,7 @@ class BuildCacheTests(unittest.TestCase):
             for relative in (
                 "macos/Info.plist", "LICENSE", ".build/state/guest.json",
                 ".build/state/runtime.json", "dist/guest/factory.json",
-                "dist/guest/SHA256SUMS",
+                "dist/guest/SHA256SUMS", "dist/guest/try-nixos-aarch64.img.zst",
                 *(f"macos/.build/qemu-gpu-runtime/{name}" for name in build_cache.RUNTIME_FILES),
             ):
                 path = root / relative
@@ -449,7 +424,7 @@ class BuildCacheTests(unittest.TestCase):
             invoke(force=True)
             self.assertEqual("3", (root / "build-count").read_text().strip())
 
-            with (root / "dist/guest/omarchy-aarch64-edge.img.zst").open("ab") as stream:
+            with (root / "dist/guest/try-nixos-aarch64.img.zst").open("ab") as stream:
                 stream.write(b"tampered")
             invoke()
             self.assertEqual("4", (root / "build-count").read_text().strip())

@@ -2,21 +2,21 @@ import Foundation
 import Testing
 @testable import OmarchyVMHelper
 
-@Suite("Upstream-shell guest status")
+@Suite("NixOS guest status")
 struct ShellGuestStatusTests {
     @Test("a protocol 1 report decodes")
     func decodesReport() throws {
-        let line = #"{"channel":"edge","kernel":{"installed":"7.2.8-11","running":"7.2.8-11-omarchy"},"omarchy":"4.0.0.r7024.g246f33a-1","package":"0.1.0-1","protocol":1}"#
+        let line = #"{"generation":42,"kernel":{"installed":"6.12.1","running":"6.12.1"},"nixos":"26.11","protocol":1}"#
         let report = try ShellGuestReport.decode(Data(line.utf8))
-        #expect(report.package == "0.1.0-1")
-        #expect(report.channel == "edge")
-        #expect(report.kernel?.running == "7.2.8-11-omarchy")
-        #expect(report.install == nil)
+        #expect(report.nixos == "26.11")
+        #expect(report.generation == 42)
+        #expect(report.kernel?.running == "6.12.1")
+        #expect(report.kernel?.installed == "6.12.1")
     }
 
     @Test("a newer guest protocol with unknown fields still decodes")
     func toleratesNewerGuests() throws {
-        let line = #"{"protocol":2,"package":"0.2.0-1","future":{"anything":true}}"#
+        let line = #"{"protocol":2,"nixos":"26.11","future":{"anything":true}}"#
         #expect(try ShellGuestReport.decode(Data(line.utf8)).protocol == 2)
     }
 
@@ -26,16 +26,11 @@ struct ShellGuestStatusTests {
         #expect(throws: (any Error).self) { try ShellGuestReport.decode(Data("{".utf8)) }
         #expect(throws: (any Error).self) { try ShellGuestReport.decode(Data(#"{"protocol":0}"#.utf8)) }
         #expect(throws: (any Error).self) {
-            try ShellGuestReport.decode(Data(#"{"protocol":1,"package":"a\nb"}"#.utf8))
+            try ShellGuestReport.decode(Data(#"{"protocol":1,"nixos":"a\nb"}"#.utf8))
         }
-    }
-
-    @Test("package versions compare numerically, then by release")
-    func comparesVersions() {
-        #expect(PacmanVersion.compare("0.1.0-1", "0.1.0-1") == .orderedSame)
-        #expect(PacmanVersion.compare("0.1.0-1", "0.1.0-2") == .orderedAscending)
-        #expect(PacmanVersion.compare("0.10.0-1", "0.9.0-1") == .orderedDescending)
-        #expect(PacmanVersion.compare("1.0.0-1", "0.99.9-9") == .orderedDescending)
+        #expect(throws: (any Error).self) {
+            try ShellGuestReport.decode(Data(#"{"protocol":1,"generation":0}"#.utf8))
+        }
     }
 
     @Test("the status record round-trips")
@@ -46,46 +41,37 @@ struct ShellGuestStatusTests {
         let url = directory.appendingPathComponent("guest-status.json")
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
-        let report = try ShellGuestReport.decode(Data(#"{"protocol":1,"package":"0.1.0-1"}"#.utf8))
+        let report = try ShellGuestReport.decode(Data(#"{"protocol":1,"nixos":"26.11","generation":7}"#.utf8))
         try encoder.encode(ShellGuestStatusRecord(receivedAt: Date(), report: report)).write(to: url)
         #expect(ShellGuestStatusRecord.read(url)?.report == report)
     }
 }
 
-@Suite("Upstream-shell start menu row")
+@Suite("NixOS start menu row")
 struct ShellGuestPresentationTests {
     private func record(_ json: String) throws -> ShellGuestStatusRecord {
         ShellGuestStatusRecord(receivedAt: Date(), report: try ShellGuestReport.decode(Data(json.utf8)))
     }
 
-    @Test("package names yield their version")
-    func packageNames() {
-        #expect(ShellGuestPresentation.packageVersion(fileName: "try-omarchy-0.1.0-1-aarch64.pkg.tar.zst") == "0.1.0-1")
-        #expect(ShellGuestPresentation.packageVersion(fileName: "other-0.1.0-1-aarch64.pkg.tar.zst") == nil)
+    @Test("a report shows the release, generation and kernel")
+    func presentsReport() throws {
+        let value = ShellGuestPresentation.make(record: try record(
+            #"{"protocol":1,"nixos":"26.11","generation":42,"kernel":{"running":"6.12.1","installed":"6.12.1"}}"#
+        ))
+        #expect(value.lines == ["NixOS 26.11", "Generation 42", "Kernel 6.12.1"])
     }
 
-    @Test("a guest behind the bundled package shows the pending update")
-    func pendingUpdate() throws {
-        let value = ShellGuestPresentation.make(
-            record: try record(#"{"protocol":1,"omarchy":"4.0.0-1","channel":"edge","package":"0.1.0-1"}"#),
-            bundledPackage: "0.2.0-1")
-        #expect(!value.isCurrent)
-        #expect(value.lines == ["Omarchy 4.0.0-1 · edge", "Integrations 0.1.0-1 → 0.2.0-1 next launch"])
+    @Test("an installed kernel waiting for the next boot is named")
+    func presentsPendingKernel() throws {
+        let value = ShellGuestPresentation.make(record: try record(
+            #"{"protocol":1,"nixos":"26.11","generation":42,"kernel":{"running":"6.12.1","installed":"6.13.0"}}"#
+        ))
+        #expect(value.lines.last == "Kernel 6.12.1 → 6.13.0 next boot")
     }
 
-    @Test("a current or newer guest is current; no report yet is neutral")
-    func current() throws {
-        #expect(ShellGuestPresentation.make(
-            record: try record(#"{"protocol":1,"package":"0.3.0-1"}"#), bundledPackage: "0.2.0-1").isCurrent)
-        #expect(ShellGuestPresentation.make(record: nil, bundledPackage: "0.2.0-1").isCurrent)
-    }
-
-    @Test("a failed install is reported")
-    func failedInstall() throws {
-        let value = ShellGuestPresentation.make(
-            record: try record(#"{"protocol":1,"package":"0.1.0-1","install":{"requested":"x","result":"failed","message":"offline"}}"#),
-            bundledPackage: "0.1.0-1")
-        #expect(!value.isCurrent)
-        #expect(value.lines.last == "Integration update failed: offline")
+    @Test("a missing report or empty report has neutral text")
+    func missing() throws {
+        #expect(ShellGuestPresentation.make(record: nil).lines == ["Versions appear after NixOS starts"])
+        #expect(ShellGuestPresentation.make(record: try record(#"{"protocol":1}"#)).lines == ["No version reported"])
     }
 }

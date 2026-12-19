@@ -582,9 +582,7 @@ final class StartMenuWindow: NSObject, NSWindowDelegate {
             ShellGuestStatusRecord.read($0.appendingPathComponent("shell/guest-status.json"))
         }
         state.guestReported = record?.report != nil
-        state.guest = ShellGuestPresentation.make(
-            record: record, bundledPackage: ShellGuestPresentation.bundledPackageVersion()
-        )
+        state.guest = ShellGuestPresentation.make(record: record)
 
         state.firstBootCompleted = firstBootCompleted()
         state.immersive = immersiveMode()

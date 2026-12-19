@@ -17,7 +17,6 @@ ROOT = Path(__file__).resolve().parents[2]
 PATCH = ROOT / "macos/patches/qemu-cocoa-guest-layout.patch"
 BUILDER = ROOT / "macos/build-qemu-gpu-runtime.sh"
 LAUNCHER = ROOT / "macos/run-qemu-gpu.sh"
-REPORTER = ROOT / "guest/package/try-omarchy/files/usr/lib/try-omarchy/display-report"
 
 
 def added() -> str:
@@ -44,7 +43,6 @@ class CocoaGuestLayoutTests(unittest.TestCase):
         self.assertIn("nr=9,chardev=omarchy-display-layout,name=dev.tryomarchy.display", launcher)
         self.assertIn("export TRYOMARCHY_DISPLAY_SOCKET=$display_socket", launcher)
         self.assertIn('getenv("TRYOMARCHY_DISPLAY_SOCKET")', added())
-        self.assertIn("/dev/virtio-ports/dev.tryomarchy.display", REPORTER.read_text(encoding="utf-8"))
 
     def test_the_pointer_falls_back_to_the_macs_arrangement(self) -> None:
         code = added()

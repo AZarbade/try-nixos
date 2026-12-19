@@ -1,8 +1,8 @@
 #!/bin/bash
 #
-# Launches the Omarchy VM: a stock aarch64 Omarchy install that owns its boot
-# (edk2 UEFI firmware on pflash → Limine → the guest's own UKI). See
-# docs/architecture.md.
+# Launches the NixOS VM: a factory aarch64 NixOS install that owns its boot
+# (edk2 UEFI firmware on pflash → systemd-boot → the guest's NixOS generation).
+# See docs/architecture.md.
 #
 #   run-qemu-gpu.sh [--ephemeral | --reset-storage | --reset-storage-only] [GUEST_DIR]
 #
@@ -56,8 +56,8 @@ firmware_code=${OMARCHY_SHELL_FIRMWARE:-"$resources_dir/firmware/edk2-aarch64-co
 macos_major=$(sw_vers -productVersion | cut -d. -f1)
 [[ $macos_major =~ ^[0-9]+$ ]] && ((macos_major >= 15)) || fail "requires macOS 15 or newer"
 # Nested virtualization (EL2) is opt-in: the UEFI firmware then runs at EL2
-# too, where its virtual-timer interrupt never arrives under HVF, so Limine
-# hangs in its first timer wait (seen on macOS 26 and 27, M4 and M5). 1 probes
+# too, where its virtual-timer interrupt never arrives under HVF, so boot hangs
+# in its first timer wait (seen on macOS 26 and 27, M4 and M5). 1 probes
 # EL2 on macOS 26 or newer; 0, the default, always uses EL1.
 case ${OMARCHY_QEMU_GPU_NESTED_VIRT:-0} in
   1) ((macos_major >= 26)) && probe_nested=1 || probe_nested=0 ;;
@@ -83,9 +83,12 @@ factory="$guest_dir/factory.json"
 factory_field() {
   /usr/bin/plutil -extract "$1" raw -o - "$factory" 2>/dev/null
 }
-[[ $(factory_field kind) == upstream-shell-factory && $(factory_field format) == 1 ]] ||
+[[ $(factory_field kind) == try-nixos-factory && $(factory_field format) == 1 ]] ||
   fail "unsupported factory format"
-[[ $(factory_field boot) == uefi-limine ]] || fail "the factory does not boot through UEFI"
+[[ $(factory_field platform) == aarch64 && $(factory_field boot) == uefi-systemd-boot ]] ||
+  fail "the factory does not boot NixOS through UEFI systemd-boot"
+[[ -n $(factory_field nixos) && $(factory_field nixpkgs_revision) =~ ^[0-9a-f]{40}$ ]] ||
+  fail "the factory manifest is invalid"
 compressed_name=$(factory_field compressed.path)
 compressed_sha=$(factory_field compressed.sha256)
 disk_sha=$(factory_field disk.sha256)
@@ -401,22 +404,6 @@ fi
 # Diagnostics for HVF memory-mapping crashes.
 hvf_trace_log=${OMARCHY_QEMU_GPU_HVF_TRACE_LOG:-}
 [[ -z $hvf_trace_log || $hvf_trace_log == /* ]] || fail "OMARCHY_QEMU_GPU_HVF_TRACE_LOG must be an absolute path"
-
-# Integration updates: the app shares its bundled try-omarchy package on every
-# boot. The guest installs it before login only when it is newer than the
-# installed one (try-omarchy-package-install.service), so a guest that already
-# took a newer package from [omarchy] keeps it. OMARCHY_SHELL_INSTALL_PACKAGE
-# names another archive; an empty value turns the offer off.
-bundled_package=""
-for candidate in "$resources_dir"/guest-packages/try-omarchy-*.pkg.tar.zst; do
-  [[ -f $candidate ]] && bundled_package=$candidate
-done
-package_to_install=${OMARCHY_SHELL_INSTALL_PACKAGE-$bundled_package}
-if [[ -n $package_to_install ]]; then
-  [[ -f $package_to_install && ! -L $package_to_install &&
-    ${package_to_install##*/} =~ ^try-omarchy-[0-9][A-Za-z0-9._+-]*-(aarch64|any)\.pkg\.tar\.zst$ ]] ||
-    fail "invalid integration package: $package_to_install"
-fi
 
 # --- machine ---------------------------------------------------------------------
 qemu_machine='virt,gic-version=3'
@@ -756,7 +743,7 @@ if [[ $storage_mode == persistent && -d $state_root/disks && ! -L $state_root/di
 fi
 
 # Growing the disk file is enough: the guest grows its root partition and
-# btrfs to fill the disk at boot (try-omarchy-grow-root.service).
+# ext4 filesystem to fill the disk at boot.
 if [[ -n $disk_capacity_gib ]]; then
   wanted=$((disk_capacity_gib * 1073741824))
   current=$(stat -f %z "$working_disk")
@@ -769,11 +756,6 @@ fi
 
 QEMU_SELECTED_STORAGE_MODE=$storage_mode
 QEMU_NETWORK_STATE_ROOT=$state_root
-
-if [[ -n $package_to_install ]]; then
-  mkdir "$work_dir/packages"
-  cp "$package_to_install" "$work_dir/packages/"
-fi
 
 qmp_socket="$socket_dir/qmp.sock"
 audio_socket="$socket_dir/audio.sock"
@@ -883,13 +865,6 @@ if bridge_enabled stay-awake; then
   )
 fi
 
-if [[ -n $package_to_install ]]; then
-  qemu_args+=(
-    -smbios "type=11,value=$(credential tryomarchy.package "${package_to_install##*/}")"
-    -fsdev "local,id=omarchy-packages,path=$work_dir/packages,security_model=none,readonly=on"
-    -device 'virtio-9p-pci,fsdev=omarchy-packages,mount_tag=tryomarchy-packages,romfile='
-  )
-fi
 if [[ -n $previous_disk ]]; then
   qemu_args+=(
     -drive "if=none,id=omarchy-previous,file=${previous_disk//,/,,},format=raw,media=disk,readonly=on"

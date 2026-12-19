@@ -1,6 +1,6 @@
 # The VM kit and run mode
 
-Another app can run the Omarchy VM without Try Omarchy's launcher window. Omarchy Installer does this for its Try mode ([one app plan](one-app.md)). It embeds three things from this repository's releases:
+Another app can run the NixOS VM without Try Nixos's launcher window. Omarchy Installer does this for its Try mode ([one app plan](one-app.md)). It embeds three things from this repository's releases:
 
 - **the kit:** `TryOmarchyKit.bundle`, the full app's helper and resources with its own bridged-networking daemon, which the embedding app registers, as a helper bundle with no identity of its own;
 - **the run mode:** `omarchy-vm-helper --run-vm`, the kit's helper with no window;
@@ -14,7 +14,7 @@ The full app and the run mode run the VM through the same session (`VMRunSession
 
 `make kit` builds a production app, ad-hoc signed, and derives the kit from it (`macos/build-kit.sh`) in `dist/kit.noindex/`. `make package` and `make release` build the kit from the release app, sign and notarize it ([releasing](releasing.md#the-kit)). `make publish KIT=1` uploads `TryOmarchyKit.zip`, `TryOmarchyKit.zip.sha256` and `TryOmarchyKit.json` with the DMG and the image parts; `make publish` leaves them out until installers fetch kits from releases.
 
-The kit carries the helper, the QEMU runtime, the firmware, the launch scripts, the `try-omarchy` package and the image's download manifest. It does not carry the image: its first start downloads the parts from the release the kit came from. Releases are never deleted, because installers pinned to an old kit need its parts.
+The kit carries the helper, the QEMU runtime, the firmware, the launch scripts and the image's download manifest. It does not carry the image: its first start downloads the parts from the release the kit came from. Releases are never deleted, because installers pinned to an old kit need its parts.
 
 CI builds a kit on macOS 15, 26 and 27 from the runtime and a stand-in for the guest, and `make test-kit` checks it: the archive and its digest, the signature of every Mach-O, that the kit has no identity, QEMU starting with its libraries, `kit.json`, the bridged-networking runtime and its pins, the launcher's self-check, and the run mode of the kit's own helper. `make kit` runs the same check.
 
@@ -74,7 +74,7 @@ The app starts `omarchy-vm-helper --run-vm` from the kit, writes one configurati
 
 The configuration names the product, its icon (an `.icns` or `.png` file; the kit's own icon when absent), the optional bridges and the VM's folder. Its memory, CPUs and network are fallbacks for a VM with no stored settings ([settings](#settings)). `network` is `shared` or `bridged`; any other value, or none, fails with `invalid-configuration`. Audio, guest status and the settings bridge always run.
 
-The Omarchy window, its Dock entry and its application menu carry the product's name and icon. The Dock names a process that has no app bundle after its file, even when it starts through a link. So the launcher starts QEMU from a minimal app bundle named after the product, in the run's private folder, whose executable links to the signed binary. That bundle has no identifier either, so Launch Services never records a second app, and the run's permissions stay with the app that started it. The binary stays in place, so its signature and the bridges' check of the QEMU process, which reads the path of the running file, are unchanged. A name that cannot be a file name, with a `/` or longer than 251 bytes, keeps the binary's name in the Dock.
+The VM window, its Dock entry and its application menu carry the product's name and icon. The Dock names a process that has no app bundle after its file, even when it starts through a link. So the launcher starts QEMU from a minimal app bundle named after the product, in the run's private folder, whose executable links to the signed binary. That bundle has no identifier either, so Launch Services never records a second app, and the run's permissions stay with the app that started it. The binary stays in place, so its signature and the bridges' check of the QEMU process, which reads the path of the running file, are unchanged. A name that cannot be a file name, with a `/` or longer than 251 bytes, keeps the binary's name in the Dock.
 
 The run mode writes `progress` (a phase and a percent), `notice` (a stable code and a message, while Omarchy starts anyway), `ready`, `stopping`, `error` (a stable code and a message) and, last, `exited`. Codes do not change between versions; messages may. A reader skips an event, or a notice code, it does not know, so a newer kit can add them. Clients from before `notice` treat it as a protocol error; none was released.
 
@@ -97,7 +97,7 @@ The run mode boots the VM in the folder its configuration names, and starts it w
 
 Audio follows the Mac's default devices. The development overrides (`OMARCHY_QEMU_GPU_STATE_ROOT`, `OMARCHY_QEMU_GPU_PORT_FORWARDS` and the like) still win, and `VMRunClient` never passes them on.
 
-Choosing Try Omarchy Settings in Omarchy's Setup menu opens the launcher's window from the run mode's process, named after the product. Like the full app's settings while Omarchy runs, it is an accessory window: it comes to the front with the keyboard, and the process never appears in the Dock or the menu bar. The process takes the configuration's icon, and its About panel names the product, so no system UI shows the kit. The window has the full app's sharing, network, virtual machine and Immersive Mode settings, and the permission rows, which ask macOS in the embedding app's name. It has no launch, restart, shut down, Skip Launcher or update check: the embedding app owns those. Changes apply at the next start. Quitting from the window shuts Omarchy down, like the `shutdown` command.
+Opening Try Nixos Settings through the guest settings bridge (deferred until the NixOS desktop exists) opens the launcher's window from the run mode's process, named after the product. Like the full app's settings while Omarchy runs, it is an accessory window: it comes to the front with the keyboard, and the process never appears in the Dock or the menu bar. The process takes the configuration's icon, and its About panel names the product, so no system UI shows the kit. The window has the full app's sharing, network, virtual machine and Immersive Mode settings, and the permission rows, which ask macOS in the embedding app's name. It has no launch, restart, shut down, Skip Launcher or update check: the embedding app owns those. Changes apply at the next start. Quitting from the window shuts the VM down, like the `shutdown` command.
 
 Settings are stored in files, not in an app's preferences, so any kit reads the same ones whichever app it runs under:
 
@@ -158,4 +158,4 @@ A fetched kit lives outside the embedding app's bundle, and the registered daemo
 
 ## Sharing a VM
 
-The full app and an embedding app open the same VM in the default folder ([finding the VM](#finding-the-vm)), never at once: the VM folder's lock refuses the second. The run mode reports `vm-already-open`, and the full app says that Omarchy is open in another app, such as Omarchy Installer. Either can boot a VM the other made. The `try-omarchy` package only upgrades, so an older kit never downgrades the guest. A launcher refuses a VM whose `vm.json` names a storage layout it does not know (`storage-layout-unknown`).
+The full app and an embedding app open the same VM in the default folder ([finding the VM](#finding-the-vm)), never at once: the VM folder's lock refuses the second. The run mode reports `vm-already-open`, and the full app says that the VM is open in another app, such as Omarchy Installer. Either can boot a VM the other made. The current NixOS guest does not install or update guest packages. A launcher refuses a VM whose `vm.json` names a storage layout it does not know (`storage-layout-unknown`).

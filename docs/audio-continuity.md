@@ -1,5 +1,7 @@
 # Audio continuity under graphics load
 
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+
 ## Problem and behavior
 
 A delayed audio callback can leave the emulated HDA output ring full. The original

@@ -78,8 +78,8 @@ class PublishTests(unittest.TestCase):
         (app / "Info.plist").write_bytes(plistlib.dumps({
             "CFBundleShortVersionString": tag.removeprefix("v"), "TryOmarchyBuildDescribe": tag}))
         (dist / "factory").mkdir(exist_ok=True)
-        (dist / "factory/omarchy-aarch64-edge.img.zst.001").write_text("image")
-        url = f"https://github.com/omacom/try-omarchy/releases/download/{factory_tag or tag}/omarchy-aarch64-edge.img.zst.001"
+        (dist / "factory/try-nixos-aarch64.img.zst.001").write_text("image")
+        url = f"https://github.com/omacom/try-omarchy/releases/download/{factory_tag or tag}/try-nixos-aarch64.img.zst.001"
         (app / "Resources/guest/download.json").write_text(json.dumps({"parts": [{"url": url, "bytes": 5}]}))
         (dist / "TryOmarchy.dmg").write_text("dmg")
         (dist / "kit.noindex").mkdir(exist_ok=True)
@@ -113,7 +113,7 @@ class PublishTests(unittest.TestCase):
                       str(self.root / "dist/kit.noindex/TryOmarchyKit.json")]
         return [str(self.root / "dist/TryOmarchy.dmg"), str(self.root / "dist/TryOmarchy.dmg.sha256"),
                 *(kit_assets if kit else []),
-                str(self.root / "dist/factory/omarchy-aarch64-edge.img.zst.001")]
+                str(self.root / "dist/factory/try-nixos-aarch64.img.zst.001")]
 
     def test_pushes_the_tag_then_creates_a_draft_with_the_assets(self) -> None:
         result = self.publish()
@@ -187,7 +187,7 @@ class PublishTests(unittest.TestCase):
         result = self.publish()
         self.assertIn("does not point at v1.2.3", result.stderr)
         self.build("v1.2.3")
-        (self.root / "dist/factory/omarchy-aarch64-edge.img.zst.001").unlink()
+        (self.root / "dist/factory/try-nixos-aarch64.img.zst.001").unlink()
         self.assertIn("factory release asset is missing", self.publish().stderr)
         shutil.rmtree(self.root / "dist")
         self.assertIn("run make release first", self.publish().stderr)

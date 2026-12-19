@@ -1,5 +1,7 @@
 # Host battery
 
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+
 Try Omarchy mirrors the Mac's battery into the guest as a real
 `/sys/class/power_supply` device: `BAT0` and `ADP0`. Omarchy Quattro's bar is
 Quickshell, and Quickshell's `UPower` bindings read that sysfs tree, so the bar
@@ -52,8 +54,7 @@ mean charging when macOS holds the battery at a limit or pauses charging.
 
 ## Sysfs contract
 
-The DKMS module `try-omarchy-battery` (`guest/package/try-omarchy/battery/`)
-exposes one writable attribute,
+The Arch-era DKMS module `try-omarchy-battery` exposed one writable attribute,
 `/sys/devices/platform/try-omarchy-battery/state`, mode 0600 root-only. The
 guest agent writes it as one whole snapshot per write:
 
@@ -210,12 +211,7 @@ is a `.sample` file and is disabled until the user enables it.
 
 ## Packaging
 
-The `try-omarchy` package ships the module source in
-`/usr/src/try-omarchy-battery-1.3.0/`, the bridge
-(`/usr/bin/omarchy-native-battery-bridge`) and its unit, the udev and
-module-load rules, and the UPower drop-in. The package depends on `dkms` and
-`linux-omarchy-headers`, so pacman's DKMS hook builds the module when the
-package is installed and again whenever `omarchy update` brings a new kernel.
+The earlier Arch package shipped the module source in `/usr/src/try-omarchy-battery-1.3.0/`, the bridge (`/usr/bin/omarchy-native-battery-bridge`) and its unit, the udev and module-load rules, and the UPower drop-in. The NixOS port will build the module against the NixOS kernel instead of DKMS.
 
 ## Failure modes
 

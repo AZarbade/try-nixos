@@ -1,5 +1,7 @@
 # Shared-folder safety
 
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+
 The Mac share at `/mnt/mac` uses `cache=readahead`. It enables read-ahead file
 caching without `CACHE_WRITEBACK`, avoiding the writeback path implicated in
 [issue #281](https://github.com/omacom/try-omarchy/issues/281).

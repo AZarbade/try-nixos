@@ -1,5 +1,7 @@
 # One app plan
 
+> **Design record.** This plan predates the minimal NixOS guest. The kit and run mode remain; references to the Arch/Omarchy guest package and automated `make e2e` are historical. See the [Try Nixos roadmap](nixos-roadmap.md).
+
 Status: proposed on 2026-10-22. It replaces the installer trial plan of the same day, whose first part is built: this repository's [VM kit and run mode](vm-kit.md), and the installer's trial screens on top of them.
 
 ## Summary
@@ -96,7 +98,7 @@ The kit's image parts and manifest stay on this repository's releases, which are
 Once the one app ships with the kit's settings window, Try Omarchy's download ends. This repository then:
 
 - publishes the kit, the client and the image parts with each release, and no DMG;
-- keeps `make app` and `make e2e` as the way to develop and test Try on a Mac;
+- keeps `make app` as the way to develop and test Try on a Mac;
 - keeps the `Try Omarchy` folder under Application Support, so existing VMs and settings stay where they are;
 - moves what the manual says about Try to the one app's documentation, and keeps here what is about the VM itself.
 
@@ -131,7 +133,7 @@ Next, in the installer:
 
 ## Testing
 
-- This repository: `make test` keeps the client's contract tests against the run mode and starts the run mode as a real process, CI builds and checks the kit, and `make e2e` boots the app's VM through the run mode. The settings window in the run mode is checked by hand from Omarchy's Setup menu.
+- This repository: `make test` keeps the client's contract tests against the run mode and starts the run mode as a real process, and CI builds and checks the kit. Real-VM checks and opening the settings window from a guest desktop are deferred with the NixOS desktop.
 - The installer: `TrialSessionTests` cover the landing page in every state of the inspection, Install's reasons, Try and Back, Migrate to Native and its notice, the remembered choice, the menu items and the two free-space numbers. The assembly test checks the kit's signature under the installer's identity. Kit fetching gets tests for the digest, signature and version checks against fixtures.
 - By hand on a Mac: the landing page on a supported Mac, an unsupported one and one with Omarchy installed; a second launch with a VM; Migrate to Native and its notice from the landing page, the running page and the menu; the settings window from the Setup menu and a setting that applies at the next start; a fetched kit taking over at the next start; Delete Virtual Machine; and the lock error with Try Omarchy running.
 

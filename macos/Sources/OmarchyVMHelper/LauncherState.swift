@@ -94,7 +94,7 @@ final class LauncherState {
     var resourcesSummary = ""
     var resourcesAreDefault = true
     var storage: LauncherStorageSummary?
-    var guest = ShellGuestPresentation.make(record: nil, bundledPackage: nil)
+    var guest = ShellGuestPresentation.make(record: nil)
     var guestReported = false
 
     var permissionPromptPresented = false

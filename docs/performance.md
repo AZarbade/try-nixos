@@ -1,5 +1,7 @@
 # Performance profiling
 
+> **Partly historical.** Host runtime findings remain useful; guest measurements and references to the `try-omarchy` Arch package are from the Arch/Omarchy guest. See the [Try Nixos roadmap](nixos-roadmap.md).
+
 CPU instructions execute through HVF on the Apple Silicon CPU. Graphics take a
 longer path: guest Mesa → VirGL → native macOS OpenGL → Cocoa. Accelerated
 graphics therefore still have command translation, synchronization, upload, and
@@ -41,7 +43,7 @@ restarts; the bridge subscribes again a second later (backing off while
 PipeWire stays down) and rebuilds from a fresh host catalog. It does not exit
 for this: systemd's restart delay for the unit grows with every automatic
 restart and never resets, so recovery would slow to 30 s after a few PipeWire
-restarts. `AudioBridge` in `guest/package/tests/test_package.py` covers which
+restarts. The Arch-era package tests covered which
 events query PipeWire, that a failed read is retried, and that subscribing
 again drops the old backoff.
 

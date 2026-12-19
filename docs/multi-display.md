@@ -1,5 +1,7 @@
 # Multiple displays
 
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+
 With the launcher's **All Displays** setting on (it is off by default) in immersive mode, every display connected to the Mac becomes one of Omarchy's outputs, arranged as macOS arranges them. This is how the app, QEMU and the guest package share that work.
 
 ```text

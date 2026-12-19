@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+
+credential=${CREDENTIALS_DIRECTORY:-}/tryomarchy.host
+output=${TRY_OMARCHY_HOST_CONFIG_OUTPUT:-/run/try-omarchy/cmdline}
+
+if [ -z "${CREDENTIALS_DIRECTORY:-}" ] || [ ! -f "$credential" ]; then
+  exit 0
+fi
+
+LC_ALL=C
+export LC_ALL
+size=$(wc -c <"$credential" | tr -d ' ')
+if [ "$size" -gt 16384 ]; then
+  echo "try-omarchy-host-config: oversized host settings" >&2
+  exit 1
+fi
+
+value=$(tr -d '\n' <"$credential")
+case $value in
+  *[![:print:]]*)
+    echo "try-omarchy-host-config: host settings contain control characters" >&2
+    exit 1
+    ;;
+esac
+
+directory=$(dirname -- "$output")
+install -d -m 0755 "$directory"
+printf '%s\n' "$value" >"$output.tmp"
+chmod 0644 "$output.tmp"
+mv -f "$output.tmp" "$output"

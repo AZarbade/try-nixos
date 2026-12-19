@@ -8,7 +8,7 @@
      could not check. Screenshots or a short video for visual changes. -->
 
 - [ ] One concern
-- [ ] No files owned by Omarchy are edited. If the guest package changed, its `pkgrel` is bumped
-- [ ] A new build step, protocol, file format or script has a check in CI
-- [ ] `make e2e` passes, if this changes the app, runtime, launcher or bridges (CI cannot boot the VM)
+- [ ] No files owned by NixOS packages are edited
+- [ ] A new build step, protocol, file format or script has a check in CI, or is listed in `docs/nixos-roadmap.md`
+- [ ] If `guest/nixos/` changed, say whether `make guest` and a VM boot ran
 - [ ] No secrets or personal data in the code, logs or captures

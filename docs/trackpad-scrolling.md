@@ -1,5 +1,7 @@
 # Trackpad scrolling
 
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+
 Two-finger trackpad scrolling reaches the guest as touchpad finger scrolling on the **QEMU Virtio Pinch Touchpad**, the device [pinch zoom](pinch-zoom.md) uses. libinput then reports finger scrolling with a scroll stop at the end, so applications can recognize swipe navigation and start their own kinetic scrolling. Chrome's two-finger swipe back and forward is the main case.
 
 ## Which path a scroll takes

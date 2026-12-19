@@ -1,5 +1,7 @@
 # USB FIDO keys
 
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+
 The experimental FIDO bridge gives one explicitly selected USB FIDO interface to one Try Omarchy VM. It is off unless `OMARCHY_QEMU_GPU_FIDO_DEVICE` names an interface from the helper's discovery command. Discovery uses the USB transport, FIDO usage page `0xf1d0`, usage `1`, and a validated HID descriptor. The bridge supports unnumbered 64-byte input and output reports. Other layouts are listed as unsupported and are never opened.
 
 The selector is an IORegistry entry ID, not a vendor or product filter. A missing selection fails without choosing another key, even if an identical model is attached. Replugging a key requires selecting its new ID. FIDO forwarding and experimental whole-device USB passthrough cannot be enabled together in this first version.
@@ -47,9 +49,9 @@ If the guest stops without restarting, the host lease bounds release after the l
 
 Synthetic tests cover descriptor and exact-device selection, fragmented and malformed frames, queue limits, negotiation before acquisition, control messages, guest privilege-drop ordering, pending-response cleanup and device release. These checks do not establish physical touch, browser or kernel behavior.
 
-The `make test-fido-simulated` target runs the focused suites without a key or VM. See [the generated cases and their limits](fido-simulated-tests.md).
+The host FIDO suites run in `make test` without a key or VM. See [the generated cases and their limits](fido-simulated-tests.md).
 
-Before upstream submission, run `make test` and `make e2e`, then record this matrix using disposable test credentials and a disposable VM:
+Before upstream submission and once the NixOS guest side exists, run `make test` and record this matrix using disposable test credentials and a disposable VM:
 
 - Register and authenticate in the guest browser with the original key and at least one other vendor. Include normal touch and PIN flows.
 - Cancel a browser request while the key awaits touch. Let another request time out. Verify another request succeeds afterward.

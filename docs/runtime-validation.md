@@ -1,5 +1,7 @@
 # Runtime validation
 
+> **Historical Arch/Omarchy record.** This document records the earlier Arch/Omarchy guest; the current minimal NixOS guest does not implement these features yet. See the [Try Nixos roadmap](nixos-roadmap.md).
+
 ## 2026-10-16: stock Omarchy factory and integration package
 
 Tested on an Apple M2 Pro Mac with 16 GiB RAM, running macOS 27.0.1.
@@ -53,15 +55,7 @@ actual boot-time upgrade and subsequent cold boots verified the migration.
 
 ### Rendering smoke test
 
-Copy [virgl-smoke.c](../guest/package/tests/virgl-smoke.c) into a disposable
-running guest. Compile and run there, as the desktop user:
-
-```sh
-cc -O2 -Wall -Wextra virgl-smoke.c -o /tmp/virgl-smoke -lEGL -lGLESv2
-/tmp/virgl-smoke
-```
-
-This creates an off-screen EGL/GLES3 context, requires a VirGL renderer rather
+The Arch-era `virgl-smoke.c` test was compiled and run in a disposable guest as the desktop user. Its source was removed with the Arch guest. It created an off-screen EGL/GLES3 context, required a VirGL renderer rather
 than a software fallback, clears a four-sample framebuffer, resolves it, and
 checks the exact RGBA value. It does not require an unlocked Mac screen.
 The observed output was:

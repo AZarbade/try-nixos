@@ -219,7 +219,9 @@ enum QEMUGPUStorageSpaceEstimate {
     static func factoryMetrics(_ data: Data) -> BundledGuestMetrics? {
         guard data.count <= 65_536,
               let manifest = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              manifest["kind"] as? String == "upstream-shell-factory",
+              manifest["kind"] as? String == "try-nixos-factory",
+              manifest["platform"] as? String == "aarch64",
+              manifest["boot"] as? String == "uefi-systemd-boot",
               (manifest["format"] as? NSNumber)?.intValue == 1,
               let disk = manifest["disk"] as? [String: Any],
               let identity = disk["sha256"] as? String,

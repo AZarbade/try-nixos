@@ -180,12 +180,12 @@ def release_assets(root: Path, kit: bool = False) -> list[Path]:
 
 
 def prepare_factory(root: Path, make: str, force: bool) -> None:
-    """A release ships a factory built from what upstream serves now. The
-    cached one is reused only when every repository and the Node.js release
-    it was built from still match; otherwise, or with FORCE=1, it is rebuilt."""
+    """A release ships a factory built from the pinned nixpkgs inputs. The
+    cached one is reused only when factory.json records the pinned revision;
+    otherwise, or with FORCE=1, it is rebuilt."""
     guest = [make, "--no-print-directory", "-C", str(root), "guest"]
     if force:
-        print("[factory] FORCE=1: rebuilding the factory from the latest upstream", flush=True)
+        print("[factory] FORCE=1: rebuilding the factory from the pinned nixpkgs inputs", flush=True)
         subprocess.run([*guest, "FORCE=1"], check=True)
         return
     # Rebuilds only if the factory's own inputs changed.
@@ -193,7 +193,7 @@ def prepare_factory(root: Path, make: str, force: bool) -> None:
     current = subprocess.run(
         [sys.executable, str(root / "scripts/factory-freshness.py"), "--root", str(root), "--check"])
     if current.returncode != 0:
-        print("[factory] Rebuilding the factory from the latest upstream", flush=True)
+        print("[factory] Rebuilding the factory from the pinned nixpkgs inputs", flush=True)
         subprocess.run([*guest, "FORCE=1"], check=True)
 
 

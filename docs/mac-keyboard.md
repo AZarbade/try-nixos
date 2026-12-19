@@ -1,5 +1,7 @@
 # Mac keyboard geometry
 
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+
 Try Omarchy maps the host Mac keyboard class (ANSI / ISO / JIS) into the
 guest. That corrects the ISO Section / extra-ISO key inversion for every
 layout. For xkeyboard-config Mac vendor layouts (`ch de dk fi fr gb is it

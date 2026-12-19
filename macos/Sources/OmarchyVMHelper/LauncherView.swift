@@ -761,19 +761,15 @@ private struct VirtualMachineSection: View {
                 }
             }
 
-            // Omarchy updates itself inside the VM (omarchy update); this row
-            // only reports what the guest last said about its versions.
-            SettingRow(icon: .omarchy, title: "Omarchy", detail: state.guest.lines) {
+            // The guest reports its release, generation and kernel on
+            // dev.tryomarchy.guest; this row shows the last report.
+            SettingRow(icon: .omarchy, title: "NixOS", detail: state.guest.lines) {
                 if state.guestReported {
-                    if state.guest.isCurrent {
-                        StatusLabel(text: "Up to Date", symbol: "checkmark.circle.fill", color: .green)
-                    } else {
-                        StatusLabel(text: "Update Pending", symbol: "arrow.down.circle.fill", color: .orange)
-                    }
+                    StatusLabel(text: "Reported", symbol: "checkmark.circle.fill", color: .green)
                 }
             }
         } footer: {
-            SectionNote("Resource changes apply the next time Omarchy starts. Omarchy updates itself inside the VM with omarchy update.")
+            SectionNote("Resource changes apply the next time NixOS starts.")
         }
     }
 }

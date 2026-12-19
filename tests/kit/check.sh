@@ -85,14 +85,11 @@ grep -aq "$service" "$resources/network/omarchy-network-client" &&
   fail "the kit's networking client does not ask for the kit's service"
 
 for file in runtime/bin/"Try Omarchy" runtime/bin/zstd scripts/run-qemu-gpu.sh firmware/edk2-aarch64-code.fd \
-  guest/factory.json guest/download.json guest/packages.txt guest/SHA256SUMS TryOmarchy.icns; do
+  guest/factory.json guest/download.json guest/SHA256SUMS TryOmarchy.icns; do
   [[ -f $resources/$file && ! -L $resources/$file ]] || fail "the kit has no $file"
 done
-shopt -s nullglob
-packages=("$resources"/guest-packages/*)
-shopt -u nullglob
-((${#packages[@]} == 1)) && [[ ${packages[0]##*/} =~ ^try-omarchy-[0-9][A-Za-z0-9._+-]*-(aarch64|any)\.pkg\.tar\.zst$ ]] ||
-  fail "the kit must carry exactly one try-omarchy package"
+[[ -z $(find "$resources" -maxdepth 1 -name 'guest-packages' -print -quit) ]] ||
+  fail "the kit must not carry guest packages"
 
 # A kit downloads its image: the manifest names the factory's image, and the
 # image itself is not in the kit.
@@ -104,6 +101,10 @@ guest = Path(sys.argv[1])
 factory = json.loads((guest / "factory.json").read_text())
 download = json.loads((guest / "download.json").read_text())
 digest = re.compile(r"[0-9a-f]{64}")
+assert factory["format"] == 1 and factory["kind"] == "try-nixos-factory"
+assert factory["platform"] == "aarch64" and factory["boot"] == "uefi-systemd-boot"
+assert factory["nixos"] and re.fullmatch(r"[0-9a-f]{40}", factory["nixpkgs_revision"])
+assert factory["compressed"]["path"] == "try-nixos-aarch64.img.zst"
 parts = download["parts"]
 assert download["format"] == 1 and download["kind"] == "try-omarchy-factory-download"
 assert download["identity"] == factory["disk"]["sha256"]

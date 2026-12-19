@@ -1,5 +1,7 @@
 # Known VM issues and backlog
 
+> **Historical Arch/Omarchy record.** This document records the earlier Arch/Omarchy guest; the current minimal NixOS guest does not implement these features yet. See the [Try Nixos roadmap](nixos-roadmap.md).
+
 Issues found on 2026-10-16 while auditing the thin-shell guest: stock Omarchy
 features that misbehave in the VM, behaviour the earlier patched guest had and
 the shell dropped, and host-side problems that

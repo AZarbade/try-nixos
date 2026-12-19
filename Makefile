@@ -22,25 +22,21 @@ SHELL_TESTS := network-helper qemu-networking qemu-port-forwarding run-qemu-gpu 
 SHELL_TEST_TARGETS := $(addprefix test-shell-,$(SHELL_TESTS))
 
 .DEFAULT_GOAL := help
-.PHONY: help doctor test guest guest-package refresh runtime firmware app kit build run run-ephemeral reset version-preflight package package-preflight release release-preflight publish clean clean-all clean-guest
-.PHONY: test-all test-contracts test-guest test-swift test-fido-simulated test-shell $(SHELL_TEST_TARGETS)
-.PHONY: test-upstream test-guest-install test-kit e2e
+.PHONY: help doctor test guest refresh runtime firmware app kit build run run-ephemeral reset version-preflight package package-preflight release release-preflight publish clean clean-all clean-guest
+.PHONY: test-all test-contracts test-swift test-shell $(SHELL_TEST_TARGETS)
+.PHONY: test-kit
 
 help:
 	@printf '%s\n' \
 	  'Try Omarchy — native macOS build commands' \
 	  '' \
 	  '  make doctor         Check the local toolchain' \
-	  '  make test           Run native and guest contract tests' \
-	  '  make test-fido-simulated  Run FIDO unit tests without a key or VM' \
+	  '  make test           Run native contract and shell tests' \
 	  '  make test TEST_JOBS=1  Run test suites serially for debugging' \
-	  '  make test-upstream  Check the guest package against the current Omarchy (network)' \
-	  '  make test-guest-install  Install, upgrade and remove the guest package (Docker, network)' \
 	  '  make test-kit       Check the kit make kit built (KIT_DIR=DIR checks another)' \
-	  '  make e2e            Boot a disposable VM in the app and check it end to end' \
 	  '  make build          Build only changed guest, runtime, and app inputs' \
-	  '  make build FORCE=1  Rebuild every component (the guest takes the newest Omarchy edge)' \
-	  '  make refresh        Rebuild the factory from the latest Omarchy edge, then build' \
+	  '  make build FORCE=1  Rebuild every component (the guest rebuilds from its pinned inputs)' \
+	  '  make refresh        Rebuild the factory from the pinned nixpkgs inputs, then build' \
 	  '  make run            Build the app from existing artifacts and open it' \
 	  '                      Automatically select a stable development certificate' \
 	  '  make run DEVELOPMENT_SIGN_IDENTITY="Apple Development: ..."' \
@@ -50,13 +46,12 @@ help:
 	  '  make kit FACTORY_DOWNLOAD_URL=http://127.0.0.1:8000/  Download the factory from a local server' \
 	  '  make release        Choose a version, tag, and build a notarized DMG (latest factory)' \
 	  '  make release VERSION=vX.Y.Z  Choose the version without prompting' \
-	  '  make release FORCE=1  Rebuild the factory even if it matches upstream' \
+	  '  make release FORCE=1  Rebuild the factory from the pinned nixpkgs inputs' \
 	  '  make publish        Push the release tag and attach the DMG, its digest and image to its GitHub draft' \
 	  '  make publish KIT=1  Also attach the kit' \
 	  '' \
 	  'Component builds:' \
-	  '  make guest          Ensure dist/guest (try-omarchy package and factory disk) is current (Docker)' \
-	  '  make guest-package  Rebuild only the try-omarchy package; the next app build bundles it' \
+	  '  make guest          Ensure dist/guest (NixOS factory disk image) is current (Docker, ARM64)' \
 	  '  make runtime        Ensure macos/.build/qemu-gpu-runtime is current' \
 	  '  make firmware       Stage the UEFI firmware from the pinned QEMU source' \
 	  '  make app            Ensure every artifact and the app are current' \
@@ -81,7 +76,7 @@ test:
 
 # Start Swift early; shell integration suites consume its helper binary. Each
 # suite owns its temporary state, but SwiftPM has a single build directory.
-test-all: test-swift test-contracts test-guest test-shell
+test-all: test-swift test-contracts test-shell
 
 test-contracts:
 	@PYTHONDONTWRITEBYTECODE=1 python3 "$(ROOT)/macos/Tests/test-hda-recovery.py"
@@ -128,40 +123,11 @@ test-contracts:
 	@$(ROOT)/macos/Tests/macos-compatibility.test.sh
 	@$(ROOT)/macos/Tests/runtime-relocation.test.sh
 
-test-guest:
-	@PYTHONDONTWRITEBYTECODE=1 python3 "$(ROOT)/guest/package/tests/test_package.py"
-	@PYTHONDONTWRITEBYTECODE=1 python3 "$(ROOT)/guest/package/tests/test_fido.py"
-	@PYTHONDONTWRITEBYTECODE=1 python3 "$(ROOT)/guest/package/tests/test_fido_simulated.py"
-
-test-fido-simulated:
-	@mkdir -p "$(ROOT)/macos/.build/module-cache/swift" "$(ROOT)/macos/.build/module-cache/clang"
-	@cd "$(ROOT)/macos" && SWIFT_MODULECACHE_PATH="$(ROOT)/macos/.build/module-cache/swift" CLANG_MODULE_CACHE_PATH="$(ROOT)/macos/.build/module-cache/clang" swift test --disable-sandbox --filter FIDO
-	@PYTHONDONTWRITEBYTECODE=1 python3 "$(ROOT)/guest/package/tests/test_fido.py"
-	@PYTHONDONTWRITEBYTECODE=1 python3 "$(ROOT)/guest/package/tests/test_fido_simulated.py"
-
-# The package's contracts with the Omarchy the factory installs today.
-test-upstream:
-	@rm -rf "$(ROOT)/.build/upstream-omarchy"
-	@"$(ROOT)/guest/tests/fetch-upstream.sh" "$(ROOT)/.build/upstream-omarchy"
-	@OMARCHY_UPSTREAM_ROOT="$(ROOT)/.build/upstream-omarchy" PYTHONDONTWRITEBYTECODE=1 \
-	  python3 "$(ROOT)/guest/package/tests/test_upstream.py"
-
 # A built kit, as an embedding app receives it (tests/kit/check.sh). CI builds
 # one from a stand-in guest (tests/kit/fixture-guest.py) and checks it here.
 KIT_DIR ?= $(DIST)/kit.noindex
 test-kit:
 	@"$(ROOT)/tests/kit/check.sh" "$(KIT_DIR)"
-
-# A disposable VM in the built app, first boot to second boot (tests/e2e/run.sh).
-E2E_ARGS ?=
-e2e:
-	@"$(ROOT)/tests/e2e/run.sh" --app "$(APP)" $(E2E_ARGS)
-
-# The package installed, upgraded from BASE (default: the main branch) and
-# removed against Omarchy's live repositories, in the guest builder image.
-BASE ?= main
-test-guest-install:
-	@"$(ROOT)/guest/tests/package-check.sh" --base "$(BASE)" --cache "$(ROOT)/.build/pacman-cache"
 
 test-swift:
 	@mkdir -p $(ROOT)/macos/.build/module-cache/swift $(ROOT)/macos/.build/module-cache/clang
@@ -172,17 +138,10 @@ test-shell: $(SHELL_TEST_TARGETS)
 $(SHELL_TEST_TARGETS): test-shell-%: test-swift
 	@bash "$(ROOT)/macos/Tests/$*.test.sh"
 
-# The package and the factory disk are cached separately: a package change
-# rebuilds the package in seconds, and the app delivers it to every VM.
-guest: guest-package
+guest:
 	@OMARCHY_FORCE_BUILD="$(FORCE)" "$(BUILD_CACHE)" \
 	  --root "$(ROOT)" --state-dir "$(BUILD_STATE)" guest -- \
-	  "$(ROOT)/guest/build.sh" --factory-only --output "$(GUEST_DIST)"
-
-guest-package:
-	@OMARCHY_FORCE_BUILD="$(FORCE)" "$(BUILD_CACHE)" \
-	  --root "$(ROOT)" --state-dir "$(BUILD_STATE)" guest-package -- \
-	  "$(ROOT)/guest/package/build.sh" --output "$(GUEST_DIST)/packages"
+	  "$(ROOT)/guest/build.sh" --output "$(GUEST_DIST)"
 
 # Pinned downloads (QEMU and its dependencies' sources, Homebrew bottles) are
 # kept here between builds and checksum-verified on every use.
@@ -217,8 +176,7 @@ build: doctor app
 	@printf 'Build output: %s\n' "$(APP)"
 	@python3 "$(ROOT)/scripts/factory-freshness.py" --root "$(ROOT)"
 
-# The factory is cached by its inputs, not by upstream: rebuild it from what
-# Omarchy's edge repositories serve now.
+# Rebuild the factory from the pinned nixpkgs inputs and then the app.
 refresh:
 	@$(MAKE) --no-print-directory guest FORCE=1
 	@$(MAKE) --no-print-directory build
@@ -276,15 +234,12 @@ clean:
 	@set -e; if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then \
 	  while IFS= read -r container; do \
 	    [[ -z "$$container" ]] || docker container rm "$$container" >/dev/null; \
-	  done < <(docker container ls -aq --filter ancestor=try-omarchy-guest-builder); \
+	  done < <(docker container ls -aq --filter ancestor=try-nixos-guest-builder); \
 	  while IFS= read -r volume; do \
 	    [[ -z "$$volume" ]] || docker volume rm "$$volume" >/dev/null; \
 	  done < <(docker volume ls -q --filter label=dev.tryomarchy.role=guest-work); \
-	  while IFS= read -r volume; do \
-	    [[ -z "$$volume" ]] || docker volume rm "$$volume" >/dev/null; \
-	  done < <(docker volume ls -q --filter label=dev.tryomarchy.role=upstream-work); \
-	  docker image rm -f try-omarchy-guest-builder try-omarchy-upstream-builder >/dev/null 2>&1 || true; \
-	  echo 'Removed Try Omarchy Docker builder image and guest-work volumes.'; \
+	  docker image rm -f try-nixos-guest-builder try-omarchy-guest-builder >/dev/null 2>&1 || true; \
+	  echo 'Removed Try Nixos Docker builder image and guest-work volumes.'; \
 	else \
 	  echo 'Docker is unavailable; skipped project Docker cache cleanup.' >&2; \
 	fi

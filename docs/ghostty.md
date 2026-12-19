@@ -1,5 +1,7 @@
 # Ghostty on ARM64
 
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+
 Ghostty is an ordinary Omarchy package on ARM. Omarchy's `edge` repository
 for `aarch64` carries `ghostty`, and **Install → Terminal → Ghostty** in the
 Omarchy menu installs it the same way it does on any other machine. Updates

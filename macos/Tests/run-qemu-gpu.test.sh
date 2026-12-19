@@ -2,9 +2,8 @@
 #
 # Contract test for run-qemu-gpu.sh: a fake app bundle with shimmed QEMU,
 # helper and zstd, driven mostly through the dry-run path. Checks the UEFI
-# boot, the host-settings credential, the integration package offer, storage
-# layout, resets, disposable VMs, input validation and the progress lines the
-# app reads. Runs no VM.
+# boot, the host-settings credential, storage layout, resets, disposable VMs,
+# input validation and the progress lines the app reads. Runs no VM.
 
 set -euo pipefail
 # An unexpected failure (such as a launch whose error output is captured)
@@ -34,7 +33,7 @@ trap '/bin/rm -rf "$test_root" ${stale_runs[@]+"${stale_runs[@]}"}' EXIT HUP INT
 app="$test_root/Try Omarchy.app"
 resources="$app/Contents/Resources"
 shims="$test_root/bin"
-mkdir -p "$app/Contents/MacOS" "$resources/guest" "$resources/guest-packages" "$resources/firmware" \
+mkdir -p "$app/Contents/MacOS" "$resources/guest" "$resources/firmware" \
   "$resources/runtime/bin" "$resources/scripts" "$shims"
 cp "$macos_dir/run-qemu-gpu.sh" "$macos_dir/qemu-port-forwarding.sh" "$macos_dir/qemu-networking.sh" \
   "$macos_dir/network-identity.py" "$resources/scripts/"
@@ -117,15 +116,16 @@ esac
 SH
 chmod 755 "$app/Contents/MacOS/omarchy-vm-helper" "$resources/runtime/bin/zstd" "$shims/codesign" "$shims/sysctl"
 
-dd if=/dev/zero of="$resources/guest/omarchy-aarch64-edge.img.zst" bs=1048576 count=4 2>/dev/null
-sha=$(shasum -a 256 "$resources/guest/omarchy-aarch64-edge.img.zst" | cut -d' ' -f1)
+dd if=/dev/zero of="$resources/guest/try-nixos-aarch64.img.zst" bs=1048576 count=4 2>/dev/null
+sha=$(shasum -a 256 "$resources/guest/try-nixos-aarch64.img.zst" | cut -d' ' -f1)
 cat >"$resources/guest/factory.json" <<JSON
-{"format":1,"kind":"upstream-shell-factory","boot":"uefi-limine",
- "disk":{"path":"omarchy-aarch64-edge.img","bytes":4194304,"sha256":"$sha"},
- "compressed":{"path":"omarchy-aarch64-edge.img.zst","sha256":"$sha"}}
+{"format":1,"kind":"try-nixos-factory","platform":"aarch64","boot":"uefi-systemd-boot",
+ "nixos":"26.11","nixpkgs_revision":"d33083e70a19ddc785e800fe616d5458c4651efb",
+ "built":"2026-12-19T00:00:00Z",
+ "disk":{"path":"try-nixos-aarch64.img","bytes":4194304,"sha256":"$sha"},
+ "compressed":{"path":"try-nixos-aarch64.img.zst","sha256":"$sha"}}
 JSON
 printf 'firmware' >"$resources/firmware/edk2-aarch64-code.fd"
-printf 'package' >"$resources/guest-packages/try-omarchy-0.2.0-1-aarch64.pkg.tar.zst"
 
 state="$test_root/state"
 launch_env=()
@@ -142,6 +142,15 @@ qemu_ran() {
 # Inspect-only reports the factory identity and size for build-app.sh.
 record=$(env OMARCHY_QEMU_GPU_INSPECT_ONLY=1 "$resources/scripts/run-qemu-gpu.sh")
 [[ $record == "$sha"$'\t'4194304 ]] || fail "unexpected inspect record: $record"
+# Other factory identities are refused.
+cp "$resources/guest/factory.json" "$test_root/factory.json"
+sed 's/"try-nixos-factory"/"upstream-shell-factory"/' "$test_root/factory.json" >"$resources/guest/factory.json"
+output=$(env OMARCHY_QEMU_GPU_INSPECT_ONLY=1 "$resources/scripts/run-qemu-gpu.sh" 2>&1) && fail "an old factory kind was accepted"
+assert_contains "$output" "unsupported factory format"
+sed 's/"uefi-systemd-boot"/"uefi-limine"/' "$test_root/factory.json" >"$resources/guest/factory.json"
+output=$(env OMARCHY_QEMU_GPU_INSPECT_ONLY=1 "$resources/scripts/run-qemu-gpu.sh" 2>&1) && fail "an old bootloader was accepted"
+assert_contains "$output" "does not boot NixOS through UEFI systemd-boot"
+cp "$test_root/factory.json" "$resources/guest/factory.json"
 
 # --- a first persistent launch creates the VM from the factory -----------------
 launch_env=(OMARCHY_QEMU_GPU_PORT_FORWARDS=tcp:2222:22 OMARCHY_QEMU_GPU_LOCALE=ja_JP.UTF-8 OMARCHY_QEMU_GPU_DISK_GIB=1)
@@ -159,9 +168,8 @@ assert_not_contains "$output" "dev.tryomarchy.fido.v2"
 host_settings='omarchy.qemu_virgl=1 omarchy.virgl_dual_source=1 tryomarchy.ssh_access=1 tryomarchy.keyboard=jis tryomarchy.display_cutouts=3024x1964:64,2048x1330:44 tryomarchy.locale=ja_JP.UTF-8 tryomarchy.timezone=America/Sao_Paulo'
 assert_contains "$output" "host settings: $host_settings"
 assert_contains "$output" "io.systemd.credential.binary:tryomarchy.host=$(printf '%s' "$host_settings" | base64 | tr -d '\n')"
-package=$(printf '%s' try-omarchy-0.2.0-1-aarch64.pkg.tar.zst | base64 | tr -d '\n')
-assert_contains "$output" "io.systemd.credential.binary:tryomarchy.package=$package"
-assert_contains "$output" "mount_tag=tryomarchy-packages"
+assert_not_contains "$output" "tryomarchy.package"
+assert_not_contains "$output" "tryomarchy-packages"
 assert_contains "$output" "hostfwd=tcp:127.0.0.1:2222-:22"
 assert_contains "$output" "Nested virtualization is off"
 assert_not_contains "$output" "virtualization=on"
@@ -352,9 +360,9 @@ output=$(OMARCHY_QEMU_GPU_DISPLAYS=1 FAKE_DISPLAY_LAYOUT= launch)
 assert_contains "$output" "max_outputs=1,"
 assert_not_contains "$output" "ignoring unexpected display layout"
 
-# --- the VM persists; the package offer can be turned off --------------------------
+# --- the VM persists -------------------------------------------------------------------
 printf 'guest data' | dd of="$state/shell/disk.img" conv=notrunc 2>/dev/null
-launch_env=(OMARCHY_SHELL_INSTALL_PACKAGE=)
+launch_env=()
 output=$(launch)
 [[ $(head -c 10 "$state/shell/disk.img") == 'guest data' ]] || fail "the persistent disk was replaced"
 assert_not_contains "$output" "tryomarchy.package"
@@ -591,7 +599,7 @@ for setting in OMARCHY_QEMU_GPU_CPUS=2 OMARCHY_QEMU_GPU_MEMORY_MIB=1024 OMARCHY_
   'OMARCHY_QEMU_GPU_USB_HOST=vendorid=0x05ac,romfile=/etc/hosts' 'OMARCHY_QEMU_GPU_USB_HOST=vendorid=0x05ac -s' \
   OMARCHY_QEMU_GPU_HVF_TRACE_LOG=relative.log OMARCHY_QEMU_GPU_IMMERSIVE=2 OMARCHY_QEMU_GPU_DRY_RUN=2 \
   OMARCHY_QEMU_GPU_NESTED_VIRT=yes \
-  OMARCHY_QEMU_GPU_SHARED_FOLDER=/etc,x OMARCHY_SHELL_INSTALL_PACKAGE=/etc/hosts OMARCHY_NETWORK_MODE=vmnet \
+  OMARCHY_QEMU_GPU_SHARED_FOLDER=/etc,x OMARCHY_NETWORK_MODE=vmnet \
   OMARCHY_QEMU_GPU_PORT_FORWARDS=tcp:22:22:22; do
   launch_env=("$setting" OMARCHY_QEMU_GPU_STATE_ROOT="$untouched")
   output=$(launch) && fail "$setting was accepted"
@@ -604,7 +612,7 @@ done
 # A release app carries no image. An existing VM still launches; a new one
 # needs the app's verified download (FactoryImageDownload.swift).
 downloaded="$test_root/downloaded.img.zst"
-mv "$resources/guest/omarchy-aarch64-edge.img.zst" "$downloaded"
+mv "$resources/guest/try-nixos-aarch64.img.zst" "$downloaded"
 rm -f "$state/shell-factory/$sha.img"
 launch_env=()
 output=$(launch)
@@ -634,7 +642,7 @@ output=$(launch) && fail "a damaged factory image was accepted"
 assert_contains "$output" "run-qemu-gpu: the Omarchy factory image is damaged"
 # The bundled image wins over a download.
 launch_env=(OMARCHY_QEMU_GPU_STATE_ROOT="$test_root/bundled" OMARCHY_QEMU_GPU_FACTORY_IMAGE="$test_root/damaged.img.zst")
-mv "$downloaded" "$resources/guest/omarchy-aarch64-edge.img.zst"
+mv "$downloaded" "$resources/guest/try-nixos-aarch64.img.zst"
 output=$(launch)
 [[ -f $test_root/bundled/shell/disk.img ]] || fail "the bundled factory did not win over a download"
 

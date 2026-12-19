@@ -105,18 +105,16 @@ Always upload the DMG as `TryOmarchy.dmg` so older app release checkers and the
 website's stable download link continue to work:
 <https://github.com/omacom/try-omarchy/releases/latest/download/TryOmarchy.dmg>.
 
-The factory installs whatever Omarchy's `edge` repositories serve when it is
-built, and development builds reuse it until its own inputs change. A release
-ships a factory that matches what upstream serves now without rebuilding one
-that already does: `make release` asks `scripts/factory-freshness.py --check`
-to compare every repository database the factory was built from (`[omarchy]`,
-`[core]`, `[extra]`, `[alarm]` and `[aur]`) and the Node.js release it bundles
-with upstream's current ones. It reuses the cached factory only when all of
-them match, so a second release minutes after the first skips the factory
-build; otherwise, or when the check cannot reach upstream, it rebuilds it.
-`make release FORCE=1` rebuilds it regardless. Review
-`dist/guest/factory.json` and `dist/guest/packages.txt` before publishing.
-Existing VMs update themselves with `omarchy update` either way.
+The factory is built from the nixpkgs revision pinned in
+`guest/nixos/flake.lock`, and development builds reuse it until its own inputs
+change. A release ships a factory that matches the pinned inputs without
+rebuilding one that already does: `make release` asks
+`scripts/factory-freshness.py --check` to compare the nixpkgs revision in
+`dist/guest/factory.json` with `guest/nixos/flake.lock`. It reuses the cached
+factory only when they match; otherwise it rebuilds it. `make release FORCE=1`
+rebuilds it regardless. Review `dist/guest/factory.json` before publishing.
+The NixOS guest update model is deferred; see the
+[Try Nixos roadmap](nixos-roadmap.md).
 
 Outputs are written to:
 
@@ -170,40 +168,18 @@ KIT_TEAM_ID=RZC79MPD34 KIT_NOTARIZED=1 tests/kit/check.sh "$kit"
 
 ## Release checklist
 
-1. Confirm `main` is clean, [What's New](#whats-new) matches the release, and all pinned inputs have reviewable provenance.
-   Record the factory's `[omarchy]` database digest and Omarchy version from
-   `dist/guest/factory.json`.
-2. Run all tests and perform a first-boot provisioning test on a clean Mac user.
-3. Verify networking, display scaling, keyboard/mouse, microphone and camera permission,
-   on-demand FaceTime HD capture, audio-device changes, clipboard sharing in both
-   directions, a shared folder read and written from both sides, persistence,
-   reset, and ephemeral mode. Exercise the SSH preset with a provisioned guest:
-   confirm the listener is bound only to `127.0.0.1`, normal and ephemeral TCP
-   mappings to guest port 22 work, UDP port 22 does not request sshd, a normal
-   restart preserves the persistent VM, and the documented endpoint-specific
-   host-key recovery works after Reset/ephemeral replacement. Inspect the
-   factory image to confirm it contains no SSH host private keys.
-4. Install the release over a provisioned VM created by an earlier release.
-   Confirm launch preserves its disk and user data, the guest takes the
-   bundled `try-omarchy` package when it is newer (start menu **Omarchy** row),
-   and `omarchy update` still completes. Separately confirm that new, reset,
-   and ephemeral VMs use the current factory.
+1. Confirm `main` is clean, [What's New](#whats-new) matches the release, and all pinned inputs have reviewable provenance. Record the NixOS release and nixpkgs revision from `dist/guest/factory.json`.
+2. Run all tests and boot a new NixOS VM from the release build on a clean Mac user.
+3. Verify the current NixOS guest: console autologin as `nixos`, passwordless sudo, DHCP networking, `tryomarchy.host` publication at `/run/try-omarchy/cmdline`, the start menu's **NixOS** row showing release, generation and kernel, VM persistence, reset and ephemeral mode. Confirm the launcher's listener binds only to `127.0.0.1` for port forwards. Inspect the factory image to confirm it contains no SSH host private keys or other per-VM secrets.
+4. Install the release over a VM created by an earlier release. Confirm launch preserves its disk. Separately confirm that new, reset and ephemeral VMs use the current factory.
 5. Verify the app, DMG and kit signatures with Apple's tools and confirm notarization ([the kit](#the-kit)).
-6. Audit `THIRD_PARTY_NOTICES.md`, the bundle's license material, the
-   factory's `packages.txt`, and QEMU and edk2 corresponding-source obligations.
-7. State in release notes that installing the app preserves existing VM
-   contents and that Omarchy inside the VM updates through `omarchy update`.
-   VMs created by earlier direct-boot releases are not launched by
-   this version; their disks stay in the storage folder, and **Setup > Import
-   Previous VM** copies their files into the new VM.
+6. Audit `THIRD_PARTY_NOTICES.md`, the bundle's license material, the NixOS closure's license and corresponding-source obligations, and QEMU and edk2 corresponding-source obligations.
+7. State in release notes that installing the app preserves existing VM contents and that the NixOS guest update model is deferred. VMs created by earlier direct-boot releases are not launched by this version; their disks stay in the storage folder untouched and are attached read-only.
 8. Check that the draft has `TryOmarchy.dmg.sha256`, which `make publish` writes from the final DMG. People verify a download with `shasum -a 256 -c TryOmarchy.dmg.sha256`.
 
-Never publish generated artifacts from an unreviewed or locally modified build
-input.
+Never publish generated artifacts from an unreviewed or locally modified build input.
 
-The guest protocols are a compatibility boundary: the host credential tokens,
-every `dev.tryomarchy.*` port, and the guest status report. Older guest
-packages must keep working with a newer app, and the reverse.
+The guest protocols are a compatibility boundary: the host credential tokens, every `dev.tryomarchy.*` port, and the guest status report. Older guests must keep working with a newer app, and the reverse.
 
 ## macOS compatibility validation
 
@@ -213,8 +189,4 @@ and blend-state regression tests and rejects bundled Mach-O files targeting a
 version newer than 15.0 or strongly importing `strchrnul` (introduced in 15.4).
 These binary checks do not replace testing on the supported operating systems.
 
-Before publishing, boot the release app on macOS 15.0–15.3 and macOS 26. Verify
-the default terminal draws text correctly while resizing, check desktop
-rendering, and test both new and existing guests. By default every Mac must
-use EL1 without probing nested virtualization. Turn EL2 back on by default
-only after an M3-or-newer Mac boots to the desktop at EL2.
+Before publishing, boot the release app on macOS 15.0–15.3 and macOS 26. Verify the NixOS guest boots to the console, reports status, and works with both new and existing VMs. By default every Mac must use EL1 without probing nested virtualization. Turn EL2 back on by default only after an M3-or-newer Mac boots the guest at EL2.

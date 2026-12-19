@@ -54,6 +54,4 @@ Silicon run on macOS 27.0 returned 728.3, 742.3, and 718.3 MiB across the
 three cycles with reporting enabled; the same runtime with reporting disabled
 returned 0.0, 0.0, and 0.2 MiB. These measurements validate that host and
 workload; they are not a promise of a fixed reclaim ratio for desktop
-workloads. That test has not been ported to the UEFI factory yet. The current
-guest's `linux-omarchy` kernel enables balloon page reporting, but reclamation
-has not been measured with it. EL2 remains unverified.
+workloads. That test has not been ported to the NixOS factory yet. The NixOS guest's kernel loads the `virtio_balloon` module, but reclamation has not been measured with it. EL2 remains unverified.

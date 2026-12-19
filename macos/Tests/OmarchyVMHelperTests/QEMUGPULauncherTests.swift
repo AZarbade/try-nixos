@@ -332,17 +332,18 @@ struct QEMUGPUStorageSpaceEstimateTests {
     func factoryMetrics() {
         let identity = String(repeating: "a", count: 64)
         let manifest = """
-            {"format":1,"kind":"upstream-shell-factory","boot":"uefi-limine",
-             "disk":{"path":"omarchy.img","bytes":21474836480,"sha256":"\(identity)"},
-             "compressed":{"path":"omarchy.img.zst","sha256":"\(identity)"}}
+            {"format":1,"kind":"try-nixos-factory","platform":"aarch64","boot":"uefi-systemd-boot",
+             "disk":{"path":"try-nixos-aarch64.img","bytes":21474836480,"sha256":"\(identity)"},
+             "compressed":{"path":"try-nixos-aarch64.img.zst","sha256":"\(identity)"}}
             """
         let metrics = QEMUGPUStorageSpaceEstimate.factoryMetrics(Data(manifest.utf8))
         #expect(metrics == BundledGuestMetrics(
             identity: identity, sourceDiskBytes: 10_737_418_240, workingDiskBytes: 21_474_836_480
         ))
         for broken in [
-            manifest.replacingOccurrences(of: "upstream-shell-factory", with: "other"),
+            manifest.replacingOccurrences(of: "try-nixos-factory", with: "other"),
             manifest.replacingOccurrences(of: "\"format\":1", with: "\"format\":2"),
+            manifest.replacingOccurrences(of: "uefi-systemd-boot", with: "uefi-limine"),
             manifest.replacingOccurrences(of: identity, with: "not-a-hash"),
             "[]",
         ] {

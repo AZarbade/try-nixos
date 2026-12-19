@@ -17,7 +17,6 @@ ROOT = Path(__file__).resolve().parents[2]
 PATCH = ROOT / "macos/patches/qemu-cocoa-multi-display.patch"
 BUILDER = ROOT / "macos/build-qemu-gpu-runtime.sh"
 LAUNCHER = ROOT / "macos/run-qemu-gpu.sh"
-HOST_CONFIG = ROOT / "guest/package/try-omarchy/files/usr/lib/try-omarchy/host-config"
 
 
 def patch_lines(prefix: str) -> list[str]:
@@ -107,10 +106,9 @@ class CocoaMultiDisplayTests(unittest.TestCase):
         self.assertIn("export TRYOMARCHY_DISPLAY_LAYOUT=$display_layout", launcher)
         self.assertIn('qemu_console_lookup_by_device_name("omarchy-gpu", i, NULL)', added)
         self.assertIn("virtio-gpu-gl-pci,id=omarchy-gpu,max_outputs=$display_count,xres=$gpu_xres,yres=$gpu_yres,", launcher)
-        # Head N-1 shows Virtual-N: the same names the guest's host-config reads.
+        # Head N-1 shows Virtual-N, the names the launcher validates.
         self.assertIn('sscanf(entries[i], "Virtual-%u:%dx%d%n", &output, &x, &y, &end)', added)
-        self.assertIn("placement='Virtual-[1-9][0-9]?:[0-9]{1,5}x[0-9]{1,5}'",
-                      HOST_CONFIG.read_text(encoding="utf-8"))
+        self.assertIn("placement='Virtual-[1-4]:[0-9]{1,5}x[0-9]{1,5}'", launcher)
 
     def test_pointer_keeps_pixel_precision_on_a_desktop_in_points(self) -> None:
         added = "\n".join(patch_lines("+"))

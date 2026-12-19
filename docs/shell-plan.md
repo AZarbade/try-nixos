@@ -1,5 +1,7 @@
 # Shell plan: run upstream Omarchy inside a thin shell
 
+> **Historical Arch/Omarchy record.** This document records the earlier Arch/Omarchy guest; the current minimal NixOS guest does not implement these features yet. See the [Try Nixos roadmap](nixos-roadmap.md).
+
 Status: implemented in #358 (2026-10-17), and kept as the design record. It
 supersedes the earlier research proposal. Facts about upstream were checked
 against the repositories and the live package databases on 2026-10-15.
@@ -27,14 +29,14 @@ system. The direct-boot launcher, its storage library, boot fixes, migrations,
 boot recovery, the integration bundle and the old image pipeline are deleted;
 moving existing VMs over is deferred (see [Existing VMs](#existing-vms)).
 
-- **Factory** ([guest/factory](../guest/factory/README.md)): `make guest`
+- **Factory** (removed with the Arch guest; see [the guest README](../guest/README.md)): `make guest`
   builds the `try-omarchy` package and then the stock install with the
   pacstrap route below, not the ISO route. The ISO route needs a 6 GB offline
   mirror and an archiso build, and upstream publishes no ARM ISO or VM image
   yet. The install steps mirror upstream's orchestrator, and the result has the
   same layout: btrfs subvolumes, Limine UKI, Snapper, `@factory`, and deferred
   owner provisioning. Output goes to `dist/guest/`.
-- **Guest package** ([guest/package](../guest/package/README.md)): every
+- **Guest package** (removed with the Arch guest; see [the roadmap](nixos-roadmap.md)): every
   integration lives in `try-omarchy`, reading host settings from the
   `tryomarchy.host` credential. The three replaced Omarchy commands, the
   Ghostty/Vivaldi installers, the aarch64-unavailable guards, the pacman

@@ -61,11 +61,13 @@ release.mkdir()
 part_bytes = 2 << 20
 parts = [image[offset:offset + part_bytes] for offset in range(0, len(image), part_bytes)]
 for index, data in enumerate(parts, 1):
-    (release / f"omarchy.img.zst.{index:03d}").write_bytes(data)
+    (release / f"try-nixos-aarch64.img.zst.{index:03d}").write_bytes(data)
 (contents / "Resources/guest/factory.json").write_text(json.dumps({
-    "format": 1, "kind": "upstream-shell-factory", "boot": "uefi-limine",
-    "disk": {"path": "omarchy.img", "bytes": 8 << 20, "sha256": identity},
-    "compressed": {"path": "omarchy.img.zst", "sha256": image_sha},
+    "format": 1, "kind": "try-nixos-factory", "platform": "aarch64", "boot": "uefi-systemd-boot",
+    "nixos": "26.11", "nixpkgs_revision": "d33083e70a19ddc785e800fe616d5458c4651efb",
+    "built": "2026-12-19T00:00:00Z",
+    "disk": {"path": "try-nixos-aarch64.img", "bytes": 8 << 20, "sha256": identity},
+    "compressed": {"path": "try-nixos-aarch64.img.zst", "sha256": image_sha},
 }))
 
 
@@ -83,7 +85,7 @@ base_url = f"http://127.0.0.1:{server.server_address[1]}/"
 (contents / "Resources/guest/download.json").write_text(json.dumps({
     "format": 1, "kind": "try-omarchy-factory-download", "identity": identity,
     "image": {"bytes": len(image), "sha256": image_sha},
-    "parts": [{"url": f"{base_url}omarchy.img.zst.{index:03d}", "bytes": len(data),
+    "parts": [{"url": f"{base_url}try-nixos-aarch64.img.zst.{index:03d}", "bytes": len(data),
                "sha256": hashlib.sha256(data).hexdigest()} for index, data in enumerate(parts, 1)],
 }))
 

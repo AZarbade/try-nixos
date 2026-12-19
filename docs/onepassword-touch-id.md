@@ -1,5 +1,7 @@
 # Touch ID for 1Password in the guest
 
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+
 This opt-in integration unlocks 1Password for Linux using Touch ID on the Mac.
 1Password continues to manage the vault and passkeys in the guest. It does not
 forward credentials to the Mac or create a separate passkey store.

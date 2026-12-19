@@ -137,12 +137,11 @@ generated_icon="$macos_dir/.build/TryOmarchy.icns"
   exit 1
 }
 guest_dir=$(cd "$guest_dir" && pwd -P)
-# The factory (guest/factory) boots through UEFI firmware; see docs/architecture.md.
+# The factory (guest/nixos) boots through UEFI firmware; see docs/architecture.md.
 [[ -f $guest_dir/factory.json && ! -L $guest_dir/factory.json ]] || {
   echo "build-app: $guest_dir has no factory.json; run make guest" >&2
   exit 1
 }
-guest_packages=${OMARCHY_GUEST_PACKAGES:-"$guest_dir/packages"}
 [[ -f $firmware_source/edk2-aarch64-code.fd && -f $firmware_source/edk2-licenses.txt ]] || {
   echo "build-app: missing UEFI firmware; run make firmware" >&2
   exit 1
@@ -278,7 +277,7 @@ install -m 0644 "$macos_dir/qemu-port-forwarding.sh" \
 install -m 0644 "$macos_dir/qemu-networking.sh" "$contents/Resources/scripts/qemu-networking.sh"
 install -m 0644 "$macos_dir/network-identity.py" "$contents/Resources/scripts/network-identity.py"
 compressed_name=$(/usr/bin/plutil -extract compressed.path raw -o - "$guest_dir/factory.json")
-guest_resources=(factory.json packages.txt SHA256SUMS)
+guest_resources=(factory.json SHA256SUMS)
 if [[ -n $factory_download_url ]]; then
   # The image is over GitHub's 2 GiB asset limit and is only needed for a new
   # VM, so the app downloads it (FactoryImageDownload.swift).
@@ -297,16 +296,6 @@ for guest_resource in "${guest_resources[@]}"; do
   cp -c "$guest_dir/$guest_resource" "$contents/Resources/guest/$guest_resource"
   chmod 0644 "$contents/Resources/guest/$guest_resource"
 done
-# The try-omarchy package the launcher offers the guest on every boot.
-mkdir -p "$contents/Resources/guest-packages"
-shopt -s nullglob
-packages=("$guest_packages"/try-omarchy-*.pkg.tar.zst)
-shopt -u nullglob
-((${#packages[@]} == 1)) || {
-  echo "build-app: expected exactly one try-omarchy package in $guest_packages" >&2
-  exit 1
-}
-install -m 0644 "${packages[0]}" "$contents/Resources/guest-packages/"
 mkdir -p "$contents/Resources/firmware"
 install -m 0644 "$firmware_source/edk2-aarch64-code.fd" "$firmware_source/edk2-licenses.txt" \
   "$contents/Resources/firmware/"

@@ -1,27 +1,19 @@
 import Darwin
 import Foundation
 
-/// One report from an upstream-shell guest's `try-omarchy-guest-status`
-/// service on the `dev.tryomarchy.guest` port. Protocol 1. The report is
-/// advisory: it only decides what the launcher shows and offers.
+/// One report from a NixOS guest's `try-omarchy-guest-status` service on the
+/// `dev.tryomarchy.guest` port. Protocol 1. The report is advisory: it only
+/// decides what the launcher shows.
 struct ShellGuestReport: Codable, Equatable {
     struct Kernel: Codable, Equatable {
         let running: String
         let installed: String?
     }
 
-    struct Install: Codable, Equatable {
-        let requested: String
-        let result: String
-        let message: String
-    }
-
     let `protocol`: Int
-    let package: String?
-    let omarchy: String?
-    let channel: String?
+    let nixos: String?
+    let generation: Int?
     let kernel: Kernel?
-    let install: Install?
 
     /// The newest guest protocol this app understands. A guest that reports a
     /// newer one still works; the app only reads the fields it knows.
@@ -31,9 +23,9 @@ struct ShellGuestReport: Codable, Equatable {
     static func decode(_ data: Data) throws -> Self {
         guard data.count <= maximumLineBytes else { throw HelperError.io("guest status exceeds limit") }
         let value = try JSONDecoder().decode(Self.self, from: data)
-        let texts = [value.package, value.omarchy, value.channel, value.kernel?.running, value.kernel?.installed,
-                     value.install?.requested, value.install?.result, value.install?.message].compactMap { $0 }
+        let texts = [value.nixos, value.kernel?.running, value.kernel?.installed].compactMap { $0 }
         guard value.protocol >= 1, value.protocol <= 1000,
+              value.generation.map({ $0 > 0 }) ?? true,
               texts.allSatisfy({ $0.count <= 512 && !$0.contains(where: { $0.isNewline }) }) else {
             throw HelperError.io("invalid guest status")
         }
@@ -55,24 +47,6 @@ struct ShellGuestStatusRecord: Codable {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         return try? decoder.decode(Self.self, from: data)
-    }
-}
-
-/// Compares pacman versions (`[epoch:]pkgver-pkgrel`) closely enough for the
-/// try-omarchy package's own numbering: numeric dot-separated parts, then pkgrel.
-enum PacmanVersion {
-    static func compare(_ lhs: String, _ rhs: String) -> ComparisonResult {
-        func parts(_ value: String) -> [Int] {
-            value.split(whereSeparator: { $0 == "." || $0 == "-" || $0 == ":" || $0 == "+" })
-                .map { Int($0.prefix(while: \.isNumber)) ?? 0 }
-        }
-        let left = parts(lhs), right = parts(rhs)
-        for index in 0..<max(left.count, right.count) {
-            let a = index < left.count ? left[index] : 0
-            let b = index < right.count ? right[index] : 0
-            if a != b { return a < b ? .orderedAscending : .orderedDescending }
-        }
-        return .orderedSame
     }
 }
 
@@ -118,46 +92,25 @@ enum ShellGuestStatusBridge {
     }
 }
 
-/// What the start menu says about an upstream-shell VM's guest.
+/// What the start menu says about a NixOS guest.
 struct ShellGuestPresentation: Equatable {
     let lines: [String]
-    let isCurrent: Bool
 
     var detail: String { lines.joined(separator: " · ") }
 
-    /// The version of the try-omarchy package bundled in this app, from its file name.
-    static func bundledPackageVersion(bundle: Bundle = .main) -> String? {
-        guard let directory = bundle.resourceURL?.appendingPathComponent("guest-packages"),
-              let names = try? FileManager.default.contentsOfDirectory(atPath: directory.path) else { return nil }
-        return names.compactMap(packageVersion(fileName:)).first
-    }
-
-    static func packageVersion(fileName: String) -> String? {
-        let prefix = "try-omarchy-"
-        guard fileName.hasPrefix(prefix), fileName.hasSuffix(".pkg.tar.zst") else { return nil }
-        // try-omarchy-<pkgver>-<pkgrel>-<arch>.pkg.tar.zst
-        let parts = fileName.dropFirst(prefix.count).dropLast(".pkg.tar.zst".count).split(separator: "-")
-        guard parts.count == 3 else { return nil }
-        return "\(parts[0])-\(parts[1])"
-    }
-
-    static func make(record: ShellGuestStatusRecord?, bundledPackage: String?) -> Self {
+    static func make(record: ShellGuestStatusRecord?) -> Self {
         guard let report = record?.report else {
-            return Self(lines: ["Versions appear after Omarchy starts"], isCurrent: true)
+            return Self(lines: ["Versions appear after NixOS starts"])
         }
-        let system = [report.omarchy.map { "Omarchy \($0)" }, report.channel].compactMap { $0 }
-        var integrations = report.package.map { "Integrations \($0)" }
-        var current = true
-        if let bundledPackage, let package = report.package,
-           PacmanVersion.compare(package, bundledPackage) == .orderedAscending {
-            current = false
-            integrations = "Integrations \(package) → \(bundledPackage) next launch"
+        let release = report.nixos.map { "NixOS \($0)" }
+        let generation = report.generation.map { "Generation \($0)" }
+        let kernel = report.kernel.map { kernel -> String in
+            if let installed = kernel.installed, !installed.isEmpty, installed != kernel.running {
+                return "Kernel \(kernel.running) → \(installed) next boot"
+            }
+            return "Kernel \(kernel.running)"
         }
-        if let install = report.install, install.result == "failed" {
-            current = false
-            integrations = "Integration update failed: \(install.message)"
-        }
-        let lines = [system.isEmpty ? nil : system.joined(separator: " · "), integrations].compactMap { $0 }
-        return Self(lines: lines.isEmpty ? ["No version reported"] : lines, isCurrent: current)
+        let lines = [release, generation, kernel].compactMap { $0 }
+        return Self(lines: lines.isEmpty ? ["No version reported"] : lines)
     }
 }

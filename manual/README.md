@@ -1,11 +1,13 @@
-# Try Omarchy manual
+# Try Nixos manual
 
-These guides cover what's specific to running Omarchy inside Try Omarchy. For Omarchy itself, see [the Omarchy manual](https://learn.omacom.io/2/the-omarchy-manual).
+These guides cover what is specific to running NixOS inside Try Nixos. For NixOS itself, see [the NixOS manual](https://nixos.org/manual/nixos/stable/).
+
+The current guest is a minimal NixOS system. Desktop environment, onboarding, shared folder, SSH, Touch ID, USB security keys and other Mac host integrations are deferred; see the [Try Nixos roadmap](../docs/nixos-roadmap.md).
 
 - [Getting started](getting-started.md): install, first launch, the launcher, permissions
-- [Omarchy on a Mac](omarchy-on-a-mac.md): keyboard, clipboard, audio, camera, display, and what differs from real hardware
-- [Files, network and devices](files-network-devices.md): the shared folder, ports, SSH, bridged networking, USB
-- [Touch ID](touch-id.md): `sudo` and 1Password
-- [USB security keys](security-key.md): experimental forwarding of a selected Mac-connected FIDO key
-- [Updates and your data](updates-and-data.md): how updates work, where the VM lives, resources, starting over
+- [NixOS on a Mac](omarchy-on-a-mac.md): what works in the virtual machine and what is deferred
+- [Files, network and devices](files-network-devices.md): networking, port forwards, and deferred sharing features
+- [Touch ID](touch-id.md): deferred until the NixOS guest supports it
+- [USB security keys](security-key.md): deferred until the NixOS guest supports it
+- [Updates and your data](updates-and-data.md): app updates, the guest update model, where the VM lives, resources, starting over
 - [Troubleshooting](troubleshooting.md): what to check, and where to report a problem

@@ -1,5 +1,7 @@
 # Guest clock recovery after Mac sleep
 
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+
 A host sleep can pause guest execution without advancing Linux's system clock by
 all the elapsed wall time. The virtual PL031 hardware clock can remain correct
 while `timedatectl` still reports `NTPSynchronized=yes` from an earlier successful

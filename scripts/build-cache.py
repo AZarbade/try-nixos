@@ -19,10 +19,10 @@ from typing import Any
 from app_version import build_version
 
 
-SCHEMA_VERSION = 2
-# dist/guest: the factory files (guest/factory) plus packages/ (guest/package).
-GUEST_FACTORY_DISK = "omarchy-aarch64-edge.img.zst"
-GUEST_FILES = {"factory.json", "packages.txt", "unavailable.txt", "SHA256SUMS", GUEST_FACTORY_DISK}
+SCHEMA_VERSION = 3
+# dist/guest: the NixOS factory manifest, compressed disk image and checksums.
+GUEST_FACTORY_DISK = "try-nixos-aarch64.img.zst"
+GUEST_FILES = {"factory.json", "SHA256SUMS", GUEST_FACTORY_DISK}
 GUEST_CHECKSUMMED = GUEST_FILES - {"SHA256SUMS"}
 
 
@@ -86,58 +86,14 @@ def regular_files(
     return sorted(result)
 
 
-# What the factory takes from the guest package beyond installing it: the
-# kernel command line and initramfs modules it builds into the boot image.
-# Everything else in the package reaches every VM, new ones included, when the
-# app installs the newer package before first-boot setup, so a package change
-# rebuilds only the package. The factory also installs the package's dependencies; those enter
-# its fingerprint through package_dependencies().
-GUEST_PACKAGE_FACTORY_INPUTS = (
-    "try-omarchy/files/etc/limine-entry-tool.d",
-    "try-omarchy/files/etc/mkinitcpio.conf.d",
-)
-
-
-def guest_package_files(root: Path) -> list[Path]:
-    package = root / "guest/package"
-    return [
-        path
-        for path in regular_files(package)
-        if path.name != "README.md" and "tests" not in path.relative_to(package).parts
-    ] + [root / "LICENSE"]
-
-
-def package_dependencies(root: Path) -> str:
-    """The guest package's depends and optdepends arrays, as written."""
-    try:
-        recipe = (root / "guest/package/try-omarchy/PKGBUILD").read_text()
-    except OSError:
-        return "<missing>"
-    arrays = re.findall(r"^((?:opt)?depends)=\((.*?)\)", recipe, re.M | re.S)
-    lines = []
-    for name, body in arrays:
-        items = re.findall(r"'([^']*)'", body)
-        lines.append(name + "=" + " ".join(items))
-    return "\n".join(lines)
-
-
 def component_files(root: Path, component: str) -> list[Path]:
-    if component == "guest-package":
-        return guest_package_files(root)
-
     if component == "guest":
         guest = root / "guest"
-        package = guest / "package"
-        factory_inputs = [package / relative for relative in GUEST_PACKAGE_FACTORY_INPUTS]
         return [
             path
             for path in regular_files(guest)
             if path.name != "README.md"
             and "tests" not in path.relative_to(guest).parts
-            and (
-                not path.is_relative_to(package)
-                or any(path.is_relative_to(inputs) for inputs in factory_inputs)
-            )
         ] + [root / "LICENSE"]
 
     if component == "runtime":
@@ -177,7 +133,7 @@ def component_files(root: Path, component: str) -> list[Path]:
                 root / "dist/guest/SHA256SUMS",
             ]
         )
-        paths.extend(regular_files(root / "dist/guest/packages"))
+        paths.append(root / "dist/guest" / GUEST_FACTORY_DISK)
         paths.extend(regular_files(root / "macos/.build/firmware"))
         return sorted(paths)
 
@@ -209,8 +165,6 @@ def context(component: str, root: Path | None = None) -> dict[str, str]:
         "architecture": command_output(["uname", "-m"]),
         "macOS": command_output(["sw_vers", "-productVersion"]),
     }
-    if component == "guest" and root is not None:
-        values["package-dependencies"] = package_dependencies(root)
     if component == "runtime":
         values.update(
             {
@@ -292,32 +246,7 @@ def fingerprint(root: Path, component: str, command: list[str]) -> str:
     return digest.hexdigest()
 
 
-def direct_file_set(directory: Path) -> set[str]:
-    result: set[str] = set()
-    for path in directory.iterdir():
-        if path.is_file() and not path.is_symlink():
-            result.add(path.name)
-        else:
-            raise CacheError(f"unexpected non-file build artifact: {path}")
-    return result
-
-
-def guest_package(directory: Path) -> Path:
-    packages = directory / "packages"
-    if not packages.is_dir() or packages.is_symlink():
-        raise CacheError("guest package directory is missing or unsafe")
-    names = direct_file_set(packages)
-    if len(names) != 1 or not re.fullmatch(r"try-omarchy-[0-9][A-Za-z0-9._+-]*-(aarch64|any)\.pkg\.tar\.zst", next(iter(names))):
-        raise CacheError("guest package directory must hold exactly one try-omarchy package")
-    package = packages / next(iter(names))
-    if package.is_symlink():
-        raise CacheError("guest package is unsafe")
-    return package
-
-
 def guest_snapshot(directory: Path) -> dict[str, dict[str, int]]:
-    # The package is rebuilt on its own (make guest-package) and reaches the
-    # app through the app fingerprint, so only the factory files are pinned.
     return {
         name: {
             "bytes": (directory / name).stat().st_size,
@@ -333,7 +262,7 @@ def validate_guest(root: Path, previous: dict[str, Any] | None) -> dict[str, Any
     if not directory.is_dir() or directory.is_symlink():
         raise CacheError("guest artifact directory is missing or unsafe")
     entries = {path.name for path in directory.iterdir()}
-    if entries != GUEST_FILES | {"packages"}:
+    if entries != GUEST_FILES:
         raise CacheError("guest artifact directory has a missing or unexpected file")
     for name in GUEST_FILES:
         path = directory / name
@@ -347,9 +276,23 @@ def validate_guest(root: Path, previous: dict[str, Any] | None) -> dict[str, Any
     if (
         not isinstance(factory, dict)
         or factory.get("format") != 1
-        or factory.get("kind") != "upstream-shell-factory"
+        or factory.get("kind") != "try-nixos-factory"
+        or factory.get("platform") != "aarch64"
+        or factory.get("boot") != "uefi-systemd-boot"
+        or not isinstance(factory.get("nixos"), str)
+        or not factory["nixos"]
+        or not isinstance(factory.get("nixpkgs_revision"), str)
+        or re.fullmatch(r"[0-9a-f]{40}", factory["nixpkgs_revision"]) is None
+        or not isinstance(factory.get("built"), str)
+        or not factory["built"]
+        or not isinstance(factory.get("disk"), dict)
+        or factory["disk"].get("path") != "try-nixos-aarch64.img"
+        or re.fullmatch(r"[0-9a-f]{64}", str(factory["disk"].get("sha256"))) is None
+        or not isinstance(factory["disk"].get("bytes"), int)
+        or factory["disk"]["bytes"] <= 0
         or not isinstance(factory.get("compressed"), dict)
         or factory["compressed"].get("path") != GUEST_FACTORY_DISK
+        or re.fullmatch(r"[0-9a-f]{64}", str(factory["compressed"].get("sha256"))) is None
     ):
         raise CacheError("factory manifest identity is invalid")
 
@@ -370,10 +313,11 @@ def validate_guest(root: Path, previous: dict[str, Any] | None) -> dict[str, Any
         raise CacheError("guest SHA256SUMS artifact set is incomplete")
     if checksums["factory.json"] != sha256_file(directory / "factory.json"):
         raise CacheError("factory manifest checksum is stale")
+    if checksums[GUEST_FACTORY_DISK] != sha256_file(directory / GUEST_FACTORY_DISK):
+        raise CacheError("compressed disk checksum is stale")
     if checksums[GUEST_FACTORY_DISK] != factory["compressed"].get("sha256"):
         raise CacheError("factory manifest does not match the disk checksum")
 
-    guest_package(directory)
     snapshot = guest_snapshot(directory)
     if previous is not None and previous.get("outputs") != snapshot:
         raise CacheError("guest artifact metadata changed since the successful build")
@@ -490,22 +434,9 @@ def validate_app(root: Path, previous: dict[str, Any] | None) -> dict[str, Any]:
     return snapshot
 
 
-def validate_guest_package(root: Path, previous: dict[str, Any] | None) -> dict[str, Any]:
-    directory = root / "dist/guest"
-    if not directory.is_dir() or directory.is_symlink():
-        raise CacheError("guest artifact directory is missing or unsafe")
-    package = guest_package(directory)
-    snapshot = {package.name: sha256_file(package)}
-    if previous is not None and previous.get("outputs") != snapshot:
-        raise CacheError("guest package changed since the successful build")
-    return snapshot
-
-
 def validate_outputs(
     root: Path, component: str, previous: dict[str, Any] | None
 ) -> dict[str, Any]:
-    if component == "guest-package":
-        return validate_guest_package(root, previous)
     if component == "guest":
         return validate_guest(root, previous)
     if component == "runtime":
@@ -612,7 +543,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--root", required=True, type=Path)
     parser.add_argument("--state-dir", required=True, type=Path)
     parser.add_argument("--force", action="store_true")
-    parser.add_argument("component", choices=("guest-package", "guest", "runtime", "app"))
+    parser.add_argument("component", choices=("guest", "runtime", "app"))
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     if args.command and args.command[0] == "--":

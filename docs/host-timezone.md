@@ -1,5 +1,7 @@
 # Mac time zone and guest clock
 
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+
 Omarchy's first-boot setup form lists `timedatectl list-timezones`, preselects its time zone default (`OMARCHY_FORM_TIMEZONE_DEFAULT`, else a network guess), and applies the choice with `timedatectl set-timezone`.
 The `try-omarchy` package puts a `timedatectl` stand-in on the setup service's `PATH` only (`/usr/lib/try-omarchy/shims`): the list starts with **Same as macOS**, and the choice goes to `try-omarchy-timezone --select`.
 Before the form starts, the setup service's drop-in runs `setup-form-defaults`, which sets the default to **Same as macOS** while the guest follows the Mac and the Mac's zone exists in the guest.
