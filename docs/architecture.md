@@ -14,10 +14,10 @@ Try Omarchy.app
     └── QEMU + Apple Hypervisor Framework + edk2 UEFI firmware
         └── systemd-boot on the ESP
             └── NixOS generation on the ext4 root filesystem
-                └── console autologin as nixos
+                └── greetd autologin → Hyprland (UWSM) → Quickshell shell
 ```
 
-The guest is a NixOS system from a pinned nixpkgs revision. It owns its kernel, boot entry and system generations. The app delivers per-boot host settings as a systemd credential and reads an advisory status report from the guest. Desktop environment, onboarding, shared folder, host bridges and guest updates are deferred; see the [Try Nixos roadmap](nixos-roadmap.md).
+The guest is a NixOS system from a pinned nixpkgs revision. It owns its kernel, boot entry and system generations. The app delivers per-boot host settings as a systemd credential and reads an advisory status report from the guest. A basic Hyprland desktop with a lightweight Quickshell shell starts automatically. Notifications, OSDs, richer theming, onboarding, shared folder, host bridges and guest updates are deferred; see the [Try Nixos roadmap](nixos-roadmap.md).
 
 ## What happens when the app opens
 
@@ -40,6 +40,10 @@ The edk2 firmware has no virtio keyboard driver, so the VM also has a USB keyboa
 The guest starts at EL1 with QEMU's GICv3 by default. Nested virtualization is opt-in (`OMARCHY_QEMU_GPU_NESTED_VIRT=1`) because the UEFI firmware also runs at EL2, where its virtual-timer interrupt never arrives under HVF, so boot hangs in its first timer wait. When opted in on macOS 26 or newer, the launcher first asks the bundled QEMU to create a tiny disposable HVF machine with ARM virtualization extensions and Apple's platform GICv3. When that probe succeeds on M3 and newer Apple Silicon, the real guest starts at EL2 and Linux exposes `/dev/kvm`; otherwise the launcher keeps the EL1 configuration. The launcher rejects hosts older than macOS 15 before probing or starting QEMU. The updated VirGL renderer is source-built for macOS 15.0, including the dual-source shader fix used by accelerated terminals. The pinned QEMU 11.1.1 runtime contains the upstream HVF vGIC and nested-virtualization implementation.
 
 Trackpad magnification and two-finger scrolling use a dedicated indirect virtio touchpad alongside the ordinary pointer tablet. The Cocoa bridge reconstructs two contacts from each pinch and releases them on cancellation or focus loss. The guest-side desktop and touchpad settings are deferred with the desktop; see [pinch zoom](pinch-zoom.md) and [trackpad scrolling](trackpad-scrolling.md).
+
+## Desktop session
+
+The NixOS desktop module enables Hyprland with UWSM, greetd autologin, Quickshell 0.3.2 from the pinned nixpkgs, NetworkManager, PipeWire, UPower, polkit, foot and DejaVu fonts. Hyprland starts Quickshell from its Lua `hyprland.start` hook with `quickshell -c try-nixos`. Both the Hyprland Lua file and the Quickshell QML directory are generated in the Nix store; no writable desktop config is seeded into the home folder. The shell currently provides the basic bar, status indicators, wallpaper and launcher only; notifications, OSDs, settings windows and host bridge integrations are deferred.
 
 ## Host settings
 
@@ -76,7 +80,9 @@ The disk is a GPT image with a 1 GiB vfat ESP labeled `ESP` mounted at `/boot` a
 The guest configuration sets:
 
 - hostname `try-nixos`, DHCP networking and a fixed user `nixos` in `wheel` with passwordless sudo;
-- console autologin as `nixos` and disabled documentation and man pages;
+- greetd autologin as `nixos` into Hyprland through UWSM, with tuigreet fallback, and disabled documentation and man pages;
+- a read-only Hyprland Lua config adapted from the pinned Hyprland v0.57.2 example, and a read-only Quickshell config at `/etc/xdg/quickshell/try-nixos` providing a gradient wallpaper, top bar, workspaces, network and volume status, system tray, clock and application launcher;
+- Super+Space launcher and Super+Return `foot` terminal; Super is the Mac Command key;
 - kernel parameters `console=hvc0`, `console=tty0` and `arm64.nosme`;
 - initrd modules for virtio networking, block, SCSI, input, 9p, virtiofs and the virtio GPU, console, balloon and RNG drivers;
 - the `try-omarchy-host-config` and `try-omarchy-guest-status` services and the udev rule that starts the status service when `dev.tryomarchy.guest` appears.

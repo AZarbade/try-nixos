@@ -5,7 +5,8 @@ Try Nixos runs a NixOS virtual machine on Apple Silicon. This is what works in t
 ## What works
 
 - **Boot:** edk2 UEFI firmware starts systemd-boot from the ESP, which boots the NixOS generation from the ext4 root filesystem.
-- **Console:** the guest logs in automatically as `nixos` on the virtio console. `sudo` works without a password.
+- **Desktop:** after boot, Hyprland starts automatically as `nixos` with a lightweight Quickshell bar, wallpaper, status widgets and launcher. `sudo` works without a password.
+- **Terminal:** press **Command+Return** (`Super+Return`) to open `foot`. Press **Command+Space** (`Super+Space`) for the application launcher.
 - **Networking:** the guest uses DHCP through QEMU's virtual network.
 - **Status:** the guest reports its NixOS release, generation and kernel to the launcher. The launcher's **NixOS** row shows the last report.
 - **Host settings:** the launcher's `tryomarchy.host` credential is written to `/run/try-omarchy/cmdline` at boot. The minimal guest does not parse most settings yet.
@@ -15,7 +16,7 @@ Try Nixos runs a NixOS virtual machine on Apple Silicon. This is what works in t
 
 The following belong to the NixOS guest roadmap and are not implemented yet:
 
-- a desktop environment, graphical login, bar, menus and onboarding;
+- notifications, OSDs, settings windows, richer menus, themes and onboarding;
 - display scaling, multiple displays and camera-notch handling;
 - shared folder mounting and the clipboard, audio, camera, battery, Touch ID and FIDO guest bridges;
 - Mac keyboard mapping, Japanese input and touchpad gestures;

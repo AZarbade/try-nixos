@@ -6,6 +6,9 @@ The guest is a minimal NixOS system defined by the flake in `nixos/`. `make gues
 | --- | --- |
 | `nixos/flake.nix` | NixOS configuration, disk image and build tools |
 | `nixos/configuration.nix` | The guest system: boot, disks, user, services and udev rules |
+| `nixos/desktop.nix` | Graphical autologin, Hyprland + UWSM, Quickshell, desktop services and packages |
+| `nixos/desktop/hyprland/hyprland.lua` | Hyprland Lua config adapted from the pinned Hyprland v0.57.2 example |
+| `nixos/desktop/quickshell/shell.qml` | Basic Quickshell wallpaper, bar, status widgets and application launcher |
 | `nixos/flake.lock` | The pinned nixpkgs revision |
 | `nixos/Containerfile` | The ARM64 Nix builder image |
 | `nixos/build-image.sh` | Builds the image and writes the manifest and checksums |
@@ -34,11 +37,13 @@ The build cache skips `make guest` while the guest inputs are unchanged. `script
 
 The factory image is a GPT disk with a 1 GiB vfat ESP labeled `ESP` at `/boot` and an ext4 root labeled `nixos` at `/`. `boot.growPartition` and `autoResize` grow the root filesystem to the virtual disk size at boot. UEFI firmware loads systemd-boot from the ESP; the guest owns its kernel and NixOS generations.
 
-The fixed user `nixos` is in `wheel`, gets passwordless sudo, and logs in automatically on the console. The hostname is `try-nixos`, networking uses DHCP, and documentation and man pages are disabled.
+The fixed user `nixos` is in `wheel`, gets passwordless sudo, and logs in automatically to a Hyprland desktop through greetd and UWSM; tuigreet is the fallback greeter. The hostname is `try-nixos`, networking uses NetworkManager with DHCP, and documentation and man pages are disabled.
+
+The desktop uses Hyprland with a vendored, read-only Lua config from the pinned Hyprland v0.57.2 example, adapted for `foot`, Super/Command shortcuts and this VM. Quickshell 0.3.2 is installed from the pinned nixpkgs and starts from the session with `-c try-nixos`; its config is read-only at `/etc/xdg/quickshell/try-nixos`. `Super+Space` opens the launcher and `Super+Return` opens `foot`. Since Super is the Mac Command key, those are Command+Space and Command+Return inside the VM.
 
 `try-omarchy-host-config.service` runs early, reads the `tryomarchy.host` systemd credential (up to 16 KiB, no newlines, printable characters only) and atomically writes it to `/run/try-omarchy/cmdline`. A boot without the credential leaves the file absent and succeeds. `try-omarchy-guest-status.service` writes a protocol 1 JSON line every 10 seconds to `/dev/virtio-ports/dev.tryomarchy.guest` with the NixOS release, system generation number and running and installed kernel versions.
 
-The desktop environment, onboarding, shared folder, host bridges, guest update model and other deferred work are listed in the [Try Nixos roadmap](../docs/nixos-roadmap.md).
+Notifications, OSDs, full theming, onboarding, shared folder, host bridges, guest update model and other deferred work are listed in the [Try Nixos roadmap](../docs/nixos-roadmap.md).
 
 ## Supported guest
 

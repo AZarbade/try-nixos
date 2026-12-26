@@ -6,9 +6,9 @@
 
 <h3 align="center">NixOS on an Apple Silicon Mac.</h3>
 
-Try Nixos is a Mac app that runs a NixOS guest in a fast virtual machine on an Apple Silicon Mac. The current guest is the first milestone: a minimal NixOS system built from a pinned flake, booting through UEFI and systemd-boot, with console autologin, launcher settings delivered as the `tryomarchy.host` credential, and a status report carrying the NixOS release, generation and kernel.
+Try Nixos is a Mac app that runs a NixOS guest in a fast virtual machine on an Apple Silicon Mac. The guest is a NixOS system built from a pinned flake, booting through UEFI and systemd-boot into a basic Hyprland desktop with a lightweight Quickshell shell. It logs in automatically as `nixos`, carries launcher settings as the `tryomarchy.host` credential, and reports the NixOS release, generation and kernel.
 
-The desktop environment, onboarding, shared folder, Mac host integrations and guest update model are deferred. See the [Try Nixos roadmap](docs/nixos-roadmap.md) for what comes next.
+Notifications, OSDs, full theming, onboarding, shared folder, Mac host integrations and the guest update model are deferred. See the [Try Nixos roadmap](docs/nixos-roadmap.md) for what comes next.
 
 The app bundle, bundle identifier, release asset names, wire identifiers (`tryomarchy.*`, `dev.tryomarchy.*`) and storage paths keep their existing names for compatibility.
 
@@ -32,15 +32,16 @@ The first launch downloads and unpacks the NixOS factory image. You need an Appl
 
 - Native CPU speed through Apple's Hypervisor framework
 - UEFI boot through edk2 and systemd-boot, with the NixOS generation on an ext4 root
-- A console session that logs in automatically as `nixos`
-- DHCP networking through QEMU
+- A Hyprland desktop session that logs in automatically as `nixos`
+- A Quickshell desktop shell with a top bar, workspaces, network and volume status, system tray, clock, wallpaper, application launcher and `foot` terminal
+- DHCP networking through QEMU and a Super (Command) key layout
 - Guest status reporting for the NixOS release, generation and kernel
 - The launcher's VM storage, resource, reset, ephemeral and download flows
 - Port forwarding, bridged networking, display layout and USB passthrough settings in the launcher
 
 **Deferred for the NixOS guest:**
 
-- A desktop environment and first-run onboarding
+- Notifications, OSDs, settings menus, richer theming and first-run onboarding
 - Shared folder, clipboard, audio, camera, battery, Touch ID, FIDO and other Mac host bridges
 - Guest updates and rollback generations
 - Automated NixOS guest boot checks and end-to-end VM tests

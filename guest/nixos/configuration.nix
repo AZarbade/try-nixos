@@ -1,10 +1,12 @@
-{ config, lib, pkgs, ... }:
+{ config, pkgs, ... }:
 
 let
   hostConfig = pkgs.writeScript "try-omarchy-host-config" (builtins.readFile ./host-config);
   guestStatus = pkgs.writeScript "try-omarchy-guest-status" (builtins.readFile ./guest-status);
 in
 {
+  imports = [ ./desktop.nix ];
+
   system.stateVersion = "26.11";
 
   boot.loader.systemd-boot.enable = true;
@@ -50,7 +52,6 @@ in
   ];
 
   networking.hostName = "try-nixos";
-  networking.useDHCP = true;
 
   users.users.nixos = {
     isNormalUser = true;
@@ -58,7 +59,6 @@ in
   };
 
   security.sudo.wheelNeedsPassword = false;
-  services.getty.autologinUser = "nixos";
 
   documentation.enable = false;
   documentation.man.enable = false;

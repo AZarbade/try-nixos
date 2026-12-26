@@ -23,9 +23,9 @@ The first milestone is deliberately small: a NixOS guest built from a flake in t
 
 There is no upstream Omarchy for NixOS. The desktop and everything built around Omarchy's shell, menus and scripts need a NixOS-native design.
 
-- [ ] **Choose the desktop (open decision).** Recreate an Omarchy-like Hyprland experience with nixpkgs and Home Manager, ship a plain Hyprland session, or choose another desktop. The choice changes every item below.
-- [ ] **Session and display manager.** Autologin to a graphical session, Wayland session setup, environment variables (including software-rendering workarounds for VirGL), portals, polkit and audio session wiring.
-- [ ] **Shell, bar, launcher and menus.** A bar, application launcher, notification daemon, OSD, settings and menu entries for Try Nixos features. The Omarchy menu extension system does not exist here and needs a replacement.
+- [x] **Choose the desktop.** Use Hyprland with a lightweight Quickshell shell from pinned nixpkgs for the basic desktop.
+- [x] **Basic session and display manager.** Greetd autologin as `nixos` into Hyprland through UWSM, with tuigreet fallback; portals, polkit and PipeWire are enabled.
+- [~] **Shell, bar, launcher and menus.** Basic Quickshell wallpaper, bar, workspaces, network/volume/tray/clock and application launcher are in place; notification daemon, OSD, settings, richer themes, menus and Try Nixos features remain deferred.
 - [ ] **Themes, wallpapers and defaults.** Default theme, project wallpaper, fonts, icon and cursor themes, and idle/screensaver defaults that suit a VM.
 - [ ] **First-run desktop setup.** Time zone, keyboard, locale and user choices from onboarding applied to the desktop session. The time zone picker should offer **Same as macOS** when that integration exists.
 - [ ] **Display synchronization.** Apply the QEMU window's backing-pixel size and layout to the Wayland outputs, including scale changes, configuration reloads, window resizes, fullscreen, multiple displays and pointer placement. Port the current display-layout port and notch/cutout support or replace them.
@@ -77,7 +77,7 @@ These exist in the Arch guest package and need a NixOS module and derivations ra
 These are deliberately not answered yet and should be decided before the related work starts.
 
 - Guest update model and whether integration updates work offline.
-- Desktop environment and how much of Omarchy's experience to recreate.
+- Desktop polish and how much of Omarchy's experience to recreate on Hyprland.
 - First-boot onboarding scope and account model.
 - Whether to support or import existing Try Omarchy (Arch) VMs.
 - NixOS channel strategy: stable vs unstable, and how often the factory pin moves.
