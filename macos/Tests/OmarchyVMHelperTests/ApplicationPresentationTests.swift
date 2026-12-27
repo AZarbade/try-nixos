@@ -109,13 +109,13 @@ struct ApplicationPresentationTests {
         let actionsTarget = NSObject()
         ApplicationPresentation.installMainMenu(
             in: application,
-            applicationName: "Try Omarchy",
+            applicationName: "Try NixOS",
             actionsTarget: actionsTarget
         )
 
         let appMenu = try #require(application.mainMenu?.items.first?.submenu)
         let quit = try #require(appMenu.items.first(where: {
-            $0.title == "Quit Try Omarchy"
+            $0.title == "Quit Try NixOS"
         }))
         #expect(quit.keyEquivalent == "q")
         #expect(quit.action == #selector(NSApplication.terminate(_:)))
@@ -173,7 +173,7 @@ struct ApplicationPresentationTests {
 
         let helpMenu = try #require(application.helpMenu)
         #expect(application.mainMenu?.items.last?.submenu === helpMenu)
-        #expect(helpMenu.items.map(\.title) == ["Try Omarchy Help", "Troubleshooting", "Report an Issue…"])
+        #expect(helpMenu.items.map(\.title) == ["Try NixOS Help", "Troubleshooting", "Report an Issue…"])
         for link in ApplicationHelpLink.allCases {
             let item = try #require(helpMenu.items.first(where: { $0.tag == link.rawValue }))
             #expect(item.action == #selector(VMApplicationController.openHelpLink(_:)))
@@ -188,7 +188,7 @@ struct ApplicationPresentationTests {
             for: HelperError.io("the launcher is missing"), advice: LaunchFailureAlert.damagedAppAdvice
         )
         #expect(damaged.alertStyle == .critical)
-        #expect(damaged.messageText == "Try Omarchy can\u{2019}t start")
+        #expect(damaged.messageText == "Try NixOS can\u{2019}t start")
         #expect(damaged.informativeText.contains("the launcher is missing"))
         #expect(damaged.informativeText.hasSuffix(LaunchFailureAlert.damagedAppAdvice))
         #expect(damaged.buttons.map(\.title) == ["Quit"])

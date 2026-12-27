@@ -69,10 +69,10 @@ struct VMProgressTests {
     func buttonFeedback() {
         #expect(VMResetPhase.checking.title == "Checking VM")
         #expect(VMResetPhase.deleting.title == "Deleting VM")
-        #expect(VMLaunchPhase.verifying.title == "Verifying the Omarchy image")
-        #expect(VMLaunchPhase.preparing.title == "Unpacking Omarchy")
+        #expect(VMLaunchPhase.verifying.title == "Verifying the NixOS image")
+        #expect(VMLaunchPhase.preparing.title == "Unpacking NixOS")
         #expect(VMLaunchPhase.finishing.title == "Compacting the disk")
-        #expect(VMLaunchPhase.starting.title == "Starting Omarchy")
+        #expect(VMLaunchPhase.starting.title == "Starting NixOS")
         #expect(VMResetPhase.finishing.title == "Finishing reset")
         #expect(VMProgress(phase: VMLaunchPhase.preparing, percent: 42).caption == "42%")
         #expect(VMProgress(phase: VMLaunchPhase.preparing).caption == nil)

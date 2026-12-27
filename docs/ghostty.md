@@ -1,6 +1,6 @@
 # Ghostty on ARM64
 
-> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try NixOS roadmap](nixos-roadmap.md).
 
 Ghostty is an ordinary Omarchy package on ARM. Omarchy's `edge` repository
 for `aarch64` carries `ghostty`, and **Install → Terminal → Ghostty** in the
@@ -49,7 +49,7 @@ that stayed open, rendering on llvmpipe, and the shell inside saw
 `LIBGL_ALWAYS_SOFTWARE=0`. A login shell resolves `ghostty` to the wrapper;
 the desktop session's `PATH` after a fresh login is not yet confirmed.
 
-Try Omarchy no longer ships its own Ghostty installer or source build;
+Try NixOS no longer ships its own Ghostty installer or source build;
 earlier versions needed them because the pinned guest had no ARM Ghostty
 package.
 

@@ -66,7 +66,7 @@ diff --git a/audio/sdlaudio.c b/audio/sdlaudio.c
 +    decoded = g_base64_decode(contents, &decoded_length);
 +    if (!decoded_length || memchr(decoded, '\0', decoded_length) ||
 +        !g_utf8_validate((const char *)decoded, decoded_length, NULL)) {
-+        warn_report("Ignoring invalid Omarchy SDL route file");
++        warn_report("Ignoring invalid NixOS SDL route file");
 +        *present = false;
 +        return NULL;
 +    }

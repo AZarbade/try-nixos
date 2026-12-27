@@ -8,7 +8,7 @@ The Mac app builds its factory from a pinned nixpkgs revision and reports NixOS 
 | NixOS factory disk | Bundled in the app or downloaded from its release | A new VM or an ephemeral boot |
 | NixOS guest system | Pinned nixpkgs revision in `guest/nixos/flake.lock` | Future guest update model |
 
-Replacing the app never touches a VM's disk. The NixOS guest update model is an open decision in the [Try Nixos roadmap](nixos-roadmap.md).
+Replacing the app never touches a VM's disk. The NixOS guest update model is an open decision in the [Try NixOS roadmap](nixos-roadmap.md).
 
 ## Guest package delivery removed
 

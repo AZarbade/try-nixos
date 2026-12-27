@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The official Omarchy mark from omacom/omarchy-site, as drawn in
-/// macos/OmarchyIcon.svg (a 1200-unit square, even-odd fill).
+/// macos/TryNixOSIcon.svg (a 1200-unit square, even-odd fill).
 struct OmarchyMark: Shape {
     private static let outlines: [[CGPoint]] = [
         [

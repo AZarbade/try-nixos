@@ -1,8 +1,8 @@
 # The VM kit and run mode
 
-Another app can run the NixOS VM without Try Nixos's launcher window. Omarchy Installer does this for its Try mode ([one app plan](one-app.md)). It embeds three things from this repository's releases:
+Another app can run the NixOS VM without Try NixOS's launcher window. Omarchy Installer does this for its Try mode ([one app plan](one-app.md)). It embeds three things from this repository's releases:
 
-- **the kit:** `TryOmarchyKit.bundle`, the full app's helper and resources with its own bridged-networking daemon, which the embedding app registers, as a helper bundle with no identity of its own;
+- **the kit:** `TryNixOSKit.bundle`, the full app's helper and resources with its own bridged-networking daemon, which the embedding app registers, as a helper bundle with no identity of its own;
 - **the run mode:** `omarchy-vm-helper --run-vm`, the kit's helper with no window;
 - **the client:** `TryOmarchyKitClient`, a Swift library that starts the run mode and follows it.
 
@@ -12,7 +12,7 @@ The full app and the run mode run the VM through the same session (`VMRunSession
 
 ## The kit
 
-`make kit` builds a production app, ad-hoc signed, and derives the kit from it (`macos/build-kit.sh`) in `dist/kit.noindex/`. `make package` and `make release` build the kit from the release app, sign and notarize it ([releasing](releasing.md#the-kit)). `make publish KIT=1` uploads `TryOmarchyKit.zip`, `TryOmarchyKit.zip.sha256` and `TryOmarchyKit.json` with the DMG and the image parts; `make publish` leaves them out until installers fetch kits from releases.
+`make kit` builds a production app, ad-hoc signed, and derives the kit from it (`macos/build-kit.sh`) in `dist/kit.noindex/`. `make package` and `make release` build the kit from the release app, sign and notarize it ([releasing](releasing.md#the-kit)). `make publish KIT=1` uploads `TryNixOSKit.zip`, `TryNixOSKit.zip.sha256` and `TryNixOSKit.json` with the DMG and the image parts; `make publish` leaves them out until installers fetch kits from releases.
 
 The kit carries the helper, the QEMU runtime, the firmware, the launch scripts and the image's download manifest. It does not carry the image: its first start downloads the parts from the release the kit came from. Releases are never deleted, because installers pinned to an old kit need its parts.
 
@@ -20,13 +20,13 @@ CI builds a kit on macOS 15, 26 and 27 from the runtime and a stand-in for the g
 
 ### Layout
 
-`TryOmarchyKit.zip` holds one folder, `TryOmarchyKit.bundle`. An app unpacks it and finds, inside that folder:
+`TryNixOSKit.zip` holds one folder, `TryNixOSKit.bundle`. An app unpacks it and finds, inside that folder:
 
 - the helper at `Contents/MacOS/omarchy-vm-helper`, and the networking daemon beside it ([bridged networking](#bridged-networking));
 - the manifest at `Contents/Resources/kit.json`;
 - the runtime, firmware, scripts and guest files beside the manifest, in `Contents/Resources`.
 
-An embedding app keeps its kit in `Contents/Helpers/TryOmarchyKit.bundle`, and a kit it fetches in a folder of its own. The client follows the same paths: `TryOmarchyKit.embedded(in:)` for the kit in an app, `TryOmarchyKit.unpacked(in:)` for a folder that holds the unpacked zip, and `helperURL()` and `manifestURL` within either.
+An embedding app keeps its kit in `Contents/Helpers/TryNixOSKit.bundle`, and a kit it fetches in a folder of its own. The client follows the same paths: `TryOmarchyKit.embedded(in:)` for the kit in an app, `TryOmarchyKit.unpacked(in:)` for a folder that holds the unpacked zip, and `helperURL()` and `manifestURL` within either.
 
 ### No identity
 
@@ -48,7 +48,7 @@ An app that embeds the kit re-signs every Mach-O in it as itself, except the net
 
 ## The kit's version
 
-Every kit carries a manifest, `Contents/Resources/kit.json`, and each release also publishes it as `TryOmarchyKit.json`, so an app can read it before downloading the kit. `TryOmarchyKit.manifest()` in the client reads and validates it.
+Every kit carries a manifest, `Contents/Resources/kit.json`, and each release also publishes it as `TryNixOSKit.json`, so an app can read it before downloading the kit. `TryOmarchyKit.manifest()` in the client reads and validates it.
 
 ```json
 {
@@ -76,11 +76,11 @@ The configuration names the product, its icon (an `.icns` or `.png` file; the ki
 
 The VM window, its Dock entry and its application menu carry the product's name and icon. The Dock names a process that has no app bundle after its file, even when it starts through a link. So the launcher starts QEMU from a minimal app bundle named after the product, in the run's private folder, whose executable links to the signed binary. That bundle has no identifier either, so Launch Services never records a second app, and the run's permissions stay with the app that started it. The binary stays in place, so its signature and the bridges' check of the QEMU process, which reads the path of the running file, are unchanged. A name that cannot be a file name, with a `/` or longer than 251 bytes, keeps the binary's name in the Dock.
 
-The run mode writes `progress` (a phase and a percent), `notice` (a stable code and a message, while Omarchy starts anyway), `ready`, `stopping`, `error` (a stable code and a message) and, last, `exited`. Codes do not change between versions; messages may. A reader skips an event, or a notice code, it does not know, so a newer kit can add them. Clients from before `notice` treat it as a protocol error; none was released.
+The run mode writes `progress` (a phase and a percent), `notice` (a stable code and a message, while NixOS starts anyway), `ready`, `stopping`, `error` (a stable code and a message) and, last, `exited`. Codes do not change between versions; messages may. A reader skips an event, or a notice code, it does not know, so a newer kit can add them. Clients from before `notice` treat it as a protocol error; none was released.
 
 `make test` starts the run mode as a real process (`macos/Tests/run-mode.test.sh`), with a kit whose launcher serves QMP but runs no VM and a factory served on the loopback interface. `OMARCHY_VM_RUN_TEST_SKIP_PREFLIGHT=1` lets it run on CI runners without a hypervisor; `VMRunClient` never passes it on.
 
-The run mode shuts down when it reads the `shutdown` command, when its input closes, or on a first signal. It asks Omarchy to shut down over QMP, waits up to a minute, then stops QEMU. So an app that crashes or is force-quit still shuts Omarchy down. A second signal stops QEMU at once, even when both arrive together.
+The run mode shuts down when it reads the `shutdown` command, when its input closes, or on a first signal. It asks NixOS to shut down over QMP, waits up to a minute, then stops QEMU. So an app that crashes or is force-quit still shuts NixOS down. A second signal stops QEMU at once, even when both arrive together.
 
 The client has both. `shutDown()` sends the command. `terminate()` stops the VM at once, as pulling the power would: it sends two signals, and kills a helper that is still running five seconds later, after asking its launcher to stop QEMU.
 
@@ -90,14 +90,14 @@ The image download pauses on cellular and Low Data Mode connections and keeps th
 
 The run mode boots the VM in the folder its configuration names, and starts it with the settings the launcher window stored for that VM. It uses the configuration only for what was never stored:
 
-- **the VM folder:** the configuration's `storageRoot`. The run mode then ignores the folder chosen in the launcher, so a VM moved in Try Omarchy, or a choice that cannot be read, never changes which VM it boots. Without a `storageRoot`, it is the folder chosen in the launcher, else the default folder; a chosen folder that is missing, or a choice that cannot be read, stops the run with `storage-unavailable`, and it never falls back to another VM.
+- **the VM folder:** the configuration's `storageRoot`. The run mode then ignores the folder chosen in the launcher, so a VM moved in Try NixOS, or a choice that cannot be read, never changes which VM it boots. Without a `storageRoot`, it is the folder chosen in the launcher, else the default folder; a chosen folder that is missing, or a choice that cannot be read, stops the run with `storage-unavailable`, and it never falls back to another VM.
 - **memory and CPUs** (and the disk's maximum size): the stored resources, then the configuration's `memoryMiB` and `cpus`, then the launcher's automatic choice.
 - **networking:** the stored mode, then the configuration's `network`. Bridged networking from the configuration uses the first interface the Networking settings list, which they select until someone picks one; a Mac with none fails with `bridged-network-unavailable`. When bridged networking cannot start ([bridged networking](#bridged-networking)), a configuration that asks for it fails with `bridged-network-unavailable`, and a stored bridged choice starts with shared networking and a notice instead, so Try is never stuck.
 - **port forwarding, the shared folder, the USB device, Immersive Mode, the camera notch and the Keyboard setting:** stored only. A port that is in use fails with `launch-failed`.
 
 Audio follows the Mac's default devices. The development overrides (`OMARCHY_QEMU_GPU_STATE_ROOT`, `OMARCHY_QEMU_GPU_PORT_FORWARDS` and the like) still win, and `VMRunClient` never passes them on.
 
-Opening Try Nixos Settings through the guest settings bridge (deferred until the NixOS desktop exists) opens the launcher's window from the run mode's process, named after the product. Like the full app's settings while Omarchy runs, it is an accessory window: it comes to the front with the keyboard, and the process never appears in the Dock or the menu bar. The process takes the configuration's icon, and its About panel names the product, so no system UI shows the kit. The window has the full app's sharing, network, virtual machine and Immersive Mode settings, and the permission rows, which ask macOS in the embedding app's name. It has no launch, restart, shut down, Skip Launcher or update check: the embedding app owns those. Changes apply at the next start. Quitting from the window shuts the VM down, like the `shutdown` command.
+Opening Try NixOS Settings through the guest settings bridge (deferred until the NixOS desktop exists) opens the launcher's window from the run mode's process, named after the product. Like the full app's settings while NixOS runs, it is an accessory window: it comes to the front with the keyboard, and the process never appears in the Dock or the menu bar. The process takes the configuration's icon, and its About panel names the product, so no system UI shows the kit. The window has the full app's sharing, network, virtual machine and Immersive Mode settings, and the permission rows, which ask macOS in the embedding app's name. It has no launch, restart, shut down, Skip Launcher or update check: the embedding app owns those. Changes apply at the next start. Quitting from the window shuts the VM down, like the `shutdown` command.
 
 Settings are stored in files, not in an app's preferences, so any kit reads the same ones whichever app it runs under:
 
@@ -106,7 +106,7 @@ Settings are stored in files, not in an app's preferences, so any kit reads the 
 
 Both are private (0600) from their first byte and versioned, and saves lock the folder, so the full app and the run mode never lose each other's changes. A file that is not private, is too large or comes from a newer schema is ignored and never overwritten; for `storage-location.json` that stops the launch instead of using the default folder. A file is a JSON object with `schemaVersion` and `settings`. A save keeps every key it does not know, at the top level and in `settings`, so keys a newer kit adds survive an older kit's save. A setting that was reset is stored as `null`.
 
-Older versions of the full app, up to Try Omarchy 1.2, keep these settings in its UserDefaults (`dev.tryomarchy.native`), and keep changing them there. One rule decides each setting, in both files:
+Older versions of the full app, up to Try NixOS 1.2, keep these settings in its UserDefaults (`dev.tryomarchy.native`), and keep changing them there. One rule decides each setting, in both files:
 
 - A key in the file wins, even as `null`, which is a setting that was reset.
 - Without the key, the value in those UserDefaults applies.
@@ -149,10 +149,10 @@ In the settings window, the network section shows what the start found, without 
 
 ### What the embedding app does
 
-1. It copies the kit's job to its own `Contents/Library/LaunchDaemons/dev.tryomarchy.kit.network.plist`, named after the job's `Label`, and sets `BundleProgram` to the daemon's path inside its bundle, such as `Contents/Helpers/TryOmarchyKit.bundle/Contents/MacOS/omarchy-network-daemon`.
+1. It copies the kit's job to its own `Contents/Library/LaunchDaemons/dev.tryomarchy.kit.network.plist`, named after the job's `Label`, and sets `BundleProgram` to the daemon's path inside its bundle, such as `Contents/Helpers/TryNixOSKit.bundle/Contents/MacOS/omarchy-network-daemon`.
 2. It signs the daemon as itself, with the hardened runtime, and leaves `socket_vmnet`, `omarchy-network-supervisor` and `omarchy-network-client` as the kit signed them. Its assembly test runs `omarchy-network-daemon check` in the signed app and expects `dev.tryomarchy.kit.network`.
 3. On the `bridged-network-unavailable` notice, it offers to set up bridged networking. From its own process, with `SMAppService.daemon(plistName: "dev.tryomarchy.kit.network.plist")`, it calls `register()` when the daemon is not registered, and `SMAppService.openSystemSettingsLoginItems()` while it needs approval. The next start uses it.
-4. To repair, it unregisters and registers again; to remove, it unregisters. Either interrupts a bridged session, so it shuts Omarchy down first.
+4. To repair, it unregisters and registers again; to remove, it unregisters. Either interrupts a bridged session, so it shuts NixOS down first.
 
 A fetched kit lives outside the embedding app's bundle, and the registered daemon serves only the kit beside it. So a fetched kit starts a stored bridged choice with shared networking and the notice. Bridged networking from a fetched kit needs the daemon to trust signatures it can check on a kit outside the bundle, instead of pinned bytes.
 

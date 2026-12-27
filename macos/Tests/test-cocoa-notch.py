@@ -44,7 +44,7 @@ class CocoaNotchTests(unittest.TestCase):
         builder = BUILDER.read_text(encoding="utf-8")
         digest = hashlib.sha256(PATCH.read_bytes()).hexdigest()
         self.assertIn(f"notch_patch_sha256={digest}", builder)
-        self.assertIn('verify_file_sha "Try Omarchy Cocoa notch patch"', builder)
+        self.assertIn('verify_file_sha "Try NixOS Cocoa notch patch"', builder)
         applied = re.findall(r'^patch -d "\$source_dir" -p1 -f -i "\$(\w+)"$', builder, re.MULTILINE)
         # Only the Command-chord, touch-scroll, Korean Caps Lock, pointer-mapping, pointer modifier, multi-display, guest-layout, host-shortcuts and release-key patches, made against this one, come later.
         self.assertEqual(applied[applied.index("notch_patch") + 1:],

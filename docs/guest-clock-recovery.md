@@ -1,6 +1,6 @@
 # Guest clock recovery after Mac sleep
 
-> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try NixOS roadmap](nixos-roadmap.md).
 
 A host sleep can pause guest execution without advancing Linux's system clock by
 all the elapsed wall time. The virtual PL031 hardware clock can remain correct
@@ -18,7 +18,7 @@ and logs it, and older apps never send it. The guest clock recovery timer still
 checks every ten seconds of guest runtime, with one second of timer accuracy
 allowance, as a fallback. The service also runs shortly after guest boot.
 
-The helper only acts with the Try Omarchy host marker and the expected PL031
+The helper only acts with the Try NixOS host marker and the expected PL031
 RTC, which Linux reaches through the UEFI firmware as `rtc-efi`. It reads the
 RTC through sysfs and advances system time only when it is more than five
 seconds behind. Whole-second RTC precision and slow samples are

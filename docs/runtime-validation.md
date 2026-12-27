@@ -1,6 +1,6 @@
 # Runtime validation
 
-> **Historical Arch/Omarchy record.** This document records the earlier Arch/Omarchy guest; the current minimal NixOS guest does not implement these features yet. See the [Try Nixos roadmap](nixos-roadmap.md).
+> **Historical Arch/Omarchy record.** This document records the earlier Arch/Omarchy guest; the current minimal NixOS guest does not implement these features yet. See the [Try NixOS roadmap](nixos-roadmap.md).
 
 ## 2026-10-16: stock Omarchy factory and integration package
 
@@ -83,8 +83,8 @@ PASS: hardware VirGL GLES3 and 4x multisample color resolve
   not appeared inside the container, then a transient resource-directory
   `Operation not permitted` error during app assembly. The final attempt with
   the test VM stopped completed.
-- `codesign --verify --deep --strict --verbose=2 'dist/app.noindex/Try Omarchy.app'`
-  and `macos/verify-macos-compatibility.sh "$PWD/dist/app.noindex/Try Omarchy.app"`:
+- `codesign --verify --deep --strict --verbose=2 'dist/app.noindex/Try NixOS.app'`
+  and `macos/verify-macos-compatibility.sh "$PWD/dist/app.noindex/Try NixOS.app"`:
   passed; 22 Mach-O images validated for the macOS 15.0 deployment target.
   An initial standalone compatibility invocation used a relative path, which
   the script rejected; the absolute-path invocation passed.

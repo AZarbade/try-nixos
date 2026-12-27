@@ -1,7 +1,7 @@
-From: Try Omarchy contributors
+From: Try NixOS contributors
 Subject: [PATCH] hvf: only unmap sections that were mapped
 
-Applies after the Try Omarchy HVF free-page reclaim patch.
+Applies after the Try NixOS HVF free-page reclaim patch.
 
 hvf_set_phys_mem() unmaps every removed section, and turns an add it
 cannot map into an unmap as well. A ROM device such as pflash leaves

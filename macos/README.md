@@ -13,10 +13,10 @@ Use the root Makefile for normal development:
 ```sh
 make runtime   # macos/.build/qemu-gpu-runtime
 make firmware  # macos/.build/firmware (edk2-aarch64-code.fd and its license)
-make app       # dist/app.noindex/Try Omarchy.app
+make app       # dist/app.noindex/Try NixOS.app
 make run
-make package   # signed and notarized dist/TryOmarchy.dmg and the kit
-make kit       # dist/kit.noindex/TryOmarchyKit.zip, ad-hoc signed (docs/vm-kit.md)
+make package   # signed and notarized dist/TryNixOS.dmg and the kit
+make kit       # dist/kit.noindex/TryNixOSKit.zip, ad-hoc signed (docs/vm-kit.md)
 make release   # prompt for version, tag, and build a signed/notarized DMG
 make release VERSION=vX.Y.Z  # explicit version without prompting
 make test
@@ -70,7 +70,7 @@ macos/build-app.sh \
   --notarize-profile try-omarchy
 ```
 
-Local app builds appear as **Try Omarchy Dev**, with bundle ID
+Local app builds appear as **Try NixOS Dev**, with bundle ID
 `dev.tryomarchy.native.development`. They automatically select an installed
 Apple Development certificate (or Developer ID Application if no development
 certificate is available), so Accessibility, Camera, and Microphone grants can
@@ -92,7 +92,7 @@ make run DEVELOPMENT_SIGN_IDENTITY="Apple Development: Your Name (TEAMID)"
 `make package` uses `PACKAGE_SIGN_IDENTITY` and `PACKAGE_NOTARY_PROFILE`, which
 default to the configured release credentials. It fails instead of producing
 an unnotarized fallback.
-Production assembly goes to `dist/release.noindex/Try Omarchy.app`, leaving the
+Production assembly goes to `dist/release.noindex/Try NixOS.app`, leaving the
 development bundle in place. Without an installed certificate, development
 stops with setup instructions instead of silently invalidating existing grants.
 Create an Apple Development certificate in Xcode to enable persistence, or use

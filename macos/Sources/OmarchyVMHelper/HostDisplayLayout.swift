@@ -36,7 +36,7 @@ struct HostDisplayPlacement: Equatable {
 
 /// The Mac's display arrangement, for one virtio-gpu head per display in
 /// immersive mode: `tryomarchy.display_layout` tokens, the main display
-/// first, so Omarchy's first output, its boot messages and its first-boot
+/// first, so NixOS's first output, its boot messages and its first-boot
 /// setup are where macOS keeps its menu bar. Each head's scale follows its
 /// display's backing scale, so the Mac's points are the guest's logical pixels
 /// and the arrangement from System Settings carries over as it is. A

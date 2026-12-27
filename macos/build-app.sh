@@ -81,7 +81,7 @@ repo_dir=$(cd "$macos_dir/.." && pwd -P)
 case "$configuration" in
   development)
     bundle_identifier=dev.tryomarchy.native.development
-    app_display_name='Try Omarchy Dev'
+    app_display_name='Try NixOS Dev'
     (( build_dmg == 0 )) || {
       echo 'build-app: --dmg requires --configuration production' >&2
       exit 1
@@ -90,7 +90,7 @@ case "$configuration" in
     ;;
   production)
     bundle_identifier=dev.tryomarchy.native
-    app_display_name='Try Omarchy'
+    app_display_name='Try NixOS'
     [[ $sign_identity != auto ]] || {
       echo 'build-app: production requires --sign-identity (use - for an explicit ad-hoc test build)' >&2
       exit 1
@@ -107,13 +107,13 @@ case "$configuration" in
   *) usage ;;
 esac
 helper="$macos_dir/.build/release/omarchy-vm-helper"
-legacy_app="$repo_dir/dist/Try Omarchy.app"
-app="$repo_dir/dist/app.noindex/Try Omarchy.app"
+legacy_app="$repo_dir/dist/Try NixOS.app"
+app="$repo_dir/dist/app.noindex/Try NixOS.app"
 if [[ $configuration == production ]]; then
-  app="$repo_dir/dist/release.noindex/Try Omarchy.app"
+  app="$repo_dir/dist/release.noindex/Try NixOS.app"
 fi
 contents="$app/Contents"
-bundled_qemu="$contents/Resources/runtime/bin/Try Omarchy"
+bundled_qemu="$contents/Resources/runtime/bin/Try NixOS"
 module_cache="$macos_dir/.build/module-cache"
 runtime_source="$macos_dir/.build/qemu-gpu-runtime"
 guest_dir=${guest_dir:-"$repo_dir/dist/guest"}
@@ -121,12 +121,12 @@ firmware_source="$macos_dir/.build/firmware"
 dependency_bundler="$macos_dir/bundle-macho-dependencies.sh"
 compatibility_verifier="$macos_dir/verify-macos-compatibility.sh"
 package_dmg="$macos_dir/package-dmg.sh"
-app_icon_source="$macos_dir/OmarchyIcon.svg"
+app_icon_source="$macos_dir/TryNixOSIcon.svg"
 app_icon_renderer_source="$macos_dir/render-app-icon.swift"
 app_icon_packer="$macos_dir/pack-app-icon.py"
 icon_renderer="$macos_dir/.build/app-icon-renderer"
-iconset="$macos_dir/.build/TryOmarchy.iconset"
-generated_icon="$macos_dir/.build/TryOmarchy.icns"
+iconset="$macos_dir/.build/TryNixOS.iconset"
+generated_icon="$macos_dir/.build/TryNixOS.icns"
 
 [[ -d $runtime_source && ! -L $runtime_source ]] || {
   echo "build-app: missing staged QEMU runtime; run build-qemu-gpu-runtime.sh first" >&2
@@ -269,7 +269,7 @@ python3 "$repo_dir/scripts/app_version.py" \
   --root "$repo_dir" --plist "$contents/Info.plist"
 install -m 0644 "$macos_dir/Credits.rtf" "$contents/Resources/Credits.rtf"
 install -m 0644 "$repo_dir/LICENSE" "$contents/Resources/LICENSE"
-install -m 0644 "$generated_icon" "$contents/Resources/TryOmarchy.icns"
+install -m 0644 "$generated_icon" "$contents/Resources/TryNixOS.icns"
 ditto "$runtime_source" "$contents/Resources/runtime"
 install -m 0755 "$macos_dir/run-qemu-gpu.sh" "$contents/Resources/scripts/run-qemu-gpu.sh"
 install -m 0644 "$macos_dir/qemu-port-forwarding.sh" \
@@ -353,7 +353,7 @@ if (( build_kit )); then
   "$macos_dir/build-kit.sh" --app "$app" --output "$repo_dir/dist/kit.noindex" "${kit_options[@]}"
 fi
 if (( build_dmg )); then
-  dmg="$repo_dir/dist/TryOmarchy.dmg"
+  dmg="$repo_dir/dist/TryNixOS.dmg"
   rm -f "$dmg"
   package_options=()
   if [[ $sign_identity != - ]]; then

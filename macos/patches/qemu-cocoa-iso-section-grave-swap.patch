@@ -1,7 +1,7 @@
-From: Try Omarchy contributors
+From: Try NixOS contributors
 Subject: [PATCH] cocoa: swap ISO Section/Grave Linux keycodes on Mac hosts
 
-Applies after the Try Omarchy Cocoa input patches.
+Applies after the Try NixOS Cocoa input patches.
 
 Apple ISO keyboards report KEY_GRAVE and KEY_102ND swapped relative to the
 physical positions Linux XKB and applealu_iso models expect. The launcher

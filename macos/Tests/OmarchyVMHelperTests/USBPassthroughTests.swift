@@ -233,7 +233,7 @@ struct USBPassthroughTests {
             environment: [:]
         )
         // Unprivileged, libusb_detach_kernel_driver returns LIBUSB_ERROR_ACCESS
-        // for every device macOS has a driver for, so a row saying Omarchy
+        // for every device macOS has a driver for, so a row saying NixOS
         // takes the device over would be a false promise.
         let detail = StartMenuPresentation.usbDevice(state: attached).detail
         #expect(detail.contains("macOS keeps"))

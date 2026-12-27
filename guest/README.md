@@ -43,7 +43,7 @@ The desktop uses Hyprland with a vendored, read-only Lua config from the pinned 
 
 `try-omarchy-host-config.service` runs early, reads the `tryomarchy.host` systemd credential (up to 16 KiB, no newlines, printable characters only) and atomically writes it to `/run/try-omarchy/cmdline`. A boot without the credential leaves the file absent and succeeds. `try-omarchy-guest-status.service` writes a protocol 1 JSON line every 10 seconds to `/dev/virtio-ports/dev.tryomarchy.guest` with the NixOS release, system generation number and running and installed kernel versions.
 
-Notifications, OSDs, full theming, onboarding, shared folder, host bridges, guest update model and other deferred work are listed in the [Try Nixos roadmap](../docs/nixos-roadmap.md).
+Notifications, OSDs, full theming, onboarding, shared folder, host bridges, guest update model and other deferred work are listed in the [Try NixOS roadmap](../docs/nixos-roadmap.md).
 
 ## Supported guest
 

@@ -27,8 +27,8 @@ struct WhatsNewTests {
         let mounted: Set = ["/Volumes/Work"]
         let isVolume = { (url: URL) in mounted.contains(url.path) }
         #expect(WhatsNew.driveIsConnected(for: "/Users/someone/Library/Application Support/Try Omarchy/VM/v1", isVolume: isVolume))
-        #expect(WhatsNew.driveIsConnected(for: "/Volumes/Work/Omarchy/VM/v1", isVolume: isVolume))
-        #expect(!WhatsNew.driveIsConnected(for: "/Volumes/Unplugged/Omarchy/VM/v1", isVolume: isVolume))
+        #expect(WhatsNew.driveIsConnected(for: "/Volumes/Work/NixOS/VM/v1", isVolume: isVolume))
+        #expect(!WhatsNew.driveIsConnected(for: "/Volumes/Unplugged/NixOS/VM/v1", isVolume: isVolume))
     }
 
     @Test("tells a mounted drive from a folder a drive left behind")

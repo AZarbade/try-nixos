@@ -3,10 +3,10 @@ import Foundation
 struct FullscreenPreferences: Equatable {
     var isImmersive: Bool
     /// Full screen uses the strip beside a MacBook's camera notch, where
-    /// Omarchy's bar then sits (docs/camera-notch.md). Off, it stays below the
+    /// NixOS's bar then sits (docs/camera-notch.md). Off, it stays below the
     /// notch. Macs without a notch never show or use it.
     var usesNotch: Bool = true
-    /// Immersive mode puts Omarchy on every display the Mac has, arranged as
+    /// Immersive mode puts NixOS on every display the Mac has, arranged as
     /// in System Settings. Off, the default, it uses one display, like a window.
     var usesAllDisplays: Bool = false
 

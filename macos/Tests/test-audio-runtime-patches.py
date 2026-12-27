@@ -55,8 +55,8 @@ class AudioRuntimePatchTests(unittest.TestCase):
             text = (PATCHES / name).read_text(encoding="utf-8")
             self.assertNotRegex(added(name), r"(?i)omacvm", name)
             self.assertIn("Adapted from OmacVM's patch of the same name (MIT,", text, name)
-        self.assertIn('"Try Omarchy: HDA sound pacing %s"', added("qemu-hda-no-catch-up.patch"))
-        self.assertIn("Try Omarchy: sound: the Mac's audio device works again", added("qemu-sdl-audio-playback-thread.patch"))
+        self.assertIn('"Try NixOS: HDA sound pacing %s"', added("qemu-hda-no-catch-up.patch"))
+        self.assertIn("Try NixOS: sound: the Mac's audio device works again", added("qemu-sdl-audio-playback-thread.patch"))
 
     def test_main_loop_qos_compiles_and_honours_the_opt_out(self) -> None:
         code = added("qemu-darwin-main-loop-qos.patch")
@@ -85,11 +85,11 @@ class AudioRuntimePatchTests(unittest.TestCase):
                 "-Wall", "-Wextra", "-Werror", str(source), "-o", str(binary)], check=True)
             environment = {k: v for k, v in os.environ.items() if k != "TRYOMARCHY_MAIN_LOOP_QOS"}
             raised = subprocess.run([str(binary)], capture_output=True, text=True, check=True, env=environment)
-            self.assertEqual(raised.stderr.strip(), "Try Omarchy: main loop QoS: user-interactive")
+            self.assertEqual(raised.stderr.strip(), "Try NixOS: main loop QoS: user-interactive")
             self.assertEqual(raised.stdout.strip(), "1")
             kept = subprocess.run([str(binary)], capture_output=True, text=True, check=True,
                                   env={**environment, "TRYOMARCHY_MAIN_LOOP_QOS": "default"})
-            self.assertEqual(kept.stderr.strip(), "Try Omarchy: main loop QoS: default")
+            self.assertEqual(kept.stderr.strip(), "Try NixOS: main loop QoS: default")
             self.assertEqual(kept.stdout.strip(), "0")
 
 

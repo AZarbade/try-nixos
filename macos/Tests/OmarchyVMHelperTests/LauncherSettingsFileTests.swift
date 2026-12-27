@@ -201,15 +201,15 @@ struct LauncherSettingsFileTests {
         }
         VMResourcePreferenceStore(defaults: fixture.legacy).save(VMResources(cpuCount: 4, memoryGiB: 8))
         try StorageLocationPreferenceStore(defaults: fixture.legacy)
-            .save(StorageLocationPreference(containerPath: "/Volumes/Old/Omarchy"))
+            .save(StorageLocationPreference(containerPath: "/Volumes/Old/NixOS"))
         #expect(VMResourcePreferenceStore(storage: fixture.vmSettings(writable: false)).load()?.memoryGiB == 8)
-        #expect(pointer().load().containerPath == "/Volumes/Old/Omarchy")
+        #expect(pointer().load().containerPath == "/Volumes/Old/NixOS")
 
         VMResourcePreferenceStore(defaults: fixture.legacy).save(VMResources(cpuCount: 4, memoryGiB: 12))
         try StorageLocationPreferenceStore(defaults: fixture.legacy)
-            .save(StorageLocationPreference(containerPath: "/Volumes/New/Omarchy"))
+            .save(StorageLocationPreference(containerPath: "/Volumes/New/NixOS"))
         #expect(VMResourcePreferenceStore(storage: fixture.vmSettings(writable: false)).load()?.memoryGiB == 12)
-        #expect(pointer().load().containerPath == "/Volumes/New/Omarchy")
+        #expect(pointer().load().containerPath == "/Volumes/New/NixOS")
 
         try StorageLocationPreferenceStore(defaults: fixture.legacy).save(.default)
         #expect(pointer().load() == .default)
@@ -347,8 +347,8 @@ struct LauncherSettingsFileTests {
             StorageLocationPreferenceStore(storage: LauncherSettingsFile.storageLocation(legacy: nil, directory: folder))
         }
         #expect(store().load() == .default)
-        try store().save(StorageLocationPreference(containerPath: "/Volumes/Drive/Omarchy"))
-        #expect(store().load() == StorageLocationPreference(containerPath: "/Volumes/Drive/Omarchy"))
+        try store().save(StorageLocationPreference(containerPath: "/Volumes/Drive/NixOS"))
+        #expect(store().load() == StorageLocationPreference(containerPath: "/Volumes/Drive/NixOS"))
         let attributes = try FileManager.default.attributesOfItem(atPath: folder.path)
         #expect((attributes[.posixPermissions] as? NSNumber)?.intValue == 0o700)
         #expect(FileManager.default.fileExists(atPath: pointer.path))
@@ -379,14 +379,14 @@ struct LauncherSettingsFileTests {
         let folder = fixture.root.appendingPathComponent("Try Omarchy", isDirectory: true)
         let store = StorageLocationPreferenceStore(
             storage: LauncherSettingsFile.storageLocation(legacy: nil, directory: folder))
-        try store.save(StorageLocationPreference(containerPath: "/Volumes/Old/Omarchy"))
+        try store.save(StorageLocationPreference(containerPath: "/Volumes/Old/NixOS"))
         try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: folder.path)
         defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: folder.path) }
 
         #expect(throws: HelperError.self) {
-            try store.save(StorageLocationPreference(containerPath: "/Volumes/New/Omarchy"))
+            try store.save(StorageLocationPreference(containerPath: "/Volumes/New/NixOS"))
         }
-        #expect(store.load() == StorageLocationPreference(containerPath: "/Volumes/Old/Omarchy"))
+        #expect(store.load() == StorageLocationPreference(containerPath: "/Volumes/Old/NixOS"))
     }
 
     @Test("the full app's VM folder choice moves into the pointer file, creating its folder")
@@ -394,11 +394,11 @@ struct LauncherSettingsFileTests {
         let fixture = try LauncherSettingsFixture()
         let folder = fixture.root.appendingPathComponent("Try Omarchy", isDirectory: true)
         try StorageLocationPreferenceStore(defaults: fixture.legacy)
-            .save(StorageLocationPreference(containerPath: "/Volumes/Drive/Omarchy"))
+            .save(StorageLocationPreference(containerPath: "/Volumes/Drive/NixOS"))
         let migrated = StorageLocationPreferenceStore(
             storage: LauncherSettingsFile.storageLocation(legacy: fixture.legacy, directory: folder)
         ).load()
-        #expect(migrated == StorageLocationPreference(containerPath: "/Volumes/Drive/Omarchy"))
+        #expect(migrated == StorageLocationPreference(containerPath: "/Volumes/Drive/NixOS"))
         #expect(fixture.legacy.data(forKey: StorageLocationPreferenceStore.key) == nil)
         #expect(StorageLocationPreferenceStore(
             storage: LauncherSettingsFile.storageLocation(legacy: nil, directory: folder)
@@ -409,7 +409,7 @@ struct LauncherSettingsFileTests {
     func runModeReadsTheFullAppsStorageLocation() throws {
         let fixture = try LauncherSettingsFixture()
         let folder = fixture.root.appendingPathComponent("Try Omarchy", isDirectory: true)
-        let chosen = StorageLocationPreference(containerPath: "/Volumes/Drive/Omarchy")
+        let chosen = StorageLocationPreference(containerPath: "/Volumes/Drive/NixOS")
         try StorageLocationPreferenceStore(defaults: fixture.legacy).save(chosen)
         let runMode = StorageLocationPreferenceStore(storage: LauncherSettingsFile.storageLocation(
             legacy: fixture.legacy, legacyIsWritable: false, directory: folder))

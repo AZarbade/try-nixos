@@ -1,4 +1,4 @@
-From: Try Omarchy contributors
+From: Try NixOS contributors
 Subject: [PATCH] audio/sdl: open the recording device off the BQL
 
 What: the SDL backend opens, switches and closes the recording device on a
@@ -37,7 +37,7 @@ runs), and the VM powers off within seconds while a start is held.
 
 Adapted from OmacVM's patch of the same name (MIT,
 https://github.com/gillesgoetsch/OmacVM), with its log lines and
-environment variable renamed for Try Omarchy.
+environment variable renamed for Try NixOS.
 
 --- a/audio/sdlaudio.c
 +++ b/audio/sdlaudio.c

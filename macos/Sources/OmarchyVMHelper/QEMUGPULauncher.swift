@@ -325,14 +325,14 @@ enum QEMUGPULauncherPath {
         guard standardizedBundle.pathExtension == "app" || standardizedBundle.lastPathComponent == kitName,
               Darwin.lstat(standardizedBundle.path, &bundleInformation) == 0,
               bundleInformation.st_mode & S_IFMT == S_IFDIR else {
-            throw HelperError.io("Omarchy can start only from inside the app")
+            throw HelperError.io("NixOS can start only from inside the app")
         }
 
         let canonicalBundle = standardizedBundle.resolvingSymlinksInPath()
         let bundledHelper = canonicalBundle.appendingPathComponent(TryOmarchyKit.helperPath, isDirectory: false)
         guard let executableURL,
               executableURL.standardizedFileURL.resolvingSymlinksInPath().path == bundledHelper.path else {
-            throw HelperError.io("Omarchy can start only from the app's own helper")
+            throw HelperError.io("NixOS can start only from the app's own helper")
         }
         let resources = canonicalBundle
             .appendingPathComponent("Contents", isDirectory: true)
@@ -381,7 +381,7 @@ struct AccessibilityLaunchDecision: Equatable {
         case .unavailable:
             Self(
                 allowsLaunch: true,
-                warning: "Accessibility is not active yet; Omarchy will start without Command-to-Super mapping. The mapping becomes available on a later launch after macOS recognizes the grant."
+                warning: "Accessibility is not active yet; NixOS will start without Command-to-Super mapping. The mapping becomes available on a later launch after macOS recognizes the grant."
             )
         }
     }
@@ -398,12 +398,12 @@ struct MicrophoneLaunchDecision: Equatable {
         case .denied:
             Self(
                 allowsLaunch: true,
-                warning: "Microphone access is denied. Audio playback will continue, but guest recording is unavailable. Enable Try Omarchy in System Settings > Privacy & Security > Microphone, then relaunch."
+                warning: "Microphone access is denied. Audio playback will continue, but guest recording is unavailable. Enable Try NixOS in System Settings > Privacy & Security > Microphone, then relaunch."
             )
         case .restricted:
             Self(
                 allowsLaunch: true,
-                warning: "Microphone access is restricted by macOS policy. Audio playback will continue, but guest recording is unavailable. Ask the Mac administrator to allow microphone access for Try Omarchy."
+                warning: "Microphone access is restricted by macOS policy. Audio playback will continue, but guest recording is unavailable. Ask the Mac administrator to allow microphone access for Try NixOS."
             )
         case .notDetermined:
             Self(
@@ -425,17 +425,17 @@ struct CameraLaunchDecision: Equatable {
         case .denied:
             Self(
                 allowsLaunch: true,
-                warning: "Camera access is denied. Omarchy will continue without the Mac camera. Enable Try Omarchy in System Settings > Privacy & Security > Camera, then relaunch."
+                warning: "Camera access is denied. NixOS will continue without the Mac camera. Enable Try NixOS in System Settings > Privacy & Security > Camera, then relaunch."
             )
         case .restricted:
             Self(
                 allowsLaunch: true,
-                warning: "Camera access is restricted by macOS policy. Omarchy will continue without the Mac camera. Ask the Mac administrator to allow camera access for Try Omarchy."
+                warning: "Camera access is restricted by macOS policy. NixOS will continue without the Mac camera. Ask the Mac administrator to allow camera access for Try NixOS."
             )
         case .notDetermined:
             Self(
                 allowsLaunch: true,
-                warning: "Camera access was not requested. Omarchy will continue without the Mac camera until access is enabled."
+                warning: "Camera access was not requested. NixOS will continue without the Mac camera until access is enabled."
             )
         }
     }

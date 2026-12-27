@@ -8,9 +8,9 @@ import Foundation
 /// Info.plist has no bundle identifier or name, so the helper runs as the app
 /// that starts it.
 public struct TryOmarchyKit: Sendable {
-    /// The kit's folder, at the top of `TryOmarchyKit.zip` and in an app's
+    /// The kit's folder, at the top of `TryNixOSKit.zip` and in an app's
     /// `Contents/Helpers`.
-    public static let bundleName = "TryOmarchyKit.bundle"
+    public static let bundleName = "TryNixOSKit.bundle"
     public static let helperName = "omarchy-vm-helper"
     public static let helperPath = "Contents/MacOS/\(helperName)"
     public static let manifestPath = "Contents/Resources/\(TryOmarchyKitManifest.fileName)"
@@ -21,7 +21,7 @@ public struct TryOmarchyKit: Sendable {
         self.bundleURL = bundleURL
     }
 
-    /// The kit in a folder that holds `TryOmarchyKit.zip` unpacked.
+    /// The kit in a folder that holds `TryNixOSKit.zip` unpacked.
     public static func unpacked(in folder: URL) -> Self {
         Self(bundleURL: folder.appendingPathComponent(bundleName, isDirectory: true))
     }
@@ -38,14 +38,14 @@ public struct TryOmarchyKit: Sendable {
               lstat(helper.path, &information) == 0, information.st_mode & S_IFMT == S_IFREG,
               FileManager.default.isExecutableFile(atPath: helper.path)
         else {
-            throw VMRunError(code: .launchFailed, message: "This app's copy of Omarchy's VM kit is missing or damaged.")
+            throw VMRunError(code: .launchFailed, message: "This app's copy of NixOS's VM kit is missing or damaged.")
         }
         return helper
     }
 }
 
 /// Where the VM is. An app that names `defaultRoot()` in the run mode's
-/// configuration opens the VM that Try Omarchy keeps there, and Try Omarchy
+/// configuration opens the VM that Try NixOS keeps there, and Try NixOS
 /// opens the one that app made.
 public enum TryOmarchyStorage {
     /// Free space a first start needs: the download, the unpacked disk and room
@@ -120,7 +120,7 @@ public enum TryOmarchyStorage {
     }
 }
 
-/// The full app, Try Omarchy. Once it is installed, it owns the VM.
+/// The full app, Try NixOS. Once it is installed, it owns the VM.
 public enum TryOmarchyApp {
     public static let bundleIdentifier = "dev.tryomarchy.native"
     public static let downloadURL = URL(string: "https://github.com/omacom/try-omarchy/releases/latest")!

@@ -8,10 +8,10 @@ struct VMRunProtocolTests {
         let events: [VMRunEvent] = [
             .progress(.downloading, percent: 42),
             .progress(.checking, percent: nil),
-            .notice(VMRunNotice(code: .bridgedNetworkUnavailable, message: "Omarchy starts with shared networking.")),
+            .notice(VMRunNotice(code: .bridgedNetworkUnavailable, message: "NixOS starts with shared networking.")),
             .ready,
             .stopping,
-            .error(VMRunError(code: .vmAlreadyOpen, message: "Omarchy is open in Try Omarchy.")),
+            .error(VMRunError(code: .vmAlreadyOpen, message: "NixOS is open in Try NixOS.")),
             .exited(status: 0),
             .exited(status: 143),
         ]
@@ -182,11 +182,11 @@ struct VMRunFailureTests {
     @Test func launcherFailuresMapToStableCodes() throws {
         let cases: [(String, VMRunErrorCode)] = [
             ("this VM is already open", .vmAlreadyOpen),
-            ("the Omarchy VM requires an APFS volume; /Volumes/USB is on exfat", .volumeNotAPFS),
+            ("the NixOS VM requires an APFS volume; /Volumes/USB is on exfat", .volumeNotAPFS),
             ("requires macOS 15 or newer", .macOSTooOld),
             ("requires an Apple Silicon Mac", .hypervisorUnavailable),
-            ("not enough free space for the Omarchy VM: 9000 MiB required, 10 MiB available", .notEnoughSpace),
-            ("the Omarchy factory image is damaged: /x.img.zst", .imageDigestMismatch),
+            ("not enough free space for the NixOS VM: 9000 MiB required, 10 MiB available", .notEnoughSpace),
+            ("the NixOS factory image is damaged: /x.img.zst", .imageDigestMismatch),
             ("this VM uses a storage layout this version does not know; update the app", .storageLayoutUnknown),
             ("the VM storage folder is not owned by this user: /x", .storageUnavailable),
             ("QEMU exited before it was ready", .qemuExited),
@@ -206,7 +206,7 @@ struct VMRunFailureTests {
         #expect(VMRunFailure.error(standardError: "run-qemu-gpu: this VM is already open\n", status: 1, reachedStart: true).code
             == .qemuExited)
         #expect(VMRunFailure.error(standardError: "run-qemu-gpu: this VM is already open\n", status: 1, reachedStart: false)
-            .message == "Omarchy is already open in another app, such as Try Omarchy. Shut it down there, then start it again here.")
+            .message == "NixOS is already open in another app, such as Try NixOS. Shut it down there, then start it again here.")
     }
 
     @Test func downloadFailuresMapToStableCodes() {
@@ -411,7 +411,7 @@ struct VMRunClientTests {
     }
 
     @Test func refusesAMissingKit() {
-        let client = VMRunClient(kit: TryOmarchyKit(bundleURL: URL(fileURLWithPath: "/nonexistent/TryOmarchyKit.bundle")))
+        let client = VMRunClient(kit: TryOmarchyKit(bundleURL: URL(fileURLWithPath: "/nonexistent/TryNixOSKit.bundle")))
         #expect(throws: VMRunError.self) {
             try client.start(VMRunConfiguration(productName: "Omarchy Installer")) { _ in }
         }
@@ -602,7 +602,7 @@ struct VMRunLaunchSettingsTests {
         #expect(fallback.environment[VMNetworkPolicy.modeKey] == VMNetworkMode.nat.rawValue)
         #expect(fallback.bridgedNetwork == unavailable)
         #expect(fallback.notice == VMRunNotice(code: .bridgedNetworkUnavailable,
-            message: "Omarchy Installer has not set up its networking helper. Omarchy starts with shared networking."))
+            message: "Omarchy Installer has not set up its networking helper. NixOS starts with shared networking."))
 
         let bridged = try resolve(shared, bridgedNetwork: .available).get()
         #expect(bridged.environment[VMNetworkPolicy.modeKey] == VMNetworkMode.bridged.rawValue)
@@ -683,7 +683,7 @@ struct VMRunLaunchSettingsTests {
         let fixture = try LauncherSettingsFixture()
         try fixture.markWorkspace()
         try PortForwardingPreferenceStore(storage: fixture.vmSettings(legacy: false)).save([PortForwardPreset.ssh])
-        let configuration = VMRunConfiguration(productName: "Try Omarchy", storageRoot: fixture.root.path)
+        let configuration = VMRunConfiguration(productName: "Try NixOS", storageRoot: fixture.root.path)
         let resolved = try resolve(configuration, environment: [
             PortForwardPolicy.environmentKey: "tcp:2299:22",
             FullscreenLaunchConfiguration.immersiveEnvironmentKey: "0",

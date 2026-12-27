@@ -52,7 +52,7 @@ struct NetworkServiceLayout: Equatable {
     /// Whether a bridged start can go ahead. The full app registers its
     /// daemon as it starts; a kit asks the daemon its embedding app
     /// registered, so a missing, unapproved or foreign daemon is known before
-    /// Omarchy starts.
+    /// NixOS starts.
     func bridgedNetwork(productName: String,
                         check: (_ client: URL, _ resources: URL) -> String? = NetworkServiceCheck.run)
         -> BridgedNetworkAvailability {

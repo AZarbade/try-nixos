@@ -104,7 +104,7 @@ final class LauncherSettingsFile: LauncherSettingsStorage {
             .appendingPathComponent(StorageLocationPolicy.workspaceDirectoryName, isDirectory: true)
     }
 
-    /// Try Omarchy's own preferences, for an app running the kit under
+    /// Try NixOS's own preferences, for an app running the kit under
     /// another identity. Read only: the full app moves them into the files.
     static func fullAppPreferences() -> UserDefaults {
         UserDefaults(suiteName: fullAppPreferencesDomain) ?? .standard

@@ -7,7 +7,7 @@
 # the progress and ready events, shutdown over QMP from the command and from
 # the end of input, the stored settings winning over the configuration, the
 # launcher's errors as stable codes, signals, bridged networking from the
-# configuration, the configured folder winning over Try Omarchy's choice, and
+# configuration, the configured folder winning over Try NixOS's choice, and
 # the configurations the run mode refuses. Needs no hypervisor and no network.
 
 set -euo pipefail
@@ -41,7 +41,7 @@ def fail(message):
 
 
 # The kit: the built helper, the launcher below, and a factory to download.
-kit = scratch / "TryOmarchyKit.bundle"
+kit = scratch / "TryNixOSKit.bundle"
 contents = kit / "Contents"
 for folder in ("MacOS", "Resources/scripts", "Resources/guest"):
     (contents / folder).mkdir(parents=True)
@@ -90,7 +90,7 @@ base_url = f"http://127.0.0.1:{server.server_address[1]}/"
 }))
 
 # The launcher: it prepares the VM folder as run-qemu-gpu.sh does, reports its
-# phases, and serves QMP until Omarchy is asked to power down. FAKE_LAUNCHER
+# phases, and serves QMP until NixOS is asked to power down. FAKE_LAUNCHER
 # names a failure to report instead.
 launcher = contents / "Resources/scripts/run-qemu-gpu.sh"
 launcher.write_text("#!/usr/bin/env python3\n" + r'''
@@ -262,7 +262,7 @@ configuration = {"version": 1, "productName": "Run Mode Test", "bridges": ["clip
                  "network": "shared", "memoryMiB": 4096, "cpus": 4}
 
 # A first start downloads the image, starts the launcher and reports it ready;
-# the shutdown command powers Omarchy down over QMP.
+# the shutdown command powers NixOS down over QMP.
 run = RunMode(configuration)
 run.until("ready")
 phases = run.phases()
@@ -299,7 +299,7 @@ if {"qmp": "system_powerdown"} not in entries:
 
 # A second start finds the VM, so it downloads nothing, and takes the
 # settings stored in the VM's folder over the configuration's. The end of
-# input shuts Omarchy down too.
+# input shuts NixOS down too.
 settings = vm / "settings.json"
 settings.write_text(json.dumps({"schemaVersion": 1, "settings": {
     "fullscreenPreferences": {"schemaVersion": 1, "isImmersive": False, "usesNotch": True}}}))
@@ -409,7 +409,7 @@ run.finish(1)
 if launcher_log():
     fail("the launcher started with no adapter to bridge")
 
-# A first signal shuts Omarchy down and waits for it. Two signals, as
+# A first signal shuts NixOS down and waits for it. Two signals, as
 # VMRunClient.terminate() sends them, stop it at once, whether they arrive
 # together or apart.
 def wait_exited(run, within):
@@ -430,9 +430,9 @@ if run.next()["event"] != "stopping":
     fail(f"a signal did not report stopping; {run.diagnostics()}")
 time.sleep(2)
 if run.process.poll() is not None:
-    fail(f"one signal stopped Omarchy without waiting for it; {run.diagnostics()}")
+    fail(f"one signal stopped NixOS without waiting for it; {run.diagnostics()}")
 if {"qmp": "system_powerdown"} not in launcher_log():
-    fail("a signal did not ask Omarchy to shut down")
+    fail("a signal did not ask NixOS to shut down")
 run.process.send_signal(signal.SIGTERM)
 wait_exited(run, 5)
 
@@ -445,7 +445,7 @@ if run.next()["event"] != "stopping":
 wait_exited(run, 5)
 launcher_log()
 
-# A folder the configuration names is the VM, whatever folder Try Omarchy
+# A folder the configuration names is the VM, whatever folder Try NixOS
 # chose, even when that choice cannot be read. With no folder named, the choice
 # decides, and one that cannot be read stops the run.
 pointer_folder = scratch / "home/Library/Application Support/Try Omarchy"
@@ -476,8 +476,8 @@ pointer.unlink()
 
 # The launcher's own explanation becomes a stable error code.
 for explanation, code in [("this VM is already open", "vm-already-open"),
-                          ("the Omarchy VM requires an APFS volume; /Volumes/X is on exfat", "volume-not-apfs"),
-                          ("not enough free space for the Omarchy VM", "not-enough-space")]:
+                          ("the NixOS VM requires an APFS volume; /Volumes/X is on exfat", "volume-not-apfs"),
+                          ("not enough free space for the NixOS VM", "not-enough-space")]:
     run = RunMode(configuration, FAKE_LAUNCHER=explanation)
     while True:
         event = run.next()

@@ -1,8 +1,8 @@
 # Host battery
 
-> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try NixOS roadmap](nixos-roadmap.md).
 
-Try Omarchy mirrors the Mac's battery into the guest as a real
+Try NixOS mirrors the Mac's battery into the guest as a real
 `/sys/class/power_supply` device: `BAT0` and `ADP0`. Omarchy Quattro's bar is
 Quickshell, and Quickshell's `UPower` bindings read that sysfs tree, so the bar
 shows the Mac's battery charge and charging state with no configuration. The

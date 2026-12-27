@@ -7,8 +7,8 @@ enum AppReleasePrompt {
     static func alert(for release: AppRelease) -> NSAlert {
         let alert = NSAlert()
         alert.alertStyle = .informational
-        alert.messageText = "Try Omarchy \(release.version) is available"
-        alert.informativeText = "Download opens the release page on GitHub. Shut down Omarchy before replacing the app; your VM and settings are kept.\n\nSkip hides reminders for this version."
+        alert.messageText = "Try NixOS \(release.version) is available"
+        alert.informativeText = "Download opens the release page on GitHub. Shut down NixOS before replacing the app; your VM and settings are kept.\n\nSkip hides reminders for this version."
         alert.addButton(withTitle: "Download")
         alert.addButton(withTitle: "Skip").keyEquivalent = "\u{1b}"
         return alert
@@ -48,7 +48,7 @@ final class AppReleaseWindow: NSObject {
             styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false
         )
         super.init()
-        window.title = "Try Omarchy Updates"
+        window.title = "Try NixOS Updates"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.titlebarSeparatorStyle = .none
@@ -103,7 +103,7 @@ extension AppReleaseCheckState {
         case .idle: "Check for Updates"
         case .checking: "Checking for Updates"
         case .available(let release): "Version \(release.version) Available"
-        case .current: "Try Omarchy Is Up to Date"
+        case .current: "Try NixOS Is Up to Date"
         case .unknownInstalledVersion(let release): "Latest Release Is \(release.version)"
         case .failed: "Couldn’t Check for Updates"
         }
@@ -117,7 +117,7 @@ extension AppReleaseCheckState {
         case .current: "No newer stable release was found."
         case .unknownInstalledVersion:
             "This build doesn’t identify its installed release reliably, so versions can’t be compared."
-        case .failed(let message): "\(message) You can still launch Omarchy."
+        case .failed(let message): "\(message) You can still launch NixOS."
         }
     }
 
@@ -141,7 +141,7 @@ struct AppReleaseView: View {
             VStack(spacing: 6) {
                 OmarchyAppTile(size: 72)
                     .padding(.bottom, 6)
-                Text("Try Omarchy")
+                Text("Try NixOS")
                     .font(.title2.weight(.semibold))
                 Text(state.installedLabel)
                     .foregroundStyle(.secondary)
@@ -177,7 +177,7 @@ struct AppReleaseView: View {
                         .accessibilityIdentifier("app-release-automatic-toggle")
                     }
                 } footer: {
-                    SectionNote("Updates are never downloaded or installed automatically. To update, shut down Omarchy and replace the Mac app; your VM and settings are kept, and the guest updates separately.")
+                    SectionNote("Updates are never downloaded or installed automatically. To update, shut down NixOS and replace the Mac app; your VM and settings are kept, and the guest updates separately.")
                 }
             }
             .formStyle(.grouped)

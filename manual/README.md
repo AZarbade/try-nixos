@@ -1,8 +1,8 @@
-# Try Nixos manual
+# Try NixOS manual
 
-These guides cover what is specific to running NixOS inside Try Nixos. For NixOS itself, see [the NixOS manual](https://nixos.org/manual/nixos/stable/).
+These guides cover what is specific to running NixOS inside Try NixOS. For NixOS itself, see [the NixOS manual](https://nixos.org/manual/nixos/stable/).
 
-The current guest is a minimal NixOS system. Desktop environment, onboarding, shared folder, SSH, Touch ID, USB security keys and other Mac host integrations are deferred; see the [Try Nixos roadmap](../docs/nixos-roadmap.md).
+The current guest is a NixOS system with a basic Hyprland desktop and Quickshell shell. Notifications, OSDs, settings, onboarding, shared folder, SSH, Touch ID, USB security keys and other Mac host integrations are deferred; see the [Try NixOS roadmap](../docs/nixos-roadmap.md).
 
 - [Getting started](getting-started.md): install, first launch, the launcher, permissions
 - [NixOS on a Mac](omarchy-on-a-mac.md): what works in the virtual machine and what is deferred

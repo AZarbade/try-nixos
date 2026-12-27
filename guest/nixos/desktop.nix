@@ -12,7 +12,7 @@ let
     (lib.getExe pkgs.tuigreet)
     "--time"
     "--greeting"
-    "Try Nixos"
+    "Try NixOS"
     "--cmd"
     sessionCommand
   ];

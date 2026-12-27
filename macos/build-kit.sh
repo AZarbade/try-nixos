@@ -7,8 +7,8 @@
 #
 #   macos/build-kit.sh --app APP --output DIR [--sign-identity IDENTITY] [--notarize-profile PROFILE]
 #
-# Writes DIR/TryOmarchyKit.bundle, DIR/TryOmarchyKit.zip, its digest
-# DIR/TryOmarchyKit.zip.sha256, and DIR/TryOmarchyKit.json, a copy of the
+# Writes DIR/TryNixOSKit.bundle, DIR/TryNixOSKit.zip, its digest
+# DIR/TryNixOSKit.zip.sha256, and DIR/TryNixOSKit.json, a copy of the
 # kit's manifest. Every Mach-O in the kit is signed with IDENTITY
 # (scripts/kit_signature.py). With PROFILE, a notarytool keychain profile, the
 # archive is notarized and rebuilt from the stapled kit, so the digest is of
@@ -48,13 +48,13 @@ app=$(cd "$app" && pwd -P)
 mkdir -p "$output"
 output=$(cd "$output" && pwd -P)
 
-kit_name=TryOmarchyKit.bundle
+kit_name=TryNixOSKit.bundle
 kit="$output/$kit_name"
-archive="$output/TryOmarchyKit.zip"
+archive="$output/TryNixOSKit.zip"
 contents="$kit/Contents"
 guest="$contents/Resources/guest"
 
-manifest="$output/TryOmarchyKit.json"
+manifest="$output/TryNixOSKit.json"
 rm -rf "$kit" "$archive" "$archive.sha256" "$manifest"
 ditto "$app" "$kit"
 rm -rf "$contents/_CodeSignature" "$contents/Library" "$contents/MacOS/omarchy-network-daemon"

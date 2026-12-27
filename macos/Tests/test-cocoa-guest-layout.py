@@ -33,7 +33,7 @@ class CocoaGuestLayoutTests(unittest.TestCase):
         expected = re.search(r"^guest_layout_patch_sha256=([a-f0-9]{64})$", builder, re.M)
         self.assertIsNotNone(expected)
         self.assertEqual(hashlib.sha256(PATCH.read_bytes()).hexdigest(), expected.group(1))
-        self.assertIn('verify_file_sha "Try Omarchy Cocoa guest-layout patch"', builder)
+        self.assertIn('verify_file_sha "Try NixOS Cocoa guest-layout patch"', builder)
         applied = re.findall(r'^patch -d "\$source_dir" -p1 -f -i "\$(\w+)"$', builder, re.M)
         self.assertEqual(applied[-3:], ["guest_layout_patch", "host_shortcuts_patch", "release_key_patch"])
 

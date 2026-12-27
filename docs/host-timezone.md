@@ -1,6 +1,6 @@
 # Mac time zone and guest clock
 
-> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try NixOS roadmap](nixos-roadmap.md).
 
 Omarchy's first-boot setup form lists `timedatectl list-timezones`, preselects its time zone default (`OMARCHY_FORM_TIMEZONE_DEFAULT`, else a network guess), and applies the choice with `timedatectl set-timezone`.
 The `try-omarchy` package puts a `timedatectl` stand-in on the setup service's `PATH` only (`/usr/lib/try-omarchy/shims`): the list starts with **Same as macOS**, and the choice goes to `try-omarchy-timezone --select`.
@@ -25,7 +25,7 @@ guest.
 **Same as macOS** is the first row of the time zone picker opened by the
 Omarchy menu's **Setup → Region → Timezone** row (**Update → Timezone** in
 earlier Omarchy). Choosing it turns following back on;
-choosing any zone there fixes the guest zone. Try Omarchy doesn't patch
+choosing any zone there fixes the guest zone. Try NixOS doesn't patch
 Omarchy: its menu extension carries Omarchy's own Timezone row with the action
 pointing at `try-omarchy-timezone-menu`, and a sudoers rule lets the picker apply the
 choice without a password, as Omarchy's own picker does. The Mac is never

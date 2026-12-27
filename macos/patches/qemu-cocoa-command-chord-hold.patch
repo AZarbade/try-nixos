@@ -1,7 +1,7 @@
-From: Try Omarchy contributors
+From: Try NixOS contributors
 Subject: [PATCH] cocoa: hold guest Super for the whole Command chord
 
-Applies after the other Try Omarchy Cocoa patches.
+Applies after the other Try NixOS Cocoa patches.
 
 With full-grab, the HID event tap consumes Command's flagsChanged before
 AppKit records it. The next key can then arrive without

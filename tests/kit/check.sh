@@ -23,21 +23,21 @@ fail() {
 }
 [[ -d $output ]] || fail "no kit in $output; run make kit"
 output=$(cd "$output" && pwd -P)
-kit_name=TryOmarchyKit.bundle
+kit_name=TryNixOSKit.bundle
 kit="$output/$kit_name"
 contents="$kit/Contents"
 resources="$contents/Resources"
-archive="$output/TryOmarchyKit.zip"
+archive="$output/TryNixOSKit.zip"
 scratch=$(mktemp -d '/private/tmp/omarchy-kit-check.XXXXXX')
 trap 'rm -rf "$scratch"' EXIT
 
-for file in "$kit" "$archive" "$archive.sha256" "$output/TryOmarchyKit.json"; do
+for file in "$kit" "$archive" "$archive.sha256" "$output/TryNixOSKit.json"; do
   [[ -e $file && ! -L $file ]] || fail "missing ${file#"$output/"}"
 done
 
 # The archive is what an app downloads: its digest, and the same signed kit.
-(cd "$output" && /usr/bin/shasum -a 256 -c TryOmarchyKit.zip.sha256 >/dev/null) || fail "TryOmarchyKit.zip does not match its .sha256"
-[[ $(wc -l <"$archive.sha256") -eq 1 ]] || fail "TryOmarchyKit.zip.sha256 must name one file"
+(cd "$output" && /usr/bin/shasum -a 256 -c TryNixOSKit.zip.sha256 >/dev/null) || fail "TryNixOSKit.zip does not match its .sha256"
+[[ $(wc -l <"$archive.sha256") -eq 1 ]] || fail "TryNixOSKit.zip.sha256 must name one file"
 ditto -x -k "$archive" "$scratch/unpacked"
 [[ $(ls "$scratch/unpacked") == "$kit_name" && -d $scratch/unpacked/$kit_name ]] ||
   fail "the archive does not hold only $kit_name at its top"
@@ -53,7 +53,7 @@ case ${KIT_NOTARIZED:-} in
 esac
 python3 "$root/scripts/kit_signature.py" verify ${signature_options[@]+"${signature_options[@]}"} \
   "$scratch/unpacked/$kit_name" || fail "the archive's kit is not signed as one kit"
-"$scratch/unpacked/$kit_name/Contents/Resources/runtime/bin/Try Omarchy" --version >/dev/null ||
+"$scratch/unpacked/$kit_name/Contents/Resources/runtime/bin/Try NixOS" --version >/dev/null ||
   fail "the archive's QEMU does not start with its libraries"
 
 python3 -I -c 'import plistlib, sys; assert plistlib.load(open(sys.argv[1], "rb")) == {
@@ -64,7 +64,7 @@ python3 -I -c 'import plistlib, sys; assert plistlib.load(open(sys.argv[1], "rb"
   fail "the kit is not signed as dev.tryomarchy.kit"
 
 python3 "$root/scripts/kit_manifest.py" --root "$root" --check "$resources/kit.json" >/dev/null || fail "kit.json is invalid"
-cmp -s "$resources/kit.json" "$output/TryOmarchyKit.json" || fail "TryOmarchyKit.json differs from the kit's kit.json"
+cmp -s "$resources/kit.json" "$output/TryNixOSKit.json" || fail "TryNixOSKit.json differs from the kit's kit.json"
 
 # The kit carries its networking daemon for the embedding app to register
 # under its own name, never a job of its own and never the full app's
@@ -84,8 +84,8 @@ grep -aq "$service" "$resources/network/omarchy-network-client" &&
   ! grep -aq 'dev[.]tryomarchy[.]network' "$resources/network/omarchy-network-client" ||
   fail "the kit's networking client does not ask for the kit's service"
 
-for file in runtime/bin/"Try Omarchy" runtime/bin/zstd scripts/run-qemu-gpu.sh firmware/edk2-aarch64-code.fd \
-  guest/factory.json guest/download.json guest/SHA256SUMS TryOmarchy.icns; do
+for file in runtime/bin/"Try NixOS" runtime/bin/zstd scripts/run-qemu-gpu.sh firmware/edk2-aarch64-code.fd \
+  guest/factory.json guest/download.json guest/SHA256SUMS TryNixOS.icns; do
   [[ -f $resources/$file && ! -L $resources/$file ]] || fail "the kit has no $file"
 done
 [[ -z $(find "$resources" -maxdepth 1 -name 'guest-packages' -print -quit) ]] ||

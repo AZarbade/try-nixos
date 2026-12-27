@@ -52,7 +52,7 @@ class KitSignatureTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory(prefix="kit-signature-")
         self.addCleanup(temporary.cleanup)
         self.work = Path(temporary.name)
-        self.kit = self.work / "TryOmarchyKit.bundle"
+        self.kit = self.work / "TryNixOSKit.bundle"
         contents = self.kit / "Contents"
         runtime = contents / "Resources/runtime"
         for directory in (contents / "MacOS", runtime / "bin", runtime / "lib", contents / "Resources/network"):
@@ -61,7 +61,7 @@ class KitSignatureTests(unittest.TestCase):
             "CFBundleExecutable": "omarchy-vm-helper", "CFBundlePackageType": "BNDL",
         }))
         shutil.copy2(self.tool, contents / "MacOS/omarchy-vm-helper")
-        shutil.copy2(self.tool, runtime / "bin/Try Omarchy")
+        shutil.copy2(self.tool, runtime / "bin/Try NixOS")
         shutil.copy2(self.tool, runtime / "bin/zstd")
         shutil.copy2(self.library, runtime / "lib/libfixture.dylib")
         shutil.copy2(self.daemon, contents / "MacOS/omarchy-network-daemon")
@@ -113,7 +113,7 @@ class KitSignatureTests(unittest.TestCase):
             "Contents/Resources/network/omarchy-network-supervisor",
             "Contents/Resources/network/socket_vmnet",
             "Contents/MacOS/omarchy-network-daemon",
-            "Contents/Resources/runtime/bin/Try Omarchy",
+            "Contents/Resources/runtime/bin/Try NixOS",
             "Contents/MacOS/omarchy-vm-helper",
         ])
 
@@ -161,7 +161,7 @@ class KitSignatureTests(unittest.TestCase):
                         self.layout.qemu], check=True, capture_output=True)
         findings = kit_signature.verify(self.kit, TEAM, notarized=False)
         self.assertIn("Contents/Resources/runtime/bin/zstd is not signed as dev.tryomarchy.kit", findings)
-        self.assertIn("Contents/Resources/runtime/bin/Try Omarchy carries other entitlements than "
+        self.assertIn("Contents/Resources/runtime/bin/Try NixOS carries other entitlements than "
                       "qemu-hvf.entitlements", findings)
 
     def test_refuses_a_mach_o_signed_by_another_team(self) -> None:
@@ -200,13 +200,13 @@ class KitSignatureTests(unittest.TestCase):
         findings = kit_signature.verify(self.kit, TEAM, notarized=True)
         self.assertEqual([finding.split(" (")[0] for finding in findings], [
             "Contents/MacOS/omarchy-vm-helper is not notarized",
-            "Contents/Resources/runtime/bin/Try Omarchy is not notarized",
+            "Contents/Resources/runtime/bin/Try NixOS is not notarized",
             "Contents/MacOS/omarchy-network-daemon is not notarized",
-            "TryOmarchyKit.bundle has no valid stapled ticket",
+            "TryNixOSKit.bundle has no valid stapled ticket",
         ])
         os.environ["NOTARIZED"] = "1"
         self.assertEqual(kit_signature.verify(self.kit, TEAM, notarized=True), [
-            f"TryOmarchyKit.bundle has no valid stapled ticket ({self.kit} does not have a ticket stapled to it.)",
+            f"TryNixOSKit.bundle has no valid stapled ticket ({self.kit} does not have a ticket stapled to it.)",
         ])
         os.environ["STAPLED"] = "1"
         self.assertEqual(kit_signature.verify(self.kit, TEAM, notarized=True), [])
@@ -236,7 +236,7 @@ class KitSignatureTests(unittest.TestCase):
         self.assertFalse(any("check does not accept" in finding for finding in findings), findings)
 
     def test_notarization_must_be_accepted(self) -> None:
-        archive = self.work / "TryOmarchyKit.zip"
+        archive = self.work / "TryNixOSKit.zip"
         archive.write_bytes(b"zip")
         self.stub("xcrun", '''
             import json, os, sys

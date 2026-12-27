@@ -5,7 +5,7 @@ import TryOmarchyKitClient
 
 /// The helper's headless run mode (`--run-vm`): an app that embeds the kit
 /// starts the VM through it, with the launcher's stored settings. The
-/// launcher window opens only from Omarchy's Setup menu.
+/// launcher window opens only from NixOS's Setup menu.
 /// The protocol is in TryOmarchyKitClient/VMRunProtocol.swift.
 @MainActor
 final class VMRunModeController: NSObject, NSApplicationDelegate {
@@ -106,9 +106,9 @@ final class VMRunModeController: NSObject, NSApplicationDelegate {
         })
     }
 
-    /// Quitting from the settings window, the Dock or a logout shuts Omarchy
+    /// Quitting from the settings window, the Dock or a logout shuts NixOS
     /// down, as quitting the app that started it does. The process exits
-    /// once Omarchy has.
+    /// once NixOS has.
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         settingsWindow?.close()
         requestShutdown()
@@ -215,7 +215,7 @@ final class VMRunModeController: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// The embedding app may set up its daemon while Omarchy runs, so the
+    /// The embedding app may set up its daemon while NixOS runs, so the
     /// settings window asks again each time it opens, off the main thread.
     private func recheckBridgedNetwork() {
         let layout = NetworkServiceLayout(bundle: bundle)
@@ -251,11 +251,11 @@ final class VMRunModeController: NSObject, NSApplicationDelegate {
             fail(VMRunFailure.error(for: error, productName: configuration.productName))
         case .hostWakeFailed(let error):
             emit(.error(VMRunError(code: .hostWakeFailed,
-                message: "Omarchy could not continue after this Mac woke, so it is stopping. (\(error.localizedDescription))")))
+                message: "NixOS could not continue after this Mac woke, so it is stopping. (\(error.localizedDescription))")))
             session.quit()
         case .volumeUnmounted:
             emit(.error(VMRunError(code: .storageDisconnected,
-                message: "The drive holding Omarchy was removed while it was running, so Omarchy is stopping.")))
+                message: "The drive holding NixOS was removed while it was running, so NixOS is stopping.")))
         case .exited(let exit):
             if let failure = exit.hostSleepControlFailure {
                 emit(.error(VMRunError(code: .hostSleepUnavailable, message: failure)))
@@ -295,7 +295,7 @@ final class VMRunModeController: NSObject, NSApplicationDelegate {
 }
 
 /// Which optional bridges the launcher starts (run-qemu-gpu.sh). The settings
-/// bridge always runs, so Omarchy's Setup menu shows its settings row.
+/// bridge always runs, so NixOS's Setup menu shows its settings row.
 enum VMRunBridges {
     static let environmentKey = "OMARCHY_QEMU_GPU_BRIDGES"
 
@@ -330,7 +330,7 @@ enum VMRunOutput {
 }
 
 /// Reads commands from standard input on its own thread. The end of input
-/// means the app that started the run mode has gone, so Omarchy shuts down.
+/// means the app that started the run mode has gone, so NixOS shuts down.
 enum VMRunInput {
     static func readConfiguration() throws -> VMRunConfiguration {
         guard let line = readLine(strippingNewline: false) else { throw VMRunProtocolError.invalidConfiguration }
@@ -374,7 +374,7 @@ enum VMRunFailure {
         case is FactoryDownloadError:
             return VMRunError(code: .downloadFailed, message: error.localizedDescription)
         default:
-            return VMRunError(code: .launchFailed, message: "\(productName) could not start Omarchy. \(error.localizedDescription)")
+            return VMRunError(code: .launchFailed, message: "\(productName) could not start NixOS. \(error.localizedDescription)")
         }
     }
 
@@ -384,7 +384,7 @@ enum VMRunFailure {
         let explanation = standardError.components(separatedBy: .newlines)
             .last { $0.hasPrefix("run-qemu-gpu: ") }
             .map { String($0.dropFirst("run-qemu-gpu: ".count)) }
-        let message = VMStartupFailure.message(status: status, standardError: standardError, otherApp: "Try Omarchy")
+        let message = VMStartupFailure.message(status: status, standardError: standardError, otherApp: "Try NixOS")
         guard !reachedStart, let explanation else {
             if standardError.contains("HV_") || standardError.localizedCaseInsensitiveContains("hvf") {
                 return VMRunError(code: .hypervisorUnavailable, message: message)

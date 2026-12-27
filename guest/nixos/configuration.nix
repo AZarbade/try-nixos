@@ -64,7 +64,7 @@ in
   documentation.man.enable = false;
 
   systemd.services.try-omarchy-host-config = {
-    description = "Read the Try Omarchy launcher settings for this boot";
+    description = "Read the Try NixOS launcher settings for this boot";
     wantedBy = [ "sysinit.target" ];
     after = [ "local-fs.target" ];
     before = [ "sysinit.target" "shutdown.target" ];
@@ -80,7 +80,7 @@ in
   };
 
   systemd.services.try-omarchy-guest-status = {
-    description = "Report Try Omarchy guest status to the Mac app";
+    description = "Report Try NixOS guest status to the Mac app";
     wantedBy = [ "multi-user.target" ];
     after = [ "local-fs.target" ];
     unitConfig.ConditionPathExists = "/dev/virtio-ports/dev.tryomarchy.guest";

@@ -1,7 +1,7 @@
-From: Try Omarchy contributors
+From: Try NixOS contributors
 Subject: [PATCH] cocoa: keep App Nap off while the VM runs
 
-Applies after the other Try Omarchy Cocoa patches.
+Applies after the other Try NixOS Cocoa patches.
 
 macOS naps an app none of whose windows can be seen: the screen locked, the
 VM's full screen on another Space, the window minimized or covered. A napped
@@ -38,13 +38,13 @@ activity out, for measurements. QEMU's log says which applies.
 +        return;
 +    }
 +    if (allow && strcmp(allow, "1") == 0) {
-+        info_report("Try Omarchy: App Nap allowed (TRYOMARCHY_APP_NAP=1)");
++        info_report("Try NixOS: App Nap allowed (TRYOMARCHY_APP_NAP=1)");
 +        return;
 +    }
 +    activity = [[[NSProcessInfo processInfo]
 +        beginActivityWithOptions:NSActivityUserInitiatedAllowingIdleSystemSleep
-+                          reason:@"Omarchy is running"] retain];
-+    info_report("Try Omarchy: App Nap off while the VM runs");
++                          reason:@"NixOS is running"] retain];
++    info_report("Try NixOS: App Nap off while the VM runs");
 +}
 +
  static int cocoa_main(void)

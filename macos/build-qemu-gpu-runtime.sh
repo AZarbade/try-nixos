@@ -6,7 +6,7 @@ usage() {
   cat <<'EOF'
 Usage: macos/build-qemu-gpu-runtime.sh [--archive-dir DIR]
 
-Build the pinned QEMU/VirGL source stack for macOS 15.0 with Try Omarchy's Cocoa identity,
+Build the pinned QEMU/VirGL source stack for macOS 15.0 with Try NixOS's Cocoa identity,
 dynamic-display, immersive-mode, notch, pause-ownership, pinch-zoom, touch-scroll, multi-display, and ISO
 keyboard patches, then relocate, sign, validate, and
 atomically stage it at:
@@ -108,46 +108,46 @@ qemu_url="https://gitlab.com/qemu-project/qemu/-/archive/$qemu_commit/$qemu_arch
 qemu_sha256=7563781d7dec46f11509801e027f852597235d29ca7afa44a07ed9d8b108b8cd
 
 texture_patch_sha256=b8e107ecd82813854bac7f6bb110722f52937d64b6f98611c4dd02842977fc2f
-gpu_fix_patch_sha256=b554e1ef9910d0891d69ee0fe84e479559c057dc28291e36e1524031808fc69f
-identity_patch_sha256=85eaafda1d0f71b8cb8348cdc8135b42cd719b6e62847734b0004ca4b511df8d
+gpu_fix_patch_sha256=826507cf9f81b35ae0571ecc8126484289a32a06e69b61c832cc556ec598b6ff
+identity_patch_sha256=e3c2375304bf46caaa0aafd3f947a867fdb07d8ef7ff4a970aae62019de6b583
 display_patch_sha256=1ce59350b6b8e6842bc0c9ca34c97f54cb75e85e2d7b35e5b483858654c4d693
-immersive_patch_sha256=2462463932f7db0d659f754f7f9c182884564dbcd7d4b8e523f1b57f0bd9fe5b
-full_grab_patch_sha256=4da9a9fd3017b2a9abcdacd449ad6907fd1cd415328598f3a35b895b15b0b072
-reenable_patch_sha256=e331f329afd45d61b130037119bd4099e0f618b42313f0f712ca40ab251b3de7
-host_keys_patch_sha256=c069aeee434ad7e21862fd8ede341b622a5e0235a174c39e095ed5175c5fe921
-media_keys_patch_sha256=eb26c8ea01f8a7dcd1508e73a326aa6dcc440afae51e77e38acaf5c04ab2fecf
-pause_ownership_patch_sha256=1a5729b36eb3e437395d41883a10c3c652df71d289d5df84d95aebd49c78a8f0
-pinch_patch_sha256=618c17eef1c2ab97d48ed82b58d9fa2b727ea3f26a0d30225199ac97985a9f06
-precise_scroll_patch_sha256=54252b3b19358aa7e2c75d5f50775a7f488ef2d8b4db8723ba4768b56316a78f
-touch_scroll_patch_sha256=e4aa6c3661ee9265724a6236153630ed3870ef5e6f21e5cfe7af3023b6c870e4
-iso_swap_patch_sha256=57f33a5fb08fb90a7813b13bb7037a13198e4d7db230085b1faa28b284cf2387
-injected_text_patch_sha256=18d64d52f715d0cf1b2b6d1761059371e1859ee61faf3cc4800e2effc1ed4dd1
-command_chord_patch_sha256=d2a6cc3827ddac15f5baa063b36ab857b9571221ca1ce4ef25896cae914ff9f6
-korean_caps_lock_patch_sha256=2de69757123f964dcd9a2ebda8de29ac9218f9638e2e30b73a740a6de0b6a355
-pointer_mapping_patch_sha256=1c6980ae5f57b23214cfce48780ffef12d18404790ab293307b3ca888ed04547
-pointer_modifiers_patch_sha256=26da2f6937cd36f79cb2b94ef273009cce95140a1fd825917ac57b98ea13edec
-audio_device_patch_sha256=03aca71c26163c337338cc3b2013c35430690fc0e8b66c5ce92a42f59a9b3334
+immersive_patch_sha256=5fe1ea5d1202f2ada8b81ed1a107693d1f2e6f67cd73d56e2ec6ce110be6a4bd
+full_grab_patch_sha256=bf915d27cd92d65e8a03f7d8fc9bdc92e20df70634496eb745b00991cab45899
+reenable_patch_sha256=ef077fc21d8cfafae58ebc844d4c04adb4f634ebddcc225482159329db40e7d9
+host_keys_patch_sha256=25b4a5502f94da5a34e934fedbe1a6b8a57140ce3f1e22efa2e0e57e9dcec307
+media_keys_patch_sha256=aa45112dd9ab54a7ee6d81f034cc0e8818d9679627c0416d688b12379adceb3d
+pause_ownership_patch_sha256=894de323cb158923785c95243d8220bd45f29703d77f4ff8ac5cedb687d0fe6f
+pinch_patch_sha256=3f3da7284e03d82afeddd62530ec62ed131041507fd2dc10cd159fdee5f99a3e
+precise_scroll_patch_sha256=a1bdbfedb79647c78d494551148637370ca01588cf7312f6d67b06bbf05e315e
+touch_scroll_patch_sha256=9aa449ff5a25eaa29bc3c0d31e7c2ed36f2a67d597d6a7b5604ee70a40d471cb
+iso_swap_patch_sha256=7bcc695517db0d7f0ae8c4a334beee4f9f8636aed9f96c598918c6c5a6be44ad
+injected_text_patch_sha256=fd2fe0541c6eb19e100b89f07a866e9492082e18503c5a59ce7b8d084481d870
+command_chord_patch_sha256=f9d3f1be474491958161f2dbaf06684e6ad248f9345757250ffedccd2aeb916e
+korean_caps_lock_patch_sha256=9dbec954131e413e752eec28f3b02779a6a296f7efc43294473de6863ef44a04
+pointer_mapping_patch_sha256=95097dcc34e0cfcf23aa40679c613400c5c616d0e4db872bf7735eab62bf3b25
+pointer_modifiers_patch_sha256=39b1308cf423448f35a295d86eb32d0c01036b9f3c7e141a63b834448c036005
+audio_device_patch_sha256=ebb0bd2b0a32bdcf7b12c2b853f9793f9d4ac992f709e9cf3af2837afdeb1d93
 audio_recovery_patch_sha256=d1e93fd303777f424d7b11522fcf44bf726058901e85de3920c33e9083f301ea
-shared_folder_patch_sha256=41247692501655393ae3a40f56915472ab29b6e89c5173e33db1f62cca56632f
+shared_folder_patch_sha256=d0375eeaa6a25d8134a2107f3ff974fa95b9c8cd7e5899251d99bc049cb297c8
 memory_reclaim_patch_sha256=5d422130996b99145d017d4429df660a07c757388ef7d52cba389766c18b0acf
-mapped_sections_patch_sha256=2991378d565faeaf114bb5948bfa9ad05c39b078e4e1f4c2a674c3283800fab0
+mapped_sections_patch_sha256=89e3bfad28e5ee173566e8fc860eebbc7be81e90d03071075ea3f26d7dc3b27c
 fence_poll_patch_sha256=1ac407bdb617dfc52d004d0ebd0d07641d920f7d3a9756223c6426a207fb1499
 virgl_native_patch_sha256=692ed73cf88780b4c0e04c56e3cfb21cec761768dea909d755624e07d82fc60c
 virgl_upload_flush_patch_sha256=e5de1617bfeeb2e0ea0fa5cc5c4192f34c896c86efc51e0f68cfa14057afcac0
 virgl_core_profile_bit_patch_sha256=4a701285eaa7c1139167369bd9574d8cbb9ed477c165ec420d5f431f03dc672d
 strchrnul_patch_sha256=ec1048dd0e8ebe53bf7e8a3bca9bf2f5f4336cd607d4cd077437470e9a32094a
 usb_exact_bus_patch_sha256=5e39159171295c566d014a1ef2744130f80fa02b742c349fa47373b00ae697ec
-minimum_guest_size_patch_sha256=f01e20999bf87821639c93f3489eb093b292c48b107a14ba4fbdad5cbf5840a5
-no_app_nap_patch_sha256=af5f7c5c04da1293dcfcd752c60bfd258357bd72427492ea81c834ededa39967
-notch_patch_sha256=6b66cd1110dd497db93163ac888d8fbf0cf34d517ea0f1022c99d0629bc3c52f
-hda_no_catch_up_patch_sha256=01c72ca75e8ce8f3eb21541468e87ee29b96488bd4579c14a93836f6cf056a43
-audio_capture_thread_patch_sha256=1e8c71480829985091a583cba2da7eb4cb5137e21632a5f20811d40c0080d3ce
-audio_playback_thread_patch_sha256=66792195f69c517854970688172b7cc87bc6cfb0f4ad13334ec274db12eac473
-multi_display_patch_sha256=9cf821bbc00ee9ae94c67e68bd5b6bd50b8448c83e67ca3d1840987e09bb06e5
-guest_layout_patch_sha256=db7a452e8c473ddd9885c892acd995dac790bea7af5f826cfa613d88cc5ab295
-host_shortcuts_patch_sha256=4b86b2a182595c7d8d3722d008f4cf823ddcab0688f28640a4c6592e574894f7
-release_key_patch_sha256=d82f09081a86a4cc653db64bc50be5554576b92c77ff22bccae5b95e1498b16d
-main_loop_qos_patch_sha256=a8e7dbdf602b9451123fe55a6a714c816dbcc5c94811d85dbbaedda473647e49
+minimum_guest_size_patch_sha256=123943bebfbf571fb29c847cd49e646f50323bbfd88a4ce7b800a74f8c3d9191
+no_app_nap_patch_sha256=7aab132c5d99dd19fa561cb9a8555b6317c1e54604a1cf29c2e02a5b5bf2f92c
+notch_patch_sha256=6f782e22ff550b27aab0afc6b674d18afc817dd57154369644ef805791cc8552
+hda_no_catch_up_patch_sha256=7d586fe420266d8a60b2fada3fb7eb84c3b2bcb38c3e95ea2bb0cb61a7419f9a
+audio_capture_thread_patch_sha256=29636bbb1c6597a181cdc2a844a7b5d699e5c2f4a92824cec8251a9e497a457d
+audio_playback_thread_patch_sha256=129a49855a1e0eef8eede911105fb4bc23ea7d68491aa9fcc7cd85d69cfbb90b
+multi_display_patch_sha256=0a0e9302e68fbf3ae3cb422ebc9d0298a53d79a4612a41a1a6d146704e2eafbd
+guest_layout_patch_sha256=2649e2e83ae9a0b2b3f977a5379c7488cb0a16c1bd2a4cb846de7deaa8e97f44
+host_shortcuts_patch_sha256=4d3a07b0012de1782f116727abae2e914073518af53fba1001cb60d0219fd49d
+release_key_patch_sha256=0811d2a9bad17d8799945e6922c8bde5fb36e103e841e3d49a633ebf5d8a7f9f
+main_loop_qos_patch_sha256=71a1bfe00472e770535b89bf2e6ff6192ae05456403d05eaa680953a8244f98a
 udp_patch_sha256=0a9fc08ad2da35009ba2ff5447b00dadf02f18b17941509c6b2b96e73acda4bc
 slirp_patch_sha256=6f950af012259578bbabef29531cfded3e2426314519509e6902e24531289a0e
 close_patch_sha256=f9e456afb54f50dbc5dafe5d5215b4e5848b8fab70eacab1e1931f7de39951b1
@@ -517,76 +517,76 @@ mkdir -p "$source_dir/subprojects/keycodemapdb" "$source_dir/subprojects/dtc"
 tar -xzf "$keycodemap_archive" -C "$source_dir/subprojects/keycodemapdb" --strip-components=1
 tar -xzf "$dtc_archive" -C "$source_dir/subprojects/dtc" --strip-components=1
 
-verify_file_sha "Try Omarchy texture-borrowing patch" "$texture_patch" "$texture_patch_sha256"
-verify_file_sha "Try Omarchy GPU-resolution patch" "$gpu_fix_patch" "$gpu_fix_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa product-identity patch" \
+verify_file_sha "Try NixOS texture-borrowing patch" "$texture_patch" "$texture_patch_sha256"
+verify_file_sha "Try NixOS GPU-resolution patch" "$gpu_fix_patch" "$gpu_fix_patch_sha256"
+verify_file_sha "Try NixOS Cocoa product-identity patch" \
   "$identity_patch" "$identity_patch_sha256"
-verify_file_sha "Try Omarchy dynamic-display patch" "$display_patch" "$display_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa immersive-mode patch" \
+verify_file_sha "Try NixOS dynamic-display patch" "$display_patch" "$display_patch_sha256"
+verify_file_sha "Try NixOS Cocoa immersive-mode patch" \
   "$immersive_patch" "$immersive_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa full-grab patch" \
+verify_file_sha "Try NixOS Cocoa full-grab patch" \
   "$full_grab_patch" "$full_grab_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa full-grab re-enable patch" \
+verify_file_sha "Try NixOS Cocoa full-grab re-enable patch" \
   "$reenable_patch" "$reenable_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa host-keys patch" \
+verify_file_sha "Try NixOS Cocoa host-keys patch" \
   "$host_keys_patch" "$host_keys_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa media-keys patch" \
+verify_file_sha "Try NixOS Cocoa media-keys patch" \
   "$media_keys_patch" "$media_keys_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa pause-ownership patch" \
+verify_file_sha "Try NixOS Cocoa pause-ownership patch" \
   "$pause_ownership_patch" "$pause_ownership_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa pinch-zoom patch" \
+verify_file_sha "Try NixOS Cocoa pinch-zoom patch" \
   "$pinch_patch" "$pinch_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa precise-scroll patch" \
+verify_file_sha "Try NixOS Cocoa precise-scroll patch" \
   "$precise_scroll_patch" "$precise_scroll_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa touch-scroll patch" \
+verify_file_sha "Try NixOS Cocoa touch-scroll patch" \
   "$touch_scroll_patch" "$touch_scroll_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa ISO Section/Grave swap patch" \
+verify_file_sha "Try NixOS Cocoa ISO Section/Grave swap patch" \
   "$iso_swap_patch" "$iso_swap_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa injected-text patch" \
+verify_file_sha "Try NixOS Cocoa injected-text patch" \
   "$injected_text_patch" "$injected_text_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa Command-chord patch" \
+verify_file_sha "Try NixOS Cocoa Command-chord patch" \
   "$command_chord_patch" "$command_chord_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa Korean Caps Lock patch" \
+verify_file_sha "Try NixOS Cocoa Korean Caps Lock patch" \
   "$korean_caps_lock_patch" "$korean_caps_lock_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa pointer-mapping patch" \
+verify_file_sha "Try NixOS Cocoa pointer-mapping patch" \
   "$pointer_mapping_patch" "$pointer_mapping_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa pointer modifier patch" \
+verify_file_sha "Try NixOS Cocoa pointer modifier patch" \
   "$pointer_modifiers_patch" "$pointer_modifiers_patch_sha256"
-verify_file_sha "Try Omarchy SDL audio-device patch" \
+verify_file_sha "Try NixOS SDL audio-device patch" \
   "$audio_device_patch" "$audio_device_patch_sha256"
-verify_file_sha "Try Omarchy 9p shared-folder patch" \
+verify_file_sha "Try NixOS 9p shared-folder patch" \
   "$shared_folder_patch" "$shared_folder_patch_sha256"
-verify_file_sha "Try Omarchy HVF free-page reclaim patch" \
+verify_file_sha "Try NixOS HVF free-page reclaim patch" \
   "$memory_reclaim_patch" "$memory_reclaim_patch_sha256"
-verify_file_sha "Try Omarchy HVF mapped-sections patch" \
+verify_file_sha "Try NixOS HVF mapped-sections patch" \
   "$mapped_sections_patch" "$mapped_sections_patch_sha256"
-verify_file_sha "Try Omarchy Darwin GPU fence polling patch" \
+verify_file_sha "Try NixOS Darwin GPU fence polling patch" \
   "$fence_poll_patch" "$fence_poll_patch_sha256"
-verify_file_sha "Try Omarchy Darwin strchrnul compatibility patch" \
+verify_file_sha "Try NixOS Darwin strchrnul compatibility patch" \
   "$strchrnul_patch" "$strchrnul_patch_sha256"
-verify_file_sha "Try Omarchy USB exact-bus patch" \
+verify_file_sha "Try NixOS USB exact-bus patch" \
   "$usb_exact_bus_patch" "$usb_exact_bus_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa minimum guest size patch" \
+verify_file_sha "Try NixOS Cocoa minimum guest size patch" \
   "$minimum_guest_size_patch" "$minimum_guest_size_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa App Nap patch" \
+verify_file_sha "Try NixOS Cocoa App Nap patch" \
   "$no_app_nap_patch" "$no_app_nap_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa notch patch" \
+verify_file_sha "Try NixOS Cocoa notch patch" \
   "$notch_patch" "$notch_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa multi-display patch" \
+verify_file_sha "Try NixOS Cocoa multi-display patch" \
   "$multi_display_patch" "$multi_display_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa guest-layout patch" \
+verify_file_sha "Try NixOS Cocoa guest-layout patch" \
   "$guest_layout_patch" "$guest_layout_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa host-shortcuts patch" \
+verify_file_sha "Try NixOS Cocoa host-shortcuts patch" \
   "$host_shortcuts_patch" "$host_shortcuts_patch_sha256"
-verify_file_sha "Try Omarchy Cocoa release-key patch" \
+verify_file_sha "Try NixOS Cocoa release-key patch" \
   "$release_key_patch" "$release_key_patch_sha256"
-verify_file_sha "Try Omarchy HDA no-catch-up pacing patch" \
+verify_file_sha "Try NixOS HDA no-catch-up pacing patch" \
   "$hda_no_catch_up_patch" "$hda_no_catch_up_patch_sha256"
-verify_file_sha "Try Omarchy SDL audio capture-thread patch" \
+verify_file_sha "Try NixOS SDL audio capture-thread patch" \
   "$audio_capture_thread_patch" "$audio_capture_thread_patch_sha256"
-verify_file_sha "Try Omarchy SDL audio playback-thread patch" \
+verify_file_sha "Try NixOS SDL audio playback-thread patch" \
   "$audio_playback_thread_patch" "$audio_playback_thread_patch_sha256"
-verify_file_sha "Try Omarchy Darwin main-loop QoS patch" \
+verify_file_sha "Try NixOS Darwin main-loop QoS patch" \
   "$main_loop_qos_patch" "$main_loop_qos_patch_sha256"
 
 log "Applying the exact render, identity, display, immersive, pause-ownership, audio, folder, Darwin compatibility, memory reclaim, pinch, precise-scroll, ISO keyboard, USB exact-bus, minimum guest size, App Nap, audio pacing and threading, main-loop QoS, notch, Command-chord, touch-scroll, Korean Caps Lock, pointer modifier, multi-display, guest-layout, host-shortcuts, and release-key patches"
@@ -600,7 +600,7 @@ patch -d "$source_dir" -p1 -f -i "$reenable_patch"
 patch -d "$source_dir" -p1 -f -i "$host_keys_patch"
 patch -d "$source_dir" -p1 -f -i "$media_keys_patch"
 patch -d "$source_dir" -p1 -f -i "$pause_ownership_patch"
-verify_file_sha "Try Omarchy HDA full-ring recovery patch" \
+verify_file_sha "Try NixOS HDA full-ring recovery patch" \
   "$audio_recovery_patch" "$audio_recovery_patch_sha256"
 patch -d "$source_dir" -p1 -f -i "$audio_device_patch"
 patch -d "$source_dir" -p1 -f -i "$audio_recovery_patch"

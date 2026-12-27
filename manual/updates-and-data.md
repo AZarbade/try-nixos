@@ -9,7 +9,7 @@ The app and the NixOS guest update separately.
 | The app | The launcher checks for new releases once a day, or use **Check for Updates…**. To update, quit the app and replace it with the new download. Your VM stays as it is |
 | The NixOS guest | The NixOS guest update model is not implemented yet. The factory pins nixpkgs in `guest/nixos/flake.lock` |
 
-Replacing the app preserves the VM disk. The factory disk is used only for a new VM or an ephemeral boot. The NixOS guest does not currently run `nixos-rebuild` or fetch updates. See the [Try Nixos roadmap](../docs/nixos-roadmap.md) for the update and rollback decisions.
+Replacing the app preserves the VM disk. The factory disk is used only for a new VM or an ephemeral boot. The NixOS guest does not currently run `nixos-rebuild` or fetch updates. See the [Try NixOS roadmap](../docs/nixos-roadmap.md) for the update and rollback decisions.
 
 The launcher's **NixOS** row reports the release, generation and kernel of the running guest. It is advisory status, not an update offer.
 
@@ -42,7 +42,7 @@ Set CPU cores, memory and the maximum disk size in **Resources → Configure…*
 
 ## VMs from older versions
 
-Versions of the app before 1.0 used a different kind of VM, which this version can't launch. Your old VM's files stay where they were. The launcher attaches the old disk read-only as `omarchy-previous`, but the NixOS guest does not include an import tool yet. See the [Try Nixos roadmap](../docs/nixos-roadmap.md).
+Versions of the app before 1.0 used a different kind of VM, which this version can't launch. Your old VM's files stay where they were. The launcher attaches the old disk read-only as `omarchy-previous`, but the NixOS guest does not include an import tool yet. See the [Try NixOS roadmap](../docs/nixos-roadmap.md).
 
 ### Removing the old VM
 

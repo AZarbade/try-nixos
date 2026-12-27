@@ -101,7 +101,7 @@ final class StartMenuWindow: NSObject, NSWindowDelegate {
         onAppReleasePromptOpportunity?()
     }
 
-    /// While Omarchy runs the window floats above Omarchy's, so it drops to
+    /// While NixOS runs the window floats above NixOS's, so it drops to
     /// the normal level before Finder or System Settings opens, and floats
     /// again once it is key.
     private func yieldToAnotherApp() {
@@ -342,7 +342,7 @@ final class StartMenuWindow: NSObject, NSWindowDelegate {
         state.shutdownInProgress = false
         refresh()
         let alert = NSAlert()
-        alert.messageText = "Omarchy couldn’t shut down"
+        alert.messageText = "NixOS couldn’t shut down"
         alert.informativeText = message
         alert.beginSheetModal(for: window)
     }
@@ -351,9 +351,9 @@ final class StartMenuWindow: NSObject, NSWindowDelegate {
         guard state.isRunning, !controlsBusy, !state.permissionRequestInFlight,
               window.attachedSheet == nil, portForwardingEditor == nil else { return }
         let alert = NSAlert()
-        alert.messageText = action == .restart ? "Restart \(state.productName)?" : "Shut down Omarchy to manage this VM?"
+        alert.messageText = action == .restart ? "Restart \(state.productName)?" : "Shut down NixOS to manage this VM?"
         alert.informativeText = action == .restart
-            ? "Save your work first. Omarchy will shut down and start again with your saved settings."
+            ? "Save your work first. NixOS will shut down and start again with your saved settings."
             : "Save your work first. The settings window will stay open so you can manage this VM."
         alert.addButton(withTitle: action == .restart ? "Restart" : "Shut Down")
         alert.addButton(withTitle: "Cancel")
@@ -920,9 +920,9 @@ final class StartMenuWindow: NSObject, NSWindowDelegate {
             alert.alertStyle = .informational
             alert.messageText = "Skip the launcher"
             alert.informativeText = """
-                If this setting is on, Omarchy will start automatically with your current settings whenever you open Try Omarchy.
+                If this setting is on, NixOS will start automatically with your current settings whenever you open Try NixOS.
 
-                To see the launcher again, hold Option while opening the app, or inside Omarchy, open the Omarchy menu and choose Setup → Try Omarchy Settings.
+                To see the launcher again, hold Option while opening the app, or inside NixOS, open the NixOS menu and choose Setup → Try NixOS Settings.
                 """
             alert.addButton(withTitle: "OK")
             alert.addButton(withTitle: "Cancel")
@@ -945,7 +945,7 @@ final class StartMenuWindow: NSObject, NSWindowDelegate {
         }
     }
 
-    /// Without these permissions Omarchy loses the Mac keyboard, microphone,
+    /// Without these permissions NixOS loses the Mac keyboard, microphone,
     /// and camera, so the first launch that still lacks one offers them once.
     private func requestLaunch() {
         guard !prelaunchControlsLocked,

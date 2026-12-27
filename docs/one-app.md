@@ -1,6 +1,6 @@
 # One app plan
 
-> **Design record.** This plan predates the minimal NixOS guest. The kit and run mode remain; references to the Arch/Omarchy guest package and automated `make e2e` are historical. See the [Try Nixos roadmap](nixos-roadmap.md).
+> **Design record.** This plan predates the minimal NixOS guest. The kit and run mode remain; references to the Arch/Omarchy guest package and automated `make e2e` are historical. See the [Try NixOS roadmap](nixos-roadmap.md).
 
 Status: proposed on 2026-10-22. It replaces the installer trial plan of the same day, whose first part is built: this repository's [VM kit and run mode](vm-kit.md), and the installer's trial screens on top of them.
 
@@ -12,7 +12,7 @@ Status: proposed on 2026-10-22. It replaces the installer trial plan of the same
 - On a Mac it cannot install on, and on a Mac with Omarchy already installed, Install stays on the page, unavailable, with the reason under it. Whatever the installer can still do for that Mac stays in its menu.
 - Once a VM exists, the one app opens straight into Try and starts Omarchy, and **Install on this Mac** becomes **Migrate to Native**.
 
-Shells all the way down: Try is a shell for Omarchy, and the installer is a shell for Try. This repository is the source of Try: the kit, the client that starts it, and the `try-omarchy` guest package. The installer embeds one kit and fetches newer ones, so Try updates without an installer release. Try Omarchy as its own download ends once the one app ships with the kit's settings ([retiring the full app](#retiring-the-full-app)).
+Shells all the way down: Try is a shell for Omarchy, and the installer is a shell for Try. This repository is the source of Try: the kit, the client that starts it, and the `try-omarchy` guest package. The installer embeds one kit and fetches newer ones, so Try updates without an installer release. Try NixOS as its own download ends once the one app ships with the kit's settings ([retiring the full app](#retiring-the-full-app)).
 
 | | Install | Try |
 | --- | --- | --- |
@@ -44,13 +44,13 @@ A VM in the default folder is the remembered choice. The one app always boots th
 - still inspects the Mac in the background, so Migrate to Native knows whether this Mac is supported;
 - offers **Migrate to Native…** in the Installation menu, beside **Remove Omarchy…**.
 
-**Delete Virtual Machine…** in the same menu removes the VM in the default folder, after a confirmation that names the space it frees, and returns the one app to the landing page. A VM moved in Try Omarchy is Try Omarchy's to move or delete.
+**Delete Virtual Machine…** in the same menu removes the VM in the default folder, after a confirmation that names the space it frees, and returns the one app to the landing page. A VM moved in Try NixOS is Try NixOS's to move or delete.
 
 Shut Down, quitting the app and closing the Omarchy window shut Omarchy down over QMP, wait up to a minute, and then stop QEMU, as today. The app shows **Shutting down** until the VM has exited and quits only then.
 
 ### Settings
 
-The one app has no settings page of its own. Settings live in the kit: the launcher window Try Omarchy has today, with its sharing, network, virtual machine and storage sections. The run mode serves the settings bridge, so Omarchy's Setup menu keeps its settings row, Try Omarchy Settings, and choosing it opens the kit's launcher window beside the Omarchy window, named after the one app. Changes apply at the next start, as in Try Omarchy.
+The one app has no settings page of its own. Settings live in the kit: the launcher window Try NixOS has today, with its sharing, network, virtual machine and storage sections. The run mode serves the settings bridge, so Omarchy's Setup menu keeps its settings row, Try NixOS Settings, and choosing it opens the kit's launcher window beside the Omarchy window, named after the one app. Changes apply at the next start, as in Try NixOS.
 
 The run mode reads the same stored settings the launcher writes, so memory and CPUs, networking, port forwarding, the shared folder and USB devices all take effect in Try without the one app knowing them. The run-mode configuration keeps only what the app knows: the product name, the default folder and the optional bridges.
 
@@ -66,9 +66,9 @@ The plan review counts the space the VM's folder actually uses against free spac
 
 ## One VM
 
-The one app and Try Omarchy open the same VM, in the default folder under `Application Support/Try Omarchy`, with the same settings. The one app always boots that folder. A VM moved in Try Omarchy to another folder or drive is not what the one app boots: Try then starts a new VM in the default folder. Until the person updates Try Omarchy 1.2, the one app reads 1.2's settings at every start ([settings](vm-kit.md#settings)). The lock on the default folder stops both from running it at once; the run mode reports `vm-already-open`, the one app says that Omarchy is open in Try Omarchy, and Try Omarchy says that it is open in another app, such as Omarchy Installer. Either app can boot a VM the other made, and the `try-omarchy` package only upgrades ([integration updates](integration-updates.md)), so an older kit never downgrades the guest.
+The one app and Try NixOS open the same VM, in the default folder under `Application Support/Try Omarchy`, with the same settings. The one app always boots that folder. A VM moved in Try NixOS to another folder or drive is not what the one app boots: Try then starts a new VM in the default folder. Until the person updates Try NixOS 1.2, the one app reads 1.2's settings at every start ([settings](vm-kit.md#settings)). The lock on the default folder stops both from running it at once; the run mode reports `vm-already-open`, the one app says that Omarchy is open in Try NixOS, and Try NixOS says that it is open in another app, such as Omarchy Installer. Either app can boot a VM the other made, and the `try-omarchy` package only upgrades ([integration updates](integration-updates.md)), so an older kit never downgrades the guest.
 
-The trial's **Open in Try Omarchy** handoff goes away: the one app always runs the VM itself.
+The trial's **Open in Try NixOS** handoff goes away: the one app always runs the VM itself.
 
 ## One identity
 
@@ -84,7 +84,7 @@ The kit has no permissions of its own, so the flattening above is for tidiness: 
 
 The installer embeds the kit it was built with, so Try works offline and on first launch. It also fetches newer kits from this repository's releases, so a fix to the VM reaches people without an installer release.
 
-- A release here publishes `TryOmarchyKit.zip`, its digest, and the image parts (`make publish KIT=1`). The kit's version is the release's.
+- A release here publishes `TryNixOSKit.zip`, its digest, and the image parts (`make publish KIT=1`). The kit's version is the release's.
 - The installer checks for a newer kit when Try starts, no more than once a day, and downloads it to its own Application Support folder, following its rules for cellular and Low Data Mode connections. The next start of Try uses it. A download that fails leaves the current kit in use.
 - Before using a fetched kit the installer verifies its digest and its signature, and that its version is newer than the kit it has. It never runs a kit older than the embedded one, so a downgrade never reaches the guest.
 - A kit is signed by one team as a whole. The hardened runtime refuses libraries signed by another team, so the installer re-signs all of the embedded kit, as it does today, and a fetched kit is used as signed.
@@ -95,7 +95,7 @@ The kit's image parts and manifest stay on this repository's releases, which are
 
 ## Retiring the full app
 
-Once the one app ships with the kit's settings window, Try Omarchy's download ends. This repository then:
+Once the one app ships with the kit's settings window, Try NixOS's download ends. This repository then:
 
 - publishes the kit, the client and the image parts with each release, and no DMG;
 - keeps `make app` as the way to develop and test Try on a Mac;
@@ -125,7 +125,7 @@ Next, in the installer:
 1. Done: the landing page, with **Install on this Mac** and **Try it in a VM** side by side on every Mac, and **Migrate to Native** once a VM exists.
 2. Done: the remembered choice: a VM in the default folder opens Try and starts Omarchy, with the inspection in the background.
 3. Done: **Install on this Mac…** and **Delete Virtual Machine…** in the Installation menu, and the Allow rows on the running page.
-4. Done: the **Open in Try Omarchy** handoff is gone, and `vm-already-open` names Try Omarchy.
+4. Done: the **Open in Try NixOS** handoff is gone, and `vm-already-open` names Try NixOS.
 5. Done: the kit built into the installer's bundle under its identity.
 6. Done: fetching, verifying and switching to newer kits.
 7. Done: registering the kit's networking daemon as the installer, offered on the `bridged-network-unavailable` notice ([what the embedding app does](vm-kit.md#what-the-embedding-app-does)).
@@ -135,7 +135,7 @@ Next, in the installer:
 
 - This repository: `make test` keeps the client's contract tests against the run mode and starts the run mode as a real process, and CI builds and checks the kit. Real-VM checks and opening the settings window from a guest desktop are deferred with the NixOS desktop.
 - The installer: `TrialSessionTests` cover the landing page in every state of the inspection, Install's reasons, Try and Back, Migrate to Native and its notice, the remembered choice, the menu items and the two free-space numbers. The assembly test checks the kit's signature under the installer's identity. Kit fetching gets tests for the digest, signature and version checks against fixtures.
-- By hand on a Mac: the landing page on a supported Mac, an unsupported one and one with Omarchy installed; a second launch with a VM; Migrate to Native and its notice from the landing page, the running page and the menu; the settings window from the Setup menu and a setting that applies at the next start; a fetched kit taking over at the next start; Delete Virtual Machine; and the lock error with Try Omarchy running.
+- By hand on a Mac: the landing page on a supported Mac, an unsupported one and one with Omarchy installed; a second launch with a VM; Migrate to Native and its notice from the landing page, the running page and the menu; the settings window from the Setup menu and a setting that applies at the next start; a fetched kit taking over at the next start; Delete Virtual Machine; and the lock error with Try NixOS running.
 
 Neither repository's CI can boot the VM.
 
@@ -143,5 +143,5 @@ Neither repository's CI can boot the VM.
 
 - Whether the one app keeps the name Omarchy Installer. It reads fine for both modes. The alternative is Omarchy, with the installer's identity kept.
 - Whether the plan review offers to delete the VM before a native install, since the install leaves 9 GB or more in Application Support that the person may not use again.
-- Whether a Touch ID enrollment made in Try Omarchy works in the one app. Both read keys from the same folder, and Secure Enclave keys are bound to the Mac, so it should. It needs a test.
+- Whether a Touch ID enrollment made in Try NixOS works in the one app. Both read keys from the same folder, and Secure Enclave keys are bound to the Mac, so it should. It needs a test.
 - Whether fetched kits should come through the installer's signed catalog instead of this repository's releases, once the catalog host exists.

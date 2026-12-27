@@ -4,7 +4,7 @@ import Foundation
 import TryOmarchyKitClient
 
 /// The run mode's launch settings: the VM folder the configuration names, or
-/// else the one chosen in Try Omarchy, and what the launcher window stored for
+/// else the one chosen in Try NixOS, and what the launcher window stored for
 /// that VM, with the configuration only where nothing is stored.
 struct VMRunLaunchSettings {
     let environment: [String: String]
@@ -70,9 +70,9 @@ struct VMRunLaunchSettings {
             if network.mode == .bridged {
                 availability = bridgedNetwork()
                 if case .unavailable(let reason) = availability {
-                    fputs("[network] \(reason) Omarchy starts with shared networking.\n", stderr)
+                    fputs("[network] \(reason) NixOS starts with shared networking.\n", stderr)
                     notice = VMRunNotice(code: .bridgedNetworkUnavailable,
-                                         message: "\(reason) Omarchy starts with shared networking.")
+                                         message: "\(reason) NixOS starts with shared networking.")
                     network = VMNetworkPreferences()
                 }
             }
@@ -85,7 +85,7 @@ struct VMRunLaunchSettings {
                 }
                 guard let interface = VMBridgeInterfaces.unchosenDefault(in: interfaces) else {
                     return .failure(VMRunError(code: .bridgedNetworkUnavailable,
-                                               message: "This Mac has no network connection Omarchy can bridge."))
+                                               message: "This Mac has no network connection NixOS can bridge."))
                 }
                 network.mode = .bridged
                 network.interface = interface.name
@@ -160,9 +160,9 @@ extension VMRunLaunchSettings {
     }
 }
 
-/// The launcher window, opened from Omarchy's Setup menu while another app
+/// The launcher window, opened from NixOS's Setup menu while another app
 /// runs the VM, named after that app. Like the full app's settings while
-/// Omarchy runs, it is an accessory window: no second name in the Dock.
+/// NixOS runs, it is an accessory window: no second name in the Dock.
 @MainActor
 final class VMRunSettingsWindow {
     private let configuration: VMRunConfiguration
@@ -248,8 +248,8 @@ final class VMRunSettingsWindow {
             storageLocation: { StorageLocationPolicy.displayPath(stateRoot.path, homeDirectory: homeDirectory) },
             storageLocationURL: { stateRoot },
             storageLocationStatus: storageStatus,
-            validateStorageLocation: { _ in "Shut down Omarchy before changing its VM." },
-            chooseStorageLocation: { _ in "Shut down Omarchy before changing its VM." },
+            validateStorageLocation: { _ in "Shut down NixOS before changing its VM." },
+            chooseStorageLocation: { _ in "Shut down NixOS before changing its VM." },
             useDefaultStorageLocation: {},
             resetSettings: { [settings] in
                 SharedFolderPreferenceStore(storage: settings).save(.disabled)

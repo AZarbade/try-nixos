@@ -106,7 +106,7 @@ struct LauncherView: View {
                         if state.isRunning {
                             Text("Done")
                         } else {
-                            Label("Launch Omarchy", systemImage: "play.fill")
+                            Label("Launch NixOS", systemImage: "play.fill")
                         }
                     }
                     .disabled(!state.launchEnabled)
@@ -232,7 +232,7 @@ private struct HomePane: View {
                 } header: {
                     Text("Get Started")
                 } footer: {
-                    SectionNote("Omarchy runs without these, but your Mac keyboard, microphone, and camera won’t fully work inside it.")
+                    SectionNote("NixOS runs without these, but your Mac keyboard, microphone, and camera won’t fully work inside it.")
                 }
             }
 
@@ -295,7 +295,7 @@ private struct HomePane: View {
         Group {
             if state.isRunning {
                 if state.shutdownInProgress {
-                    Text("Waiting for Omarchy to shut down. Finish saving your work inside Omarchy.")
+                    Text("Waiting for NixOS to shut down. Finish saving your work inside NixOS.")
                 } else {
                     HStack(spacing: 6) {
                         Circle().fill(.green).frame(width: 7, height: 7)
@@ -323,7 +323,7 @@ private struct HomePane: View {
                 .disabled(!state.launchEnabled)
                 .accessibilityIdentifier("launch-button")
             if !state.runsInAnotherApp {
-                Button("Restart Omarchy…", action: actions.restart)
+                Button("Restart NixOS…", action: actions.restart)
                     .controlSize(.large)
                     .disabled(!state.runningActionsEnabled)
                     .accessibilityIdentifier("restart-vm-button")
@@ -351,7 +351,7 @@ private struct HomePane: View {
 
     private var launchButton: some View {
         Button(action: actions.launchOrDone) {
-            Label("Launch Omarchy", systemImage: "play.fill")
+            Label("Launch NixOS", systemImage: "play.fill")
                 .padding(.horizontal, 8)
         }
         .buttonStyle(.borderedProminent)
@@ -456,7 +456,7 @@ private struct PermissionsSection: View {
 }
 
 /// Requests that bring the Mac keyboard, microphone, and camera into
-/// Omarchy, shared by Home and the first-launch prompt.
+/// NixOS, shared by Home and the first-launch prompt.
 private struct PermissionRows: View {
     let state: LauncherState
     let actions: LauncherActions
@@ -469,7 +469,7 @@ private struct PermissionRows: View {
                 SettingRow(
                     icon: SettingIcon("keyboard.fill", .blue),
                     title: "Accessibility",
-                    detail: ["Use Super shortcuts and your full Mac keyboard inside Omarchy."]
+                    detail: ["Use Super shortcuts and your full Mac keyboard inside NixOS."]
                 ) {
                     PermissionControl(presentation: state.accessibility, action: actions.accessibilityAction)
                 }
@@ -477,7 +477,7 @@ private struct PermissionRows: View {
                 SettingRow(
                     icon: SettingIcon("mic.fill", .orange),
                     title: "Microphone",
-                    detail: ["Use your microphones inside Omarchy."]
+                    detail: ["Use your microphones inside NixOS."]
                 ) {
                     PermissionControl(
                         presentation: state.microphone,
@@ -489,7 +489,7 @@ private struct PermissionRows: View {
                 SettingRow(
                     icon: SettingIcon("camera.fill", .green),
                     title: "Camera",
-                    detail: ["Use your cameras inside Omarchy."]
+                    detail: ["Use your cameras inside NixOS."]
                 ) {
                     PermissionControl(
                         presentation: state.camera,
@@ -515,7 +515,7 @@ private struct PermissionPromptSheet: View {
                 Text("Get the Full Experience")
                     .font(.title2.weight(.semibold))
                     .accessibilityAddTraits(.isHeader)
-                Text("Allow these so your Mac keyboard, microphone, and camera work inside Omarchy. You can change them anytime in Permissions.")
+                Text("Allow these so your Mac keyboard, microphone, and camera work inside NixOS. You can change them anytime in Permissions.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -537,7 +537,7 @@ private struct PermissionPromptSheet: View {
                 Button("Cancel", action: actions.dismissPermissionPrompt)
                     .keyboardShortcut(.cancelAction)
                 Spacer()
-                Button(state.pendingPermissions.isEmpty ? "Launch Omarchy" : "Launch Anyway", action: actions.launchAnyway)
+                Button(state.pendingPermissions.isEmpty ? "Launch NixOS" : "Launch Anyway", action: actions.launchAnyway)
                     .keyboardShortcut(.defaultAction)
                     .accessibilityIdentifier("permission-prompt-launch")
             }
@@ -561,7 +561,7 @@ private struct WhatsNewSheet: View {
             VStack(spacing: 8) {
                 OmarchyAppTile(size: 64)
                     .accessibilityHidden(true)
-                Text("What’s New in Try Omarchy \(WhatsNew.version.major).\(WhatsNew.version.minor)")
+                Text("What’s New in Try NixOS \(WhatsNew.version.major).\(WhatsNew.version.minor)")
                     .font(.title2.weight(.semibold))
                     .accessibilityAddTraits(.isHeader)
                 Text("You can change these anytime in Settings.")
@@ -676,7 +676,7 @@ private struct SharingSection: View {
                 }
             }
         } footer: {
-            SectionNote("Changes apply the next time Omarchy starts.")
+            SectionNote("Changes apply the next time NixOS starts.")
         }
         .disabled(!state.settingsEnabled)
     }
@@ -714,7 +714,7 @@ private struct NetworkSection: View {
                     .disabled(state.networkIsBridged)
             }
         } footer: {
-            SectionNote("Changes apply the next time Omarchy starts.")
+            SectionNote("Changes apply the next time NixOS starts.")
         }
         .disabled(!state.settingsEnabled)
     }
@@ -826,8 +826,8 @@ private struct StartupSection: View {
                     icon: SettingIcon("forward.fill", .orange),
                     title: "Skip Launcher",
                     detail: [state.isRunning
-                        ? "Launch Omarchy with your saved settings. Open settings anytime from Omarchy’s Setup menu."
-                        : "Launch Omarchy with your saved settings. Hold Option while opening the app to show the launcher."]
+                        ? "Launch NixOS with your saved settings. Open settings anytime from NixOS’s Setup menu."
+                        : "Launch NixOS with your saved settings. Hold Option while opening the app to show the launcher."]
                 ) {
                     LauncherSwitch("Skip Launcher", isOn: state.startAutomatically, set: actions.setStartAutomatically)
                 }
@@ -856,7 +856,7 @@ private struct ResetSection: View {
             }
         } footer: {
             if !state.runsInAnotherApp {
-                SectionNote("To start over with a fresh Omarchy, delete the VM in Manage VMs.")
+                SectionNote("To start over with a fresh NixOS, delete the VM in Manage VMs.")
             }
         }
     }

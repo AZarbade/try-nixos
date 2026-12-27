@@ -61,14 +61,14 @@ final class StayAwakeAssertion {
         let result = IOPMAssertionCreateWithName(
             kIOPMAssertionTypePreventUserIdleDisplaySleep as CFString,
             IOPMAssertionLevel(kIOPMAssertionLevelOn),
-            "Omarchy Stay Awake" as CFString,
+            "NixOS Stay Awake" as CFString,
             &created
         )
         return result == kIOReturnSuccess ? created : nil
     }
 }
 
-/// `--bridge-stay-awake PID SOCKET`: holds the assertion while Omarchy's Stay
+/// `--bridge-stay-awake PID SOCKET`: holds the assertion while NixOS's Stay
 /// Awake is on, for as long as QEMU runs. macOS also drops it if this process exits.
 enum StayAwakeBridge {
     static func run(targetPID: pid_t, socketPath: String) throws {

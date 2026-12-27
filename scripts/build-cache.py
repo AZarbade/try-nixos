@@ -389,11 +389,11 @@ def validate_runtime(root: Path, previous: dict[str, Any] | None) -> dict[str, A
 
 
 def validate_app(root: Path, previous: dict[str, Any] | None) -> dict[str, Any]:
-    app = root / "dist/app.noindex/Try Omarchy.app"
+    app = root / "dist/app.noindex/Try NixOS.app"
     required = [
         app / "Contents/MacOS/omarchy-vm-helper",
-        app / "Contents/Resources/TryOmarchy.icns",
-        app / "Contents/Resources/runtime/bin/Try Omarchy",
+        app / "Contents/Resources/TryNixOS.icns",
+        app / "Contents/Resources/runtime/bin/Try NixOS",
         app / "Contents/Resources/guest/factory.json",
         app / f"Contents/Resources/guest/{GUEST_FACTORY_DISK}",
         app / "Contents/Resources/firmware/edk2-aarch64-code.fd",

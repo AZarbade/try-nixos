@@ -86,7 +86,7 @@ final class AppReleaseChecker {
         var request = URLRequest(url: URL(string: "https://api.github.com/repos/omacom/try-omarchy/releases/latest")!)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("2022-11-28", forHTTPHeaderField: "X-GitHub-Api-Version")
-        request.setValue("Try-Omarchy-Release-Check", forHTTPHeaderField: "User-Agent")
+        request.setValue("Try-NixOS-Release-Check", forHTTPHeaderField: "User-Agent")
         let (data, response) = try await client.data(for: request)
         guard let response = response as? HTTPURLResponse, response.statusCode == 200 else {
             throw AppReleaseError.response((response as? HTTPURLResponse)?.statusCode ?? 0)

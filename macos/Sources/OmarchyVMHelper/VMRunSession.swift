@@ -150,7 +150,7 @@ final class VMRunSession {
     /// stopped if the VM is still running when it elapses.
     func powerDown(forceAfter: TimeInterval? = nil) throws {
         guard isRunning, reachedStart, let qmpSocketPath else {
-            throw HelperError.io("Omarchy is not running.")
+            throw HelperError.io("NixOS is not running.")
         }
         let connection = try QMPConnection(socketPath: qmpSocketPath, identifierPrefix: "shutdown")
         _ = try connection.execute("system_powerdown")
@@ -158,7 +158,7 @@ final class VMRunSession {
         forcedStopTimer?.cancel()
         let timer = DispatchWorkItem { [weak self] in
             guard let self, self.isRunning else { return }
-            fputs("omarchy-vm-helper: Omarchy did not shut down in time; stopping it\n", stderr)
+            fputs("omarchy-vm-helper: NixOS did not shut down in time; stopping it\n", stderr)
             self.quit()
         }
         forcedStopTimer = timer
@@ -214,7 +214,7 @@ final class VMRunSession {
         let downloader = FactoryImageDownloader(manifest: manifest, directory: directory, reserveBytes: reserve,
                                                 networkPolicy: downloadNetworkPolicy)
         factoryDownloader = downloader
-        fputs("[download] Preparing the Omarchy image in \(directory.path)\n", stderr)
+        fputs("[download] Preparing the NixOS image in \(directory.path)\n", stderr)
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let result = Result {
                 try downloader.run { progress in
@@ -381,7 +381,7 @@ final class VMRunSession {
         let mountPoint = volume.standardizedFileURL.path
         let prefix = mountPoint.hasSuffix("/") ? mountPoint : mountPoint + "/"
         guard root == mountPoint || root.hasPrefix(prefix) else { return }
-        fputs("omarchy-vm-helper: the volume holding the Omarchy VM was unmounted; stopping\n", stderr)
+        fputs("omarchy-vm-helper: the volume holding the NixOS VM was unmounted; stopping\n", stderr)
         quit()
         onEvent(.volumeUnmounted)
     }

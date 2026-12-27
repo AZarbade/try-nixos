@@ -1,11 +1,11 @@
 # Docs
 
-How Try Nixos works, for contributors. User guides are in the [manual](../manual/README.md).
+How Try NixOS works, for contributors. User guides are in the [manual](../manual/README.md).
 
 ## How it works
 
 - [Architecture](architecture.md)
-- Guest specifics: [Try Nixos roadmap](nixos-roadmap.md), [guest README](../guest/README.md), [Arch-era guest integration documents](#deferred-arch-era-guest-integrations)
+- Guest specifics: [Try NixOS roadmap](nixos-roadmap.md), [guest README](../guest/README.md), [Arch-era guest integration documents](#deferred-arch-era-guest-integrations)
 - [App updates](app-updates.md) and [integration updates](integration-updates.md)
 - [The VM kit and run mode](vm-kit.md): how another app embeds and runs the VM
 - Integrations:
@@ -33,7 +33,7 @@ How Try Nixos works, for contributors. User guides are in the [manual](../manual
 
 ## Deferred Arch-era guest integrations
 
-The following documents describe integrations or design records from the Arch/Omarchy guest. They are not implemented in the current minimal NixOS guest yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+The following documents describe integrations or design records from the Arch/Omarchy guest. They are not implemented in the current minimal NixOS guest yet; see the [Try NixOS roadmap](nixos-roadmap.md).
 
 - [Ghostty](ghostty.md)
 - [Japanese input](japanese-input.md)

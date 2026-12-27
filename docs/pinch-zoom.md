@@ -1,6 +1,6 @@
 # Trackpad pinch zoom
 
-> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try NixOS roadmap](nixos-roadmap.md).
 
 The Cocoa runtime forwards macOS magnification gestures through a dedicated
 `virtio-pinch-pci` device named **QEMU Virtio Pinch Touchpad**. Linux can recognize

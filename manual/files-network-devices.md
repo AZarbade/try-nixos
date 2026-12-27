@@ -23,4 +23,4 @@ By default the NixOS guest shares the Mac's connection through QEMU user network
 - **SSH:** the NixOS guest does not enable `sshd` yet. The **Add SSH** preset creates a port forward for when it does.
 - **USB passthrough:** the launcher setting remains, but passing devices through to the NixOS guest is not validated yet.
 
-See the [Try Nixos roadmap](../docs/nixos-roadmap.md).
+See the [Try NixOS roadmap](../docs/nixos-roadmap.md).

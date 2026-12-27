@@ -1,8 +1,8 @@
 # Mac keyboard geometry
 
-> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try NixOS roadmap](nixos-roadmap.md).
 
-Try Omarchy maps the host Mac keyboard class (ANSI / ISO / JIS) into the
+Try NixOS maps the host Mac keyboard class (ANSI / ISO / JIS) into the
 guest. That corrects the ISO Section / extra-ISO key inversion for every
 layout. For xkeyboard-config Mac vendor layouts (`ch de dk fi fr gb is it
 latam nl no pt se us` with an empty variant) it also selects Macintosh
@@ -99,7 +99,7 @@ Full grab keeps every key with Omarchy while its window is key, including Comman
 
 - QEMU reserves Control–Option–G to release its mouse grab, and Omarchy binds nothing to it. Keyboard capture doesn't follow the mouse grab, so on its own it released nothing that mattered.
 - Released, Command and every other shortcut go to macOS. Ordinary typing still reaches Omarchy while its window is focused. Keys Omarchy holds are let go, as when focus leaves.
-- Capture returns when Try Omarchy becomes the active app again, when the Omarchy view is clicked, or when the shortcut is pressed again.
+- Capture returns when Try NixOS becomes the active app again, when the Omarchy view is clicked, or when the shortcut is pressed again.
 - The Keyboard sheet's **Release keyboard and mouse** row records another shortcut, with at least one of Control, Option, Shift or Command. A kept shortcut with the same keys is removed, since it would never release. Like the rest of the sheet, the change applies at the next launch.
 - The launcher passes it to QEMU as `release-key=5+ctrl+opt`, in the same form as a kept shortcut. With the option set, Control–Option–G has no meaning of its own and reaches Omarchy when it isn't the release shortcut. Without it, as with an older launcher, QEMU keeps its own Control–Option–G.
 

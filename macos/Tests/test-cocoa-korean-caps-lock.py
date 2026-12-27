@@ -981,7 +981,7 @@ int main(void)
         expected = re.search(r"^korean_caps_lock_patch_sha256=([a-f0-9]{64})$", builder, re.M)
         self.assertIsNotNone(expected)
         self.assertEqual(hashlib.sha256(PATCH.read_bytes()).hexdigest(), expected.group(1))
-        self.assertIn('verify_file_sha "Try Omarchy Cocoa Korean Caps Lock patch"', builder)
+        self.assertIn('verify_file_sha "Try NixOS Cocoa Korean Caps Lock patch"', builder)
         applied = re.findall(r'^patch -d "\$source_dir" -p1 -f -i "\$(\w+)"$', builder, re.MULTILINE)
         # Only the pointer-mapping, pointer modifier, multi-display, guest-layout, host-shortcuts and release-key patches, made against this one, come later.
         self.assertEqual(applied[applied.index("korean_caps_lock_patch") + 1:],

@@ -141,7 +141,7 @@
 +
 +    if (!count) {
 +        if (!guest_layout_warned) {
-+            warn_report("Try Omarchy: ignoring a display layout report from the guest");
++            warn_report("Try NixOS: ignoring a display layout report from the guest");
 +            guest_layout_warned = true;
 +        }
 +        return;

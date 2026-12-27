@@ -1,14 +1,14 @@
 import Foundation
 
-/// The app a person sees running the VM: Try Omarchy, or the app that embeds
+/// The app a person sees running the VM: Try NixOS, or the app that embeds
 /// its kit. The run mode passes it to the launcher and the bridges, and the
-/// launcher names the Omarchy window, its Dock entry and its menus after it.
+/// launcher names the NixOS window, its Dock entry and its menus after it.
 enum ProductName {
     static let environmentKey = "OMARCHY_PRODUCT_NAME"
-    /// The Omarchy window's Dock icon. The launcher uses the kit's own icon
+    /// The NixOS window's Dock icon. The launcher uses the kit's own icon
     /// when it is absent.
     static let iconEnvironmentKey = "OMARCHY_PRODUCT_ICON"
-    static let defaultName = "Try Omarchy"
+    static let defaultName = "Try NixOS"
 
     static var current: String {
         ProcessInfo.processInfo.environment[environmentKey].flatMap(validated) ?? defaultName

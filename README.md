@@ -1,22 +1,22 @@
 <p align="center">
-  <img src="macos/OmarchyIcon.svg" width="128" height="128" alt="Try Nixos logo">
+  <img src="macos/TryNixOSIcon.svg" width="128" height="128" alt="Try NixOS logo">
 </p>
 
-<h1 align="center">Try Nixos</h1>
+<h1 align="center">Try NixOS</h1>
 
 <h3 align="center">NixOS on an Apple Silicon Mac.</h3>
 
-Try Nixos is a Mac app that runs a NixOS guest in a fast virtual machine on an Apple Silicon Mac. The guest is a NixOS system built from a pinned flake, booting through UEFI and systemd-boot into a basic Hyprland desktop with a lightweight Quickshell shell. It logs in automatically as `nixos`, carries launcher settings as the `tryomarchy.host` credential, and reports the NixOS release, generation and kernel.
+Try NixOS is a Mac app that runs a NixOS guest in a fast virtual machine on an Apple Silicon Mac. The guest is a NixOS system built from a pinned flake, booting through UEFI and systemd-boot into a basic Hyprland desktop with a lightweight Quickshell shell. It logs in automatically as `nixos`, carries launcher settings as the `tryomarchy.host` credential, and reports the NixOS release, generation and kernel.
 
-Notifications, OSDs, full theming, onboarding, shared folder, Mac host integrations and the guest update model are deferred. See the [Try Nixos roadmap](docs/nixos-roadmap.md) for what comes next.
+Notifications, OSDs, full theming, onboarding, shared folder, Mac host integrations and the guest update model are deferred. See the [Try NixOS roadmap](docs/nixos-roadmap.md) for what comes next.
 
-The app bundle, bundle identifier, release asset names, wire identifiers (`tryomarchy.*`, `dev.tryomarchy.*`) and storage paths keep their existing names for compatibility.
+The bundle identifier, wire identifiers (`tryomarchy.*`, `dev.tryomarchy.*`) and storage paths keep their existing names for compatibility.
 
 ## Get started
 
 1. Download the latest `.dmg` from [Releases](https://github.com/omacom/try-omarchy/releases).
 2. Drag the app to **Applications** and open it.
-3. Click **Launch Omarchy**.
+3. Click **Launch NixOS**.
 
 The first launch downloads and unpacks the NixOS factory image. You need an Apple Silicon Mac with macOS 15 or newer and free space for the VM.
 
@@ -50,7 +50,7 @@ See the [roadmap](docs/nixos-roadmap.md) for the full list.
 
 ## Manual
 
-The [manual](manual/README.md) covers what is specific to running NixOS in Try Nixos:
+The [manual](manual/README.md) covers what is specific to running NixOS in Try NixOS:
 
 - [Getting started](manual/getting-started.md)
 - [NixOS on a Mac](manual/omarchy-on-a-mac.md)
@@ -61,7 +61,7 @@ The [manual](manual/README.md) covers what is specific to running NixOS in Try N
 
 ## Help
 
-- **Problems with Try Nixos:** see [troubleshooting](manual/troubleshooting.md), or open an [issue](https://github.com/omacom/try-omarchy/issues).
+- **Problems with Try NixOS:** see [troubleshooting](manual/troubleshooting.md), or open an [issue](https://github.com/omacom/try-omarchy/issues).
 - **Security issues:** follow [SECURITY.md](SECURITY.md).
 
 ## Power users and contributors
@@ -70,7 +70,7 @@ The [manual](manual/README.md) covers what is specific to running NixOS in Try N
 - [Contributing](CONTRIBUTING.md): principles, building from source, tests and CI.
 - [AGENTS.md](AGENTS.md): instructions for coding agents.
 - [docs/](docs/README.md): how each part works.
-- [Try Nixos roadmap](docs/nixos-roadmap.md): deferred work after the first minimal NixOS guest.
+- [Try NixOS roadmap](docs/nixos-roadmap.md): deferred work after the first minimal NixOS guest.
 
 ## License
 

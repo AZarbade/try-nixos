@@ -1,6 +1,6 @@
 # Simulated FIDO coverage
 
-> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try NixOS roadmap](nixos-roadmap.md).
 
 The Arch-era `test-fido-simulated` Make target ran host and guest FIDO unit suites without a physical key or VM. The host tests use fake report devices and local socket pairs. The guest tests replaced kernel I/O with test data; they were removed with the Arch guest. Host FIDO tests remain in `macos/Tests`.
 

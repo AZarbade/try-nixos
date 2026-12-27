@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import OmarchyVMHelper
 
-/// The picker and the launcher must agree on what an Omarchy workspace looks
+/// The picker and the launcher must agree on what an NixOS workspace looks
 /// like. They are written in different languages and neither can import the
 /// other's constants, so the agreement is pinned here: if one side's marker
 /// name or token changes without the other, these fail rather than shipping a

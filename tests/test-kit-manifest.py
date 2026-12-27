@@ -34,7 +34,7 @@ class KitManifestTests(unittest.TestCase):
     def test_writes_the_app_version_protocol_and_date(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             work = Path(directory)
-            app = work / "Try Omarchy.app"
+            app = work / "Try NixOS.app"
             (app / "Contents").mkdir(parents=True)
             output = work / "kit.json"
             built = datetime(2026, 10, 23, 9, 30, 5, tzinfo=timezone.utc)

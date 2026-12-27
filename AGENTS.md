@@ -1,8 +1,8 @@
 # Agent instructions
 
-How to work on Try Nixos. It's written for coding agents, and it works for people too.
+How to work on Try NixOS. It's written for coding agents, and it works for people too.
 
-Try Nixos runs a minimal NixOS guest in a virtual machine on an Apple Silicon Mac. It aims to be the best way to run NixOS on a Mac.
+Try NixOS runs a minimal NixOS guest in a virtual machine on an Apple Silicon Mac. It aims to be the best way to run NixOS on a Mac.
 
 ## Principles
 
@@ -24,12 +24,12 @@ The full version is in [CONTRIBUTING.md](CONTRIBUTING.md#principles).
   - [releasing.md](agents/skills/releasing.md): prepare a release up to its draft.
 
   Add a guide when a procedure is worth repeating. Keep this file high level.
-- **Looking for work?** See the [Try Nixos roadmap](docs/nixos-roadmap.md) and the open [issues](https://github.com/omacom/try-omarchy/issues).
+- **Looking for work?** See the [Try NixOS roadmap](docs/nixos-roadmap.md) and the open [issues](https://github.com/omacom/try-omarchy/issues).
 
 ## Documentation layout
 
-- **`manual/`:** guides for users, covering only what's specific to Try Nixos. NixOS's own manual covers NixOS.
-- **`docs/`:** how Try Nixos works and why, for contributors. Integration documents marked deferred describe Arch/Omarchy-era design not yet ported to the NixOS guest.
+- **`manual/`:** guides for users, covering only what's specific to Try NixOS. NixOS's own manual covers NixOS.
+- **`docs/`:** how Try NixOS works and why, for contributors. Integration documents marked deferred describe Arch/Omarchy-era design not yet ported to the NixOS guest.
 - **`agents/skills/`:** step-by-step guides for specific tasks.
 
 When users will notice a change, update the manual. When the design changes, update `docs/`.

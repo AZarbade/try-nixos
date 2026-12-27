@@ -1,6 +1,6 @@
 # Shell plan: run upstream Omarchy inside a thin shell
 
-> **Historical Arch/Omarchy record.** This document records the earlier Arch/Omarchy guest; the current minimal NixOS guest does not implement these features yet. See the [Try Nixos roadmap](nixos-roadmap.md).
+> **Historical Arch/Omarchy record.** This document records the earlier Arch/Omarchy guest; the current minimal NixOS guest does not implement these features yet. See the [Try NixOS roadmap](nixos-roadmap.md).
 
 Status: implemented in #358 (2026-10-17), and kept as the design record. It
 supersedes the earlier research proposal. Facts about upstream were checked
@@ -8,12 +8,12 @@ against the repositories and the live package databases on 2026-10-15.
 
 ## Summary
 
-Try Omarchy becomes a thin shell around a normal, upstream-managed Omarchy
+Try NixOS becomes a thin shell around a normal, upstream-managed Omarchy
 install. The guest is a stock generic-`aarch64` Omarchy system installed from
 `pkgs.omarchy.org`, it owns its own boot through UEFI and Limine, and
-everything Try Omarchy adds lives in one pacman package. Three things then
+everything Try NixOS adds lives in one pacman package. Three things then
 update on their own schedules through ordinary mechanisms: the Mac app, the
-Try Omarchy guest package, and Omarchy itself (kernel included).
+Try NixOS guest package, and Omarchy itself (kernel included).
 
 The one real limit is that on ARM, Omarchy publishes only to the **edge**
 channel for now. `rc` and `stable` follow once a release supports aarch64.
@@ -118,7 +118,7 @@ app holds QEMU's only control connection.
 - The guest took `try-omarchy` 0.1.0-8 from the app at boot (from 0.1.0-7),
   and the start menu row showed `Omarchy 4.0.0.r7024.g246f33a-1 · edge`,
   `Integrations 0.1.0-8`, **Current**.
-- **Try Omarchy Settings** inside the guest opened the app's settings window.
+- **Try NixOS Settings** inside the guest opened the app's settings window.
 - The shared folder mounted at `~/omarchy-shared`; a file written in the guest
   appeared on the Mac.
 - Mac to guest clipboard, Mac audio devices, battery (95%, fully charged) and
@@ -314,7 +314,7 @@ settings boot credential already uses this mechanism. Guest units read
 
 ### 4. One `try-omarchy` guest package
 
-Everything Try Omarchy adds becomes a single pacman package: clipboard, audio,
+Everything Try NixOS adds becomes a single pacman package: clipboard, audio,
 camera, battery (bridge agent and DKMS module), Touch ID PAM module and broker,
 time zone and locale seeding, shared-folder mount and link units, display sync,
 settings port, SSH generator, pinch and Apple keyboard input rules, fcitx

@@ -52,7 +52,7 @@ public enum TryOmarchyKitManifestError: Error, Equatable, Sendable {
 }
 
 /// The kit's `TryOmarchyKit.manifestPath`, which build-kit.sh writes into
-/// every kit and each release also publishes as `TryOmarchyKit.json`. Keys a
+/// every kit and each release also publishes as `TryNixOSKit.json`. Keys a
 /// reader does not know are ignored; `format` changes only when a known key
 /// changes meaning.
 public struct TryOmarchyKitManifest: Equatable, Sendable {

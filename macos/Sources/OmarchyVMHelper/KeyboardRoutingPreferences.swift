@@ -1,6 +1,6 @@
 import Foundation
 
-/// Which side receives one of the Mac's dedicated keys while Omarchy is focused.
+/// Which side receives one of the Mac's dedicated keys while NixOS is focused.
 enum KeyRoute: String, Codable, CaseIterable {
     case macOS
     case omarchy
@@ -41,7 +41,7 @@ struct ShortcutModifiers: OptionSet, Hashable {
     }
 }
 
-/// A shortcut that stays with macOS while Omarchy is focused, such as
+/// A shortcut that stays with macOS while NixOS is focused, such as
 /// Control-Right Arrow to move to the next Space.
 struct KeptShortcut: Hashable {
     static let keyCodes = 0...255
@@ -71,7 +71,7 @@ struct KeyboardRoutingPreferences: Equatable {
     var doNotDisturb: KeyRoute = .macOS
     var media: KeyRoute = .macOS
     var shortcuts: [KeptShortcut] = []
-    /// Gives macOS the keyboard and the mouse until Omarchy is focused again.
+    /// Gives macOS the keyboard and the mouse until NixOS is focused again.
     var releaseShortcut: KeptShortcut = Self.defaultReleaseShortcut
 
     static let defaults = Self(brightness: .macOS, missionControl: .macOS, spotlight: .macOS)

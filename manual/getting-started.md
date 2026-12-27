@@ -6,11 +6,11 @@ You need an Apple Silicon Mac with macOS 15 or newer and free space for the VM.
 
 1. Download the latest `.dmg` from [Releases](https://github.com/omacom/try-omarchy/releases).
 2. Drag the app to **Applications** and open it.
-3. Choose **Launch Omarchy**.
+3. Choose **Launch NixOS**.
 
 The first launch downloads the NixOS factory image. An interrupted download resumes where it stopped. The launcher then verifies and unpacks the image, and shows each step and its progress.
 
-The guest boots into a basic Hyprland desktop logged in as `nixos`, with a Quickshell top bar, workspaces, network/volume/tray indicators, clock, wallpaper and launcher. On a Mac keyboard, Super is the Command key: press **Command+Space** for the launcher and **Command+Return** for the `foot` terminal. Notifications, OSDs, full settings, onboarding, shared folder, SSH and Mac host integrations are deferred; see the [Try Nixos roadmap](../docs/nixos-roadmap.md).
+The guest boots into a basic Hyprland desktop logged in as `nixos`, with a Quickshell top bar, workspaces, network/volume/tray indicators, clock, wallpaper and launcher. On a Mac keyboard, Super is the Command key: press **Command+Space** for the launcher and **Command+Return** for the `foot` terminal. Notifications, OSDs, full settings, onboarding, shared folder, SSH and Mac host integrations are deferred; see the [Try NixOS roadmap](../docs/nixos-roadmap.md).
 
 ## The launcher
 

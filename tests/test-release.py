@@ -81,7 +81,7 @@ with (out / "events").open("a") as stream:
 assert sys.argv[1:] == ["--configuration", "production", "--dmg", "--kit",
     "--guest-dir", str(out / "guest"), "--sign-identity",
     "Developer ID Application: Release Tests (TEST)", "--notarize-profile", "test-profile"]
-app = out / "release.noindex/Try Omarchy.app"
+app = out / "release.noindex/Try NixOS.app"
 plist = app / "Contents/Info.plist"
 plist.parent.mkdir(parents=True, exist_ok=True)
 plist.write_bytes(plistlib.dumps({}))
@@ -93,19 +93,19 @@ if os.environ.get("WRONG_APP_VERSION"):
     plist.write_bytes(plistlib.dumps(info))
 if os.environ.get("FAIL_PACKAGE"):
     sys.exit(24)
-(out / os.environ.get("DMG_NAME", "TryOmarchy.dmg")).write_text("test DMG\\n")
-kit = out / "kit.noindex/TryOmarchyKit.zip"
+(out / os.environ.get("DMG_NAME", "TryNixOS.dmg")).write_text("test DMG\\n")
+kit = out / "kit.noindex/TryNixOSKit.zip"
 kit.parent.mkdir(parents=True, exist_ok=True)
 kit.write_text("test kit\\n")
 digest = os.environ.get("WRONG_KIT_DIGEST") or __import__("hashlib").sha256(kit.read_bytes()).hexdigest()
-(kit.parent / "TryOmarchyKit.zip.sha256").write_text(f"{digest}  TryOmarchyKit.zip\\n")
+(kit.parent / "TryNixOSKit.zip.sha256").write_text(f"{digest}  TryNixOSKit.zip\\n")
 tag = plistlib.loads(plist.read_bytes())["TryOmarchyBuildDescribe"]
-kit_resources = kit.parent / "TryOmarchyKit.bundle/Contents/Resources"
+kit_resources = kit.parent / "TryNixOSKit.bundle/Contents/Resources"
 kit_resources.mkdir(parents=True, exist_ok=True)
 kit_json = json.dumps({"format": 1, "version": os.environ.get("WRONG_KIT_VERSION", tag),
                        "runProtocolVersion": 1, "buildDate": "2026-10-23T12:00:00Z"})
 (kit_resources / "kit.json").write_text(kit_json)
-(kit.parent / "TryOmarchyKit.json").write_text(kit_json)
+(kit.parent / "TryNixOSKit.json").write_text(kit_json)
 part = out / "factory/try-nixos-aarch64.img.zst.001"
 part.parent.mkdir(exist_ok=True)
 part.write_text("image")
@@ -181,9 +181,9 @@ if os.environ.get("FAIL_KIT_CHECK"):
         # runtime is pinned.
         self.assertEqual("guest:\ncheck\nguest forced:\nruntime:\nfirmware:\npackage\n",
                          (self.root / "dist/events").read_text())
-        self.assertTrue((self.root / "dist/TryOmarchy.dmg").exists())
-        self.assertIn(f"Release DMG: {self.root.resolve() / 'dist/TryOmarchy.dmg'}", result.stdout)
-        app_info = plistlib.loads((self.root / "dist/release.noindex/Try Omarchy.app/Contents/Info.plist").read_bytes())
+        self.assertTrue((self.root / "dist/TryNixOS.dmg").exists())
+        self.assertIn(f"Release DMG: {self.root.resolve() / 'dist/TryNixOS.dmg'}", result.stdout)
+        app_info = plistlib.loads((self.root / "dist/release.noindex/Try NixOS.app/Contents/Info.plist").read_bytes())
         self.assertEqual("1.2.3", app_info["CFBundleShortVersionString"])
         self.assertEqual("v1.2.3", app_info["TryOmarchyBuildDescribe"])
         self.assertIn("run make publish", result.stdout)
@@ -229,11 +229,11 @@ if os.environ.get("FAIL_KIT_CHECK"):
         self.assertEqual("tag", self.git("cat-file", "-t", "refs/tags/v1.2.3"))
 
     def test_release_requires_stable_dmg(self) -> None:
-        for name in ("TryOmarchy-v1.2.3.dmg", "TryOmarchy-v1.2.2.dmg"):
+        for name in ("TryNixOS-v1.2.3.dmg", "TryNixOS-v1.2.2.dmg"):
             with self.subTest(name=name):
                 result = self.run_release(DMG_NAME=name)
                 self.assert_failed(result, "release DMG was not produced:")
-                self.assertIn("dist/TryOmarchy.dmg", result.stderr)
+                self.assertIn("dist/TryNixOS.dmg", result.stderr)
                 self.assertNotIn("Release DMG:", result.stdout)
 
     def test_prompt_allows_explicit_patch_minor_and_major_selection(self) -> None:
@@ -247,7 +247,7 @@ if os.environ.get("FAIL_KIT_CHECK"):
                 self.assertIn("1) Patch — v1.10.3", result.stdout)
                 self.assertIn("2) Minor — v1.11.0", result.stdout)
                 self.assertIn("3) Major — v2.0.0", result.stdout)
-                self.assertTrue((self.root / "dist/TryOmarchy.dmg").exists())
+                self.assertTrue((self.root / "dist/TryNixOS.dmg").exists())
                 self.git("tag", "-d", tag)
 
     def test_empty_selection_does_not_default_to_patch(self) -> None:
@@ -274,7 +274,7 @@ if os.environ.get("FAIL_KIT_CHECK"):
         result = self.run_release(None, terminal=True, answer=b"v3.0.0\nyes\n")
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertIn("No local release tags; increments start from v0.0.0", result.stdout)
-        self.assertTrue((self.root / "dist/TryOmarchy.dmg").exists())
+        self.assertTrue((self.root / "dist/TryNixOS.dmg").exists())
         self.assertIn(f"Create release v3.0.0 from commit {self.git('rev-parse', 'HEAD')[:12]}? [y/N]",
                       result.stdout)
 

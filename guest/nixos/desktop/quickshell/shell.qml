@@ -191,7 +191,7 @@ ShellRoot {
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "Try Nixos"
+                        text: "Try NixOS"
                         color: "#dbe4ff"
                         opacity: 0.16
                         font.family: "DejaVu Sans"
@@ -303,7 +303,7 @@ ShellRoot {
 
                     Text {
                         Layout.maximumWidth: 320
-                        text: Hyprland.activeToplevel && Hyprland.activeToplevel.title ? Hyprland.activeToplevel.title : "Try Nixos"
+                        text: Hyprland.activeToplevel && Hyprland.activeToplevel.title ? Hyprland.activeToplevel.title : "Try NixOS"
                         color: "#aeb9d6"
                         elide: Text.ElideRight
                         font.family: "DejaVu Sans"
@@ -452,7 +452,7 @@ ShellRoot {
                     spacing: 12
 
                     Text {
-                        text: "Try Nixos"
+                        text: "Try NixOS"
                         color: "#89b4fa"
                         font.family: "DejaVu Sans"
                         font.weight: Font.Bold

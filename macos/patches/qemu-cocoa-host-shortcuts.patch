@@ -1,7 +1,7 @@
-From: Try Omarchy contributors
+From: Try NixOS contributors
 Subject: [PATCH] cocoa: leave chosen shortcuts with macOS
 
-Applies after the Try Omarchy guest-layout patch.
+Applies after the Try NixOS guest-layout patch.
 
 The host-keys patch hands the Mac's dedicated keys back to macOS, whatever
 modifiers are held. Shortcuts such as Control-Right Arrow, which moves to

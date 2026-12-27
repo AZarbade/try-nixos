@@ -17,7 +17,7 @@ public enum VMRunBridge: String, CaseIterable, Codable, Sendable {
     case stayAwake = "stay-awake"
 }
 
-/// `shared` is NAT. `bridged` gives Omarchy its own address on the Mac's
+/// `shared` is NAT. `bridged` gives NixOS its own address on the Mac's
 /// network, through the first interface the Networking settings list, and
 /// needs the embedding app's networking daemon (docs/vm-kit.md).
 public enum VMRunNetwork: String, Codable, Sendable {
@@ -29,14 +29,14 @@ public enum VMRunNetwork: String, Codable, Sendable {
 /// VM. The settings stored for that VM win: memory, CPUs and network here
 /// apply only where the launcher stored nothing (docs/vm-kit.md).
 public struct VMRunConfiguration: Equatable, Sendable {
-    /// Names the app in messages, the Touch ID prompt, and the Omarchy
+    /// Names the app in messages, the Touch ID prompt, and the NixOS
     /// window's Dock entry and menus.
     public var productName: String
-    /// The Omarchy window's Dock icon: an existing .icns or .png file. Nil is
+    /// The NixOS window's Dock icon: an existing .icns or .png file. Nil is
     /// the kit's own icon.
     public var iconPath: String?
-    /// The VM's storage folder, whatever folder Try Omarchy chose. Nil is the
-    /// folder chosen in Try Omarchy, else its default folder.
+    /// The VM's storage folder, whatever folder Try NixOS chose. Nil is the
+    /// folder chosen in Try NixOS, else its default folder.
     public var storageRoot: String?
     public var bridges: [VMRunBridge]
     /// Used when no resources are stored. Nil leaves the size to the
@@ -143,7 +143,7 @@ public struct VMRunConfiguration: Equatable, Sendable {
 }
 
 public enum VMRunCommand: String, Sendable {
-    /// Ask Omarchy to shut down, then stop the VM if it has not within a minute.
+    /// Ask NixOS to shut down, then stop the VM if it has not within a minute.
     case shutdown
 
     public func encodedLine() throws -> Data {
@@ -211,10 +211,10 @@ public struct VMRunError: Error, Equatable, Sendable, LocalizedError {
     public var errorDescription: String? { message }
 }
 
-/// What the run mode did differently from what was asked, while Omarchy
+/// What the run mode did differently from what was asked, while NixOS
 /// starts anyway. Codes do not change between versions; messages may.
 public enum VMRunNoticeCode: String, CaseIterable, Sendable {
-    /// Bridged networking was chosen but cannot start, so Omarchy starts with
+    /// Bridged networking was chosen but cannot start, so NixOS starts with
     /// shared networking. An embedding app that registers the kit's
     /// networking daemon can offer to set it up.
     case bridgedNetworkUnavailable = "bridged-network-unavailable"

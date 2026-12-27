@@ -2,14 +2,14 @@
 
 The principles behind these choices are in [CONTRIBUTING.md](../CONTRIBUTING.md#principles).
 
-Try Nixos packages three pieces into one macOS app:
+Try NixOS packages three pieces into one macOS app:
 
 1. A Swift/AppKit launcher and helper for the macOS side.
 2. A patched QEMU runtime and the edk2 UEFI firmware that create and run the virtual machine.
 3. A NixOS factory disk built from the flake in `guest/nixos/`.
 
 ```text
-Try Omarchy.app
+Try NixOS.app
 └── Swift/AppKit launcher
     └── QEMU + Apple Hypervisor Framework + edk2 UEFI firmware
         └── systemd-boot on the ESP
@@ -17,7 +17,7 @@ Try Omarchy.app
                 └── greetd autologin → Hyprland (UWSM) → Quickshell shell
 ```
 
-The guest is a NixOS system from a pinned nixpkgs revision. It owns its kernel, boot entry and system generations. The app delivers per-boot host settings as a systemd credential and reads an advisory status report from the guest. A basic Hyprland desktop with a lightweight Quickshell shell starts automatically. Notifications, OSDs, richer theming, onboarding, shared folder, host bridges and guest updates are deferred; see the [Try Nixos roadmap](nixos-roadmap.md).
+The guest is a NixOS system from a pinned nixpkgs revision. It owns its kernel, boot entry and system generations. The app delivers per-boot host settings as a systemd credential and reads an advisory status report from the guest. A basic Hyprland desktop with a lightweight Quickshell shell starts automatically. Notifications, OSDs, richer theming, onboarding, shared folder, host bridges and guest updates are deferred; see the [Try NixOS roadmap](nixos-roadmap.md).
 
 ## What happens when the app opens
 
@@ -73,7 +73,7 @@ When a folder is chosen on the start menu, QEMU exports it over virtio-9p with `
 
 ## The factory disk
 
-The factory is built by this project from the flake in `guest/nixos/`; it is not an image published by Omarchy. `make guest` runs `guest/nixos/build-container.sh`, which builds `guest/nixos/Containerfile` and runs it in a privileged `linux/arm64` Docker container. The container evaluates the flake against the pinned nixpkgs revision in `guest/nixos/flake.lock`, builds `packages.aarch64-linux.disk-image` with `make-disk-image.nix`, compresses the raw image with zstd, and writes `factory.json` and `SHA256SUMS` to `dist/guest/`.
+The factory is built by this project from the flake in `guest/nixos/`; it is not a prebuilt upstream image. `make guest` runs `guest/nixos/build-container.sh`, which builds `guest/nixos/Containerfile` and runs it in a privileged `linux/arm64` Docker container. The container evaluates the flake against the pinned nixpkgs revision in `guest/nixos/flake.lock`, builds `packages.aarch64-linux.disk-image` with `make-disk-image.nix`, compresses the raw image with zstd, and writes `factory.json` and `SHA256SUMS` to `dist/guest/`.
 
 The disk is a GPT image with a 1 GiB vfat ESP labeled `ESP` mounted at `/boot` and an ext4 root labeled `nixos` mounted at `/`. `boot.growPartition` and the root filesystem's `autoResize` grow the root to the virtual disk size at boot. systemd-boot is installed into the ESP with EFI variable updates disabled. `make-disk-image.nix` builds deterministically with no channel copy, so the image carries the NixOS store closure and no per-VM secrets.
 
@@ -129,7 +129,7 @@ The factory disk applies only when no VM exists, such as after the VM is deleted
 
 Resources set the virtual disk capacity, 64 GiB by default. The launcher grows the disk file sparsely and never shrinks it; `boot.growPartition` and `autoResize` grow the NixOS root partition and ext4 filesystem to fill the disk at boot. APFS allocates blocks as guest writes arrive, so the capacity does not reserve host space.
 
-The workspace does not have to live in Application Support. The start menu can put it in any folder the user picks, including one on an external drive, and the launcher receives that choice as `OMARCHY_QEMU_GPU_STATE_ROOT`. The chosen folder is used as-is: it is never restructured with a folder created inside it, so it must already be empty (or already be a workspace Try Omarchy has used) — a populated folder or a drive's top level is refused with an explanation instead. The volume must be APFS: the launcher clones the factory disk with `cp -c`, grows the VM disk sparsely, and serializes launches with a `lockf` advisory lock. On exFAT the same growth allocates the full working size immediately, and on a network share the lock is unreliable. Both layers check independently, the app when the folder is chosen and the launcher again at launch, because the volume can change in between. The **Selected VM → Manage** sheet separates switching to an existing VM, moving the selected VM, and choosing an empty folder for a new VM. Choices apply to the next launch; Done returns to the launcher. Moving runs a separate native helper that takes the launcher's lock on `shell/lock`, clones or sparsely copies the workspace to a private staging sibling (without `shell-factory/`, which the launcher rebuilds), hashes every regular file, checks for source and destination changes, flushes files and directories, and atomically publishes the copy. Only success changes the saved boot location. Phase and measured verification progress stream to the management sheet, which stays open until the transaction ends. After success the management sheet sends the original to Trash through the identity-checked `--trash-vm` helper below; unrecognized host files are never replaced. The lock file is recreated rather than opened for copying, because closing any descriptor for a locked inode would release the helper process's POSIX lock.
+The workspace does not have to live in Application Support. The start menu can put it in any folder the user picks, including one on an external drive, and the launcher receives that choice as `OMARCHY_QEMU_GPU_STATE_ROOT`. The chosen folder is used as-is: it is never restructured with a folder created inside it, so it must already be empty (or already be a workspace Try NixOS has used) — a populated folder or a drive's top level is refused with an explanation instead. The volume must be APFS: the launcher clones the factory disk with `cp -c`, grows the VM disk sparsely, and serializes launches with a `lockf` advisory lock. On exFAT the same growth allocates the full working size immediately, and on a network share the lock is unreliable. Both layers check independently, the app when the folder is chosen and the launcher again at launch, because the volume can change in between. The **Selected VM → Manage** sheet separates switching to an existing VM, moving the selected VM, and choosing an empty folder for a new VM. Choices apply to the next launch; Done returns to the launcher. Moving runs a separate native helper that takes the launcher's lock on `shell/lock`, clones or sparsely copies the workspace to a private staging sibling (without `shell-factory/`, which the launcher rebuilds), hashes every regular file, checks for source and destination changes, flushes files and directories, and atomically publishes the copy. Only success changes the saved boot location. Phase and measured verification progress stream to the management sheet, which stays open until the transaction ends. After success the management sheet sends the original to Trash through the identity-checked `--trash-vm` helper below; unrecognized host files are never replaced. The lock file is recreated rather than opened for copying, because closing any descriptor for a locked inode would release the helper process's POSIX lock.
 
 Deleting a VM, and retiring the original after a move, run a separate `--trash-vm` helper process bound to the folder and disk identity. The helper validates the workspace, holds the launcher lock, rejects a changed disk or unsafe tree, and moves the complete folder to macOS Trash, where Finder's Put Back can restore it. Failures never fall back to permanent removal.
 

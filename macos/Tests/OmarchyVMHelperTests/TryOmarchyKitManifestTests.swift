@@ -32,7 +32,7 @@ struct TryOmarchyKitManifestTests {
             .appendingPathComponent("kit-manifest-\(UUID().uuidString)", isDirectory: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let kit = TryOmarchyKit.unpacked(in: folder)
-        #expect(kit.manifestURL.path == folder.path + "/TryOmarchyKit.bundle/Contents/Resources/kit.json")
+        #expect(kit.manifestURL.path == folder.path + "/TryNixOSKit.bundle/Contents/Resources/kit.json")
         let resources = kit.manifestURL.deletingLastPathComponent()
         try FileManager.default.createDirectory(at: resources, withIntermediateDirectories: true)
 

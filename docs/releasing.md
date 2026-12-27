@@ -86,7 +86,7 @@ After verifying the DMG, run:
 make publish
 ```
 
-It reads the version from the built app, checks that the DMG and the kit exist, that the kit matches its recorded digest, that the kit's manifest names the tag, and that the app's download manifest points at that tag's parts in `dist/factory/`, and pushes the tag first, so the release points at the commit that was built rather than one GitHub would create from the draft's target branch. It refuses if origin already has the tag on another commit. It then writes the DMG's digest to `TryOmarchy.dmg.sha256` and uploads the DMG, that digest and the factory parts to the draft release with that tag, replacing earlier uploads. The kit is built and checked by every release but uploaded only with `make publish KIT=1` (`TryOmarchyKit.zip`, its `.sha256` and its manifest `TryOmarchyKit.json`, see [the VM kit](vm-kit.md)), since no installer fetches kits from releases yet; a draft named `vX.Y.Z` with no tag yet gets the tag selected. Without a draft it creates one. A published release is never changed. Review the draft on GitHub and publish it yourself: until then its assets are private and the app cannot download the image.
+It reads the version from the built app, checks that the DMG and the kit exist, that the kit matches its recorded digest, that the kit's manifest names the tag, and that the app's download manifest points at that tag's parts in `dist/factory/`, and pushes the tag first, so the release points at the commit that was built rather than one GitHub would create from the draft's target branch. It refuses if origin already has the tag on another commit. It then writes the DMG's digest to `TryNixOS.dmg.sha256` and uploads the DMG, that digest and the factory parts to the draft release with that tag, replacing earlier uploads. The kit is built and checked by every release but uploaded only with `make publish KIT=1` (`TryNixOSKit.zip`, its `.sha256` and its manifest `TryNixOSKit.json`, see [the VM kit](vm-kit.md)), since no installer fetches kits from releases yet; a draft named `vX.Y.Z` with no tag yet gets the tag selected. Without a draft it creates one. A published release is never changed. Review the draft on GitHub and publish it yourself: until then its assets are private and the app cannot download the image.
 
 The filename stays the same for every release; the app inside is stamped with
 the version from the release tag.
@@ -101,9 +101,9 @@ before the release is published. A release without them cannot create a new
 VM; existing VMs are unaffected. Kits download from the same parts, so a
 release is never deleted while an installer may still pin its kit.
 
-Always upload the DMG as `TryOmarchy.dmg` so older app release checkers and the
+Always upload the DMG as `TryNixOS.dmg` so older app release checkers and the
 website's stable download link continue to work:
-<https://github.com/omacom/try-omarchy/releases/latest/download/TryOmarchy.dmg>.
+<https://github.com/omacom/try-omarchy/releases/latest/download/TryNixOS.dmg>.
 
 The factory is built from the nixpkgs revision pinned in
 `guest/nixos/flake.lock`, and development builds reuse it until its own inputs
@@ -114,15 +114,15 @@ rebuilding one that already does: `make release` asks
 factory only when they match; otherwise it rebuilds it. `make release FORCE=1`
 rebuilds it regardless. Review `dist/guest/factory.json` before publishing.
 The NixOS guest update model is deferred; see the
-[Try Nixos roadmap](nixos-roadmap.md).
+[Try NixOS roadmap](nixos-roadmap.md).
 
 Outputs are written to:
 
-- `dist/release.noindex/Try Omarchy.app` (production)
-- `dist/TryOmarchy.dmg`, and its digest `dist/TryOmarchy.dmg.sha256` once `make publish` runs
+- `dist/release.noindex/Try NixOS.app` (production)
+- `dist/TryNixOS.dmg`, and its digest `dist/TryNixOS.dmg.sha256` once `make publish` runs
 - `dist/guest/`
 
-`make package` and `make release` both create distributable builds: they sign the app, the DMG and the kit with Developer ID, submit the DMG and the kit to Apple's notarization service, and staple the resulting tickets. Neither command falls back to an unnotarized build. Both commands first ensure the content-hashed guest, runtime and firmware artifacts are current; packaging and signing themselves always run freshly. Development stays at `dist/app.noindex/Try Omarchy.app` with a separate bundle ID and privacy grants, so production permission flows can be tested independently. Another maintainer can override the release defaults:
+`make package` and `make release` both create distributable builds: they sign the app, the DMG and the kit with Developer ID, submit the DMG and the kit to Apple's notarization service, and staple the resulting tickets. Neither command falls back to an unnotarized build. Both commands first ensure the content-hashed guest, runtime and firmware artifacts are current; packaging and signing themselves always run freshly. Development stays at `dist/app.noindex/Try NixOS.app` with a separate bundle ID and privacy grants, so production permission flows can be tested independently. Another maintainer can override the release defaults:
 
 ```sh
 make release VERSION=vX.Y.Z \
@@ -135,10 +135,10 @@ make release VERSION=vX.Y.Z \
 The kit is signed and notarized with the app, by the same `make release` (or `make package`), with `RELEASE_SIGN_IDENTITY` and `RELEASE_NOTARY_PROFILE`. There is nothing else to run. `macos/build-kit.sh`, through `scripts/kit_signature.py`:
 
 1. signs every Mach-O in the kit as `dev.tryomarchy.kit`, with the hardened runtime and a secure timestamp. The networking server, supervisor and client come first, because the networking daemon is built after them and pins them. Then, inside out: the libraries, the other tools and the daemon, QEMU with the hypervisor and microphone entitlements, the helper with the camera and microphone entitlements, and the kit's bundle;
-2. checks those signatures, then `omarchy-network-daemon check` and the launcher's self-check, and zips the kit into `TryOmarchyKit.zip`;
+2. checks those signatures, then `omarchy-network-daemon check` and the launcher's self-check, and zips the kit into `TryNixOSKit.zip`;
 3. submits the zip with `xcrun notarytool submit --wait`, and stops unless Apple accepts it;
 4. staples the ticket to the kit's bundle, checks that the helper, QEMU and the daemon are notarized, and zips the stapled kit again;
-5. records the digest of that zip in `TryOmarchyKit.zip.sha256` and copies the manifest to `TryOmarchyKit.json`.
+5. records the digest of that zip in `TryNixOSKit.zip.sha256` and copies the manifest to `TryNixOSKit.json`.
 
 A zip cannot be stapled, so the zip that is published is the one rebuilt from the stapled kit, and its digest is of the published bytes. The installer downloads kits without the quarantine attribute, so Gatekeeper does not assess them there.
 
@@ -147,20 +147,20 @@ Then `make release` runs `tests/kit/check.sh` on the kit, with `KIT_TEAM_ID` set
 To try the kit's release signing without notarizing, sign it ad hoc from a production app and check it:
 
 ```sh
-macos/build-kit.sh --app "dist/release.noindex/Try Omarchy.app" --output /tmp/kit --sign-identity -
+macos/build-kit.sh --app "dist/release.noindex/Try NixOS.app" --output /tmp/kit --sign-identity -
 tests/kit/check.sh /tmp/kit
 ```
 
 The check says which checks an ad hoc kit skips. With the Developer ID identity instead of `-`, the kit is signed as a release is; check it with `KIT_TEAM_ID=<team> KIT_NOTARIZED=0`, since only a notarized kit passes the notarization check. Without `--notarize-profile` nothing is sent to Apple. Do this dry run before tagging a release: nothing else exercises Developer ID signing before `make release`.
 
-To verify a published kit, download `TryOmarchyKit.zip`, `TryOmarchyKit.zip.sha256` and `TryOmarchyKit.json` from the release into an empty folder, then run from the repository:
+To verify a published kit, download `TryNixOSKit.zip`, `TryNixOSKit.zip.sha256` and `TryNixOSKit.json` from the release into an empty folder, then run from the repository:
 
 ```sh
 kit=/tmp/published-kit
-(cd "$kit" && shasum -a 256 -c TryOmarchyKit.zip.sha256 && ditto -x -k TryOmarchyKit.zip .)
-codesign -dv --verbose=4 "$kit/TryOmarchyKit.bundle/Contents/Resources/runtime/bin/Try Omarchy"
-codesign --verify --strict --check-notarization -R=notarized "$kit/TryOmarchyKit.bundle/Contents/Resources/runtime/bin/Try Omarchy"
-xcrun stapler validate "$kit/TryOmarchyKit.bundle"
+(cd "$kit" && shasum -a 256 -c TryNixOSKit.zip.sha256 && ditto -x -k TryNixOSKit.zip .)
+codesign -dv --verbose=4 "$kit/TryNixOSKit.bundle/Contents/Resources/runtime/bin/Try NixOS"
+codesign --verify --strict --check-notarization -R=notarized "$kit/TryNixOSKit.bundle/Contents/Resources/runtime/bin/Try NixOS"
+xcrun stapler validate "$kit/TryNixOSKit.bundle"
 KIT_TEAM_ID=RZC79MPD34 KIT_NOTARIZED=1 tests/kit/check.sh "$kit"
 ```
 
@@ -175,7 +175,7 @@ KIT_TEAM_ID=RZC79MPD34 KIT_NOTARIZED=1 tests/kit/check.sh "$kit"
 5. Verify the app, DMG and kit signatures with Apple's tools and confirm notarization ([the kit](#the-kit)).
 6. Audit `THIRD_PARTY_NOTICES.md`, the bundle's license material, the NixOS closure's license and corresponding-source obligations, and QEMU and edk2 corresponding-source obligations.
 7. State in release notes that installing the app preserves existing VM contents and that the NixOS guest update model is deferred. VMs created by earlier direct-boot releases are not launched by this version; their disks stay in the storage folder untouched and are attached read-only.
-8. Check that the draft has `TryOmarchy.dmg.sha256`, which `make publish` writes from the final DMG. People verify a download with `shasum -a 256 -c TryOmarchy.dmg.sha256`.
+8. Check that the draft has `TryNixOS.dmg.sha256`, which `make publish` writes from the final DMG. People verify a download with `shasum -a 256 -c TryNixOS.dmg.sha256`.
 
 Never publish generated artifacts from an unreviewed or locally modified build input.
 

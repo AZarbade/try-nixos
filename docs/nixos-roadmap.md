@@ -1,4 +1,4 @@
-# Try Nixos roadmap
+# Try NixOS roadmap
 
 What comes after the first minimal NixOS guest. Each item can be picked up on its own; open decisions say so and are not settled by this document.
 
@@ -16,7 +16,7 @@ The first milestone is deliberately small: a NixOS guest built from a flake in t
 - [ ] **Import from earlier VMs.** The current Arch guest had `try-omarchy-import-previous`, which copied files and reinstalled packages from an older disk. Decide whether to import only user data or drop the feature, since Arch packages have no direct NixOS equivalent. The previous disk is still attached read-only as `omarchy-previous`.
 - [x] **Remove bundled-package reporting.** Remove the pacman version comparison, package offer and `tryomarchy.package` delivery from the app.
 - [ ] **Guest update reporting.** Extend the status protocol for update results, integration versions and the details of the chosen guest update model.
-- [ ] **Full internal rename (open decision).** User-visible names and docs are Try Nixos now; wire identifiers, bundle ID and storage paths stay stable. Decide later whether to rename `tryomarchy.*`, `dev.tryomarchy.*`, the bundle identity and storage folders, with a migration plan if existing VMs matter.
+- [ ] **Full internal rename (open decision).** User-visible names and docs are Try NixOS now; wire identifiers, bundle ID and storage paths stay stable. Decide later whether to rename `tryomarchy.*`, `dev.tryomarchy.*`, the bundle identity and storage folders, with a migration plan if existing VMs matter.
 - [x] **Update architecture docs and manual.** Rewrite `docs/architecture.md`, `manual/`, `CONTRIBUTING.md` and `AGENTS.md` for the current minimal NixOS guest, marking deferred integrations clearly.
 
 ## Desktop environment
@@ -25,7 +25,7 @@ There is no upstream Omarchy for NixOS. The desktop and everything built around 
 
 - [x] **Choose the desktop.** Use Hyprland with a lightweight Quickshell shell from pinned nixpkgs for the basic desktop.
 - [x] **Basic session and display manager.** Greetd autologin as `nixos` into Hyprland through UWSM, with tuigreet fallback; portals, polkit and PipeWire are enabled.
-- [~] **Shell, bar, launcher and menus.** Basic Quickshell wallpaper, bar, workspaces, network/volume/tray/clock and application launcher are in place; notification daemon, OSD, settings, richer themes, menus and Try Nixos features remain deferred.
+- [~] **Shell, bar, launcher and menus.** Basic Quickshell wallpaper, bar, workspaces, network/volume/tray/clock and application launcher are in place; notification daemon, OSD, settings, richer themes, menus and Try NixOS features remain deferred.
 - [ ] **Themes, wallpapers and defaults.** Default theme, project wallpaper, fonts, icon and cursor themes, and idle/screensaver defaults that suit a VM.
 - [ ] **First-run desktop setup.** Time zone, keyboard, locale and user choices from onboarding applied to the desktop session. The time zone picker should offer **Same as macOS** when that integration exists.
 - [ ] **Display synchronization.** Apply the QEMU window's backing-pixel size and layout to the Wayland outputs, including scale changes, configuration reloads, window resizes, fullscreen, multiple displays and pointer placement. Port the current display-layout port and notch/cutout support or replace them.
@@ -53,7 +53,7 @@ These exist in the Arch guest package and need a NixOS module and derivations ra
 - [ ] **FIDO USB keys.** Opt-in FIDO forwarding over `dev.tryomarchy.fido.v2`, temporary UHID device, lease handling and security constraints.
 - [ ] **SSH on demand.** Start `sshd` and open the firewall only for boots with SSH forwarding, using the NixOS firewall and service configuration.
 - [ ] **Stay Awake.** Send the guest's Stay Awake state over `dev.tryomarchy.awake` so the Mac can hold a power assertion.
-- [ ] **Settings window.** Open Try Nixos Settings from the guest, with a desktop entry and the settings port.
+- [ ] **Settings window.** Open Try NixOS Settings from the guest, with a desktop entry and the settings port.
 - [ ] **Display layout reporting.** Send output layout over `dev.tryomarchy.display` so QEMU places the pointer correctly across displays.
 - [ ] **Notifications and system services.** Replace the Arch-specific tuning: rtkit behavior, logind power key, sleep configuration, udev/uaccess rules for user-facing ports and the camera device, libinput quirks, font configuration and any user/group membership assumptions.
 
@@ -79,7 +79,7 @@ These are deliberately not answered yet and should be decided before the related
 - Guest update model and whether integration updates work offline.
 - Desktop polish and how much of Omarchy's experience to recreate on Hyprland.
 - First-boot onboarding scope and account model.
-- Whether to support or import existing Try Omarchy (Arch) VMs.
+- Whether to support or import existing Try NixOS (Arch) VMs.
 - NixOS channel strategy: stable vs unstable, and how often the factory pin moves.
 - Whether the guest configuration stays in this repository or is consumed as a separate flake input.
 - Whether to fully rename wire identifiers, bundle identity and storage paths, with migration if needed.

@@ -140,7 +140,7 @@ do {
             source.resume()
             terminationSignalSources.append(source)
         }
-        fputs("[audio-bridge] Host audio devices are available inside Omarchy.\n", stderr)
+        fputs("[audio-bridge] Host audio devices are available inside NixOS.\n", stderr)
         try bridge.run()
         exit(0)
     }
@@ -163,7 +163,7 @@ do {
             source.resume()
             terminationSignalSources.append(source)
         }
-        fputs("[clipboard-bridge] The Mac clipboard is shared with Omarchy.\n", stderr)
+        fputs("[clipboard-bridge] The Mac clipboard is shared with NixOS.\n", stderr)
         try bridge.run()
         exit(0)
     }
@@ -186,7 +186,7 @@ do {
             source.resume()
             terminationSignalSources.append(source)
         }
-        fputs("[authentication-bridge] Signed Touch ID sudo authentication is available inside Omarchy.\n", stderr)
+        fputs("[authentication-bridge] Signed Touch ID sudo authentication is available inside NixOS.\n", stderr)
         try bridge.run()
         exit(0)
     }
@@ -234,7 +234,7 @@ do {
             source.resume()
             terminationSignalSources.append(source)
         }
-        fputs("[camera-bridge] The Mac camera is available to Omarchy on demand.\n", stderr)
+        fputs("[camera-bridge] The Mac camera is available to NixOS on demand.\n", stderr)
         try bridge.run()
         exit(0)
     }
@@ -257,7 +257,7 @@ do {
             source.resume()
             terminationSignalSources.append(source)
         }
-        fputs("[battery-bridge] The Mac battery is mirrored inside Omarchy.\n", stderr)
+        fputs("[battery-bridge] The Mac battery is mirrored inside NixOS.\n", stderr)
         try bridge.run()
         exit(0)
     }
@@ -411,7 +411,7 @@ do {
             )
             ApplicationPresentation.installMainMenu(
                 in: application,
-                applicationName: "Try Omarchy",
+                applicationName: "Try NixOS",
                 actionsTarget: controller
             )
             application.delegate = controller

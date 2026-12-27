@@ -1,5 +1,5 @@
 {
-  description = "Try Nixos guest system and factory disk image";
+  description = "Try NixOS guest system and factory disk image";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/d33083e70a19ddc785e800fe616d5458c4651efb";
 

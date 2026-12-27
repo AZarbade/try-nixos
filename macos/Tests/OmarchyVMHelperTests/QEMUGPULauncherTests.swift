@@ -365,7 +365,7 @@ struct QEMUGPUStorageSpaceEstimateTests {
 @Suite("Bundled QEMU GPU launcher path")
 struct QEMUGPULauncherPathTests {
     @Test("resolves the launcher in the app, a renamed app and the kit", arguments: [
-        "Try Omarchy.app", "Omarchy.app", "Try Omarchy 2.app", TryOmarchyKit.bundleName,
+        "Try NixOS.app", "NixOS.app", "Try NixOS 2.app", TryOmarchyKit.bundleName,
     ])
     func resolvesBundledLauncher(bundleName: String) throws {
         let fixture = try makeFixture(bundleName: bundleName)
@@ -376,13 +376,13 @@ struct QEMUGPULauncherPathTests {
 
     @Test("matches the helper when its path and the bundle's differ only by symlinked parents")
     func resolvesThroughSymlinkedParents() throws {
-        let fixture = try makeFixture(bundleName: "Omarchy.app")
+        let fixture = try makeFixture(bundleName: "NixOS.app")
         defer { try? FileManager.default.removeItem(at: fixture.root) }
         let linkedRoot = FileManager.default.temporaryDirectory
             .appendingPathComponent("omarchy-qemu-link-\(UUID().uuidString)")
         try FileManager.default.createSymbolicLink(at: linkedRoot, withDestinationURL: fixture.root)
         defer { try? FileManager.default.removeItem(at: linkedRoot) }
-        let linkedBundle = linkedRoot.appendingPathComponent("Omarchy.app", isDirectory: true)
+        let linkedBundle = linkedRoot.appendingPathComponent("NixOS.app", isDirectory: true)
 
         #expect(try QEMUGPULauncherPath.resolve(bundleURL: linkedBundle, executableURL: fixture.helper)
             == fixture.launcher)
@@ -393,7 +393,7 @@ struct QEMUGPULauncherPathTests {
     }
 
     @Test("rejects a folder that is neither an app nor the kit", arguments: [
-        "Try Omarchy", "Other.bundle", "debug",
+        "Try NixOS", "Other.bundle", "debug",
     ])
     func rejectsOtherFolders(bundleName: String) throws {
         let fixture = try makeFixture(bundleName: bundleName)
@@ -455,7 +455,7 @@ struct QEMUGPULauncherPathTests {
     }
 
     private func makeFixture(
-        bundleName: String = "Try Omarchy.app",
+        bundleName: String = "Try NixOS.app",
         createLauncher: Bool = true
     ) throws -> PathFixture {
         let root = FileManager.default.temporaryDirectory
@@ -512,7 +512,7 @@ struct MicrophoneLaunchDecisionTests {
 
 @Suite("Accessibility launch policy")
 struct AccessibilityLaunchDecisionTests {
-    @Test("an unavailable grant never blocks Omarchy startup")
+    @Test("an unavailable grant never blocks NixOS startup")
     func unavailableStillLaunches() {
         let decision = AccessibilityLaunchDecision.make(for: .unavailable)
         #expect(decision.allowsLaunch)

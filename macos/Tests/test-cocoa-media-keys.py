@@ -93,7 +93,7 @@ int main(void) {{
         host_keys = builder.index('patch -d "$source_dir" -p1 -f -i "$host_keys_patch"')
         media_keys = builder.index('patch -d "$source_dir" -p1 -f -i "$media_keys_patch"')
         self.assertLess(host_keys, media_keys)
-        self.assertIn('verify_file_sha "Try Omarchy Cocoa media-keys patch"', builder)
+        self.assertIn('verify_file_sha "Try NixOS Cocoa media-keys patch"', builder)
 
 
 if __name__ == "__main__":

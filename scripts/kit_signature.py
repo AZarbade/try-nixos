@@ -67,7 +67,7 @@ def layout(kit: Path) -> Layout:
     """Where the kit's code is: the one place that knows the kit's layout."""
     contents = kit / "Contents"
     network = contents / "Resources/network"
-    return Layout(code=kit, qemu=contents / "Resources/runtime/bin/Try Omarchy",
+    return Layout(code=kit, qemu=contents / "Resources/runtime/bin/Try NixOS",
                   helper=contents / "MacOS/omarchy-vm-helper", daemon=contents / "MacOS/omarchy-network-daemon",
                   pinned=tuple(network / name for name in
                                ("socket_vmnet", "omarchy-network-supervisor", "omarchy-network-client")),

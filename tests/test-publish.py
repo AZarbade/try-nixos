@@ -73,7 +73,7 @@ class PublishTests(unittest.TestCase):
 
     def build(self, tag: str, factory_tag: str | None = None) -> None:
         dist = self.root / "dist"
-        app = dist / "release.noindex/Try Omarchy.app/Contents"
+        app = dist / "release.noindex/Try NixOS.app/Contents"
         (app / "Resources/guest").mkdir(parents=True, exist_ok=True)
         (app / "Info.plist").write_bytes(plistlib.dumps({
             "CFBundleShortVersionString": tag.removeprefix("v"), "TryOmarchyBuildDescribe": tag}))
@@ -81,16 +81,16 @@ class PublishTests(unittest.TestCase):
         (dist / "factory/try-nixos-aarch64.img.zst.001").write_text("image")
         url = f"https://github.com/omacom/try-omarchy/releases/download/{factory_tag or tag}/try-nixos-aarch64.img.zst.001"
         (app / "Resources/guest/download.json").write_text(json.dumps({"parts": [{"url": url, "bytes": 5}]}))
-        (dist / "TryOmarchy.dmg").write_text("dmg")
+        (dist / "TryNixOS.dmg").write_text("dmg")
         (dist / "kit.noindex").mkdir(exist_ok=True)
-        (dist / "kit.noindex/TryOmarchyKit.zip").write_text("kit")
+        (dist / "kit.noindex/TryNixOSKit.zip").write_text("kit")
         digest = hashlib.sha256(b"kit").hexdigest()
-        (dist / "kit.noindex/TryOmarchyKit.zip.sha256").write_text(f"{digest}  TryOmarchyKit.zip\n")
+        (dist / "kit.noindex/TryNixOSKit.zip.sha256").write_text(f"{digest}  TryNixOSKit.zip\n")
         manifest = json.dumps({"format": 1, "version": tag, "runProtocolVersion": 1,
                                "buildDate": "2026-10-23T12:00:00Z"})
-        (dist / "kit.noindex/TryOmarchyKit.bundle/Contents/Resources").mkdir(parents=True, exist_ok=True)
-        (dist / "kit.noindex/TryOmarchyKit.bundle/Contents/Resources/kit.json").write_text(manifest)
-        (dist / "kit.noindex/TryOmarchyKit.json").write_text(manifest)
+        (dist / "kit.noindex/TryNixOSKit.bundle/Contents/Resources").mkdir(parents=True, exist_ok=True)
+        (dist / "kit.noindex/TryNixOSKit.bundle/Contents/Resources/kit.json").write_text(manifest)
+        (dist / "kit.noindex/TryNixOSKit.json").write_text(manifest)
 
     def set_releases(self, releases: list[dict]) -> None:
         self.state.write_text(json.dumps({"releases": releases, "calls": []}))
@@ -108,10 +108,10 @@ class PublishTests(unittest.TestCase):
         return self.git("rev-parse", "v1.2.3^{commit}", cwd=self.origin)
 
     def assets(self, kit: bool = False) -> list[str]:
-        kit_assets = [str(self.root / "dist/kit.noindex/TryOmarchyKit.zip"),
-                      str(self.root / "dist/kit.noindex/TryOmarchyKit.zip.sha256"),
-                      str(self.root / "dist/kit.noindex/TryOmarchyKit.json")]
-        return [str(self.root / "dist/TryOmarchy.dmg"), str(self.root / "dist/TryOmarchy.dmg.sha256"),
+        kit_assets = [str(self.root / "dist/kit.noindex/TryNixOSKit.zip"),
+                      str(self.root / "dist/kit.noindex/TryNixOSKit.zip.sha256"),
+                      str(self.root / "dist/kit.noindex/TryNixOSKit.json")]
+        return [str(self.root / "dist/TryNixOS.dmg"), str(self.root / "dist/TryNixOS.dmg.sha256"),
                 *(kit_assets if kit else []),
                 str(self.root / "dist/factory/try-nixos-aarch64.img.zst.001")]
 
@@ -127,9 +127,9 @@ class PublishTests(unittest.TestCase):
     def test_the_dmg_digest_checks_with_shasum(self) -> None:
         result = self.publish()
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-        self.assertEqual(f"{hashlib.sha256(b'dmg').hexdigest()}  TryOmarchy.dmg\n",
-                         (self.root / "dist/TryOmarchy.dmg.sha256").read_text())
-        check = subprocess.run(["shasum", "-a", "256", "-c", "TryOmarchy.dmg.sha256"], cwd=self.root / "dist",
+        self.assertEqual(f"{hashlib.sha256(b'dmg').hexdigest()}  TryNixOS.dmg\n",
+                         (self.root / "dist/TryNixOS.dmg.sha256").read_text())
+        check = subprocess.run(["shasum", "-a", "256", "-c", "TryNixOS.dmg.sha256"], cwd=self.root / "dist",
                                capture_output=True, text=True)
         self.assertEqual(0, check.returncode, check.stdout + check.stderr)
 

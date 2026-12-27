@@ -21,7 +21,7 @@ def gh(*arguments: str) -> str:
 
 
 def built_tag(root: Path) -> str:
-    app = root / "dist/release.noindex/Try Omarchy.app"
+    app = root / "dist/release.noindex/Try NixOS.app"
     try:
         info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
     except (OSError, plistlib.InvalidFileException, ValueError) as error:
@@ -97,7 +97,7 @@ def publish(root: Path, kit: bool = False) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", required=True, type=Path)
-    parser.add_argument("--kit", action="store_true", help="also attach the kit (TryOmarchyKit.zip and its files)")
+    parser.add_argument("--kit", action="store_true", help="also attach the kit (TryNixOSKit.zip and its files)")
     args = parser.parse_args()
     publish(args.root.resolve(), args.kit)
 

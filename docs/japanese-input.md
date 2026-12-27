@@ -1,6 +1,6 @@
 # Japanese keyboard and input
 
-> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try NixOS roadmap](nixos-roadmap.md).
 
 Japanese, Chinese and Korean input run inside Omarchy through Fcitx5. macOS IME
 composition is not forwarded into Linux; use the guest's input method while the
@@ -10,7 +10,7 @@ Omarchy owns the input-method setup. Its first-boot form asks for the keyboard
 layout. Choosing **Japanese** selects the `jp` layout and Mozc, and Omarchy
 writes the Fcitx profile, hotkeys and CJK font preference
 (`omarchy-input-method`). Change it later with **Super+I** (switch input method)
-or **Setup > Input** in the Omarchy menu. Try Omarchy does not seed or migrate
+or **Setup > Input** in the Omarchy menu. Try NixOS does not seed or migrate
 Fcitx profiles.
 
 The `try-omarchy` package adds only what the Mac and the VM need:

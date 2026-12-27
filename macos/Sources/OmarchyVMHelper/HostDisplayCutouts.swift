@@ -1,12 +1,12 @@
 import AppKit
 
-/// The camera housing at the top of the Mac's built-in panel, as Omarchy's
+/// The camera housing at the top of the Mac's built-in panel, as NixOS's
 /// display-cutouts.json describes a panel: the guest mode in physical pixels
 /// and the rows the housing covers. QEMU's full screen covers the strip
 /// beside the housing (qemu-cocoa-notch.patch) and offers the guest the
 /// display's whole backing size, so the guest's mode is one of these sizes
 /// exactly when the VM fills the panel; a window or an external display
-/// never matches, and Omarchy's bar stays as it is there.
+/// never matches, and NixOS's bar stays as it is there.
 struct HostDisplayCutout: Equatable {
     let width: Int
     let height: Int

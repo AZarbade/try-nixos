@@ -1,6 +1,6 @@
 # Touch ID for 1Password in the guest
 
-> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try NixOS roadmap](nixos-roadmap.md).
 
 This opt-in integration unlocks 1Password for Linux using Touch ID on the Mac.
 1Password continues to manage the vault and passkeys in the guest. It does not
@@ -29,7 +29,7 @@ off until you enable it.
 restart and when its password-confirmation interval expires.
 
 Then lock 1Password and use its fingerprint button. Focus the VM while approving
-the Mac's **Unlock 1Password in the focused Try Omarchy guest** prompt.
+the Mac's **Unlock 1Password in the focused Try NixOS guest** prompt.
 If Touch ID is denied or unavailable, a guest password dialog uses the standard
 polkit PAM session. The 1Password account-password option remains available.
 

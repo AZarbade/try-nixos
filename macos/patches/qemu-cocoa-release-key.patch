@@ -1,7 +1,7 @@
-From: Try Omarchy contributors
+From: Try NixOS contributors
 Subject: [PATCH] cocoa: release the keyboard and mouse from a shortcut
 
-Applies after the Try Omarchy host-shortcuts patch.
+Applies after the Try NixOS host-shortcuts patch.
 
 Full grab keeps every key inside the guest while its window is key,
 including Command-Tab. In immersive full screen, with the menu bar and

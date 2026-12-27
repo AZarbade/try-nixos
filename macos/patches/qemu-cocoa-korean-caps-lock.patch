@@ -1,7 +1,7 @@
-From: Try Omarchy contributors
+From: Try NixOS contributors
 Subject: [PATCH] cocoa: follow the Mac input source and its Caps Lock switch
 
-Applies after the Try Omarchy Cocoa input patches.
+Applies after the Try NixOS Cocoa input patches.
 
 On a Mac with a Korean input source, Caps Lock is the 한/영 key: a short
 press switches the input source and a long press locks capitals. Before

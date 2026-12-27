@@ -1,6 +1,6 @@
 # Audio continuity under graphics load
 
-> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try NixOS roadmap](nixos-roadmap.md).
 
 ## Problem and behavior
 
@@ -45,7 +45,7 @@ runtime and measured each on an M4 Max:
   permission, a slow or wedged USB device) ran under QEMU's global lock on a
   vCPU thread, and the whole VM stopped, for minutes in OmacVM's reports.
   The guest now gets silence until the device opens, or plays to nobody if it
-  never does; QEMU's log says "Try Omarchy: sound: the Mac's audio device
+  never does; QEMU's log says "Try NixOS: sound: the Mac's audio device
   does not answer" and "... works again".
 
 In the guest, the `try-omarchy` package starts RTKit with `--no-canary`.

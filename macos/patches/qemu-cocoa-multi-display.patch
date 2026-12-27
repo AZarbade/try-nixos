@@ -320,17 +320,17 @@
 +        return;
 +    }
 +    if (head->full_screen_tries > 0 && ![NSApp isActive]) {
-+        info_report("Try Omarchy: display %u enters full screen once the app is active",
++        info_report("Try NixOS: display %u enters full screen once the app is active",
 +                    index + 1);
 +        return;
 +    }
 +    if (head->full_screen_tries >= COCOA_FULL_SCREEN_TRIES) {
-+        warn_report("Try Omarchy: display %u did not enter full screen", index + 1);
++        warn_report("Try NixOS: display %u did not enter full screen", index + 1);
 +        head->full_screen_wanted = false;
 +        return;
 +    }
 +    if (head->full_screen_tries++) {
-+        info_report("Try Omarchy: display %u did not enter full screen; asking again",
++        info_report("Try NixOS: display %u did not enter full screen; asking again",
 +                    index + 1);
 +    }
 +    [head->window toggleFullScreen:nil];
@@ -945,7 +945,7 @@
 +    QemuCocoaHead *head = [cocoa_view_of_window(window) head];
 +
 +    head->full_screen_entering = false;
-+    warn_report("Try Omarchy: display %u failed to enter full screen (active %d, level %ld)",
++    warn_report("Try NixOS: display %u failed to enter full screen (active %d, level %ld)",
 +                head->index + 1, [NSApp isActive], (long)[window level]);
 +}
 +
@@ -1401,7 +1401,7 @@
 +        return;
 +    }
 +    secondary_heads_enabled = true;
-+    info_report("Try Omarchy: '%s' renders with GL; %u more display(s) join",
++    info_report("Try NixOS: '%s' renders with GL; %u more display(s) join",
 +                name, head_count - 1);
 +    dispatch_async(dispatch_get_main_queue(), ^{
 +        for (unsigned i = 1; i < head_count; i++) {
@@ -1423,7 +1423,7 @@
 +        heads[i].logicalSize = NSZeroSize;
 +        qemu_console_set_ui_info(heads[i].dcl.con, &info, false);
 +    }
-+    info_report("Try Omarchy: guest reset; %u display(s) wait for the next desktop",
++    info_report("Try NixOS: guest reset; %u display(s) wait for the next desktop",
 +                head_count - 1);
 +}
 +
@@ -1515,7 +1515,7 @@
 +        if (sscanf(entries[i], "Virtual-%u:%dx%d%n", &output, &x, &y, &end) != 3 ||
 +            end < 0 || entries[i][end] || output != i + 1 ||
 +            x < 0 || y < 0 || x > COCOA_MAX_DESKTOP || y > COCOA_MAX_DESKTOP) {
-+            warn_report("Try Omarchy: ignoring display layout entry '%s'", entries[i]);
++            warn_report("Try NixOS: ignoring display layout entry '%s'", entries[i]);
 +            break;
 +        }
 +        heads[i].index = i;
@@ -1558,11 +1558,11 @@
 +            con = qemu_console_lookup_by_index(i);
 +        }
 +        if (!con || !qemu_console_is_graphic(con)) {
-+            warn_report("Try Omarchy: no console for display %u; using %u display(s)", i + 1, i);
++            warn_report("Try NixOS: no console for display %u; using %u display(s)", i + 1, i);
 +            break;
 +        }
 +        if (!screen) {
-+            warn_report("Try Omarchy: no display at %dx%d for Virtual-%u; using %u display(s)",
++            warn_report("Try NixOS: no display at %dx%d for Virtual-%u; using %u display(s)",
 +                        head->desktop_x, head->desktop_y, i + 1, i);
 +            break;
 +        }
@@ -1639,7 +1639,7 @@
      notch_panel_enabled = !getenv("TRYOMARCHY_NOTCH") ||
                            strcmp(getenv("TRYOMARCHY_NOTCH"), "0") != 0;
      if (!notch_panel_enabled) {
-         info_report("Try Omarchy: full screen stays below the camera strip (TRYOMARCHY_NOTCH=0)");
+         info_report("Try NixOS: full screen stays below the camera strip (TRYOMARCHY_NOTCH=0)");
      }
      cocoa_notch_hook_install();
 +    cocoa_add_heads(controller);
@@ -1684,7 +1684,7 @@
 +        [heads[i].view updateUIInfo];
 +    }
 +    if (head_count > 1) {
-+        info_report("Try Omarchy: %u displays", head_count);
++        info_report("Try NixOS: %u displays", head_count);
 +        qemu_register_reset(cocoa_guest_reset, NULL);
 +    }
      qemu_register_reset(cocoa_caps_lock_reset, NULL);

@@ -30,7 +30,7 @@ test_root=$(mktemp -d '/private/tmp/omarchy-qemu-test.XXXXXX')
 stale_runs=()
 trap '/bin/rm -rf "$test_root" ${stale_runs[@]+"${stale_runs[@]}"}' EXIT HUP INT TERM
 
-app="$test_root/Try Omarchy.app"
+app="$test_root/Try NixOS.app"
 resources="$app/Contents/Resources"
 shims="$test_root/bin"
 mkdir -p "$app/Contents/MacOS" "$resources/guest" "$resources/firmware" \
@@ -57,9 +57,9 @@ SH
 # records every other invocation. It never starts: a real launch fails with
 # "QEMU exited before it was ready" after the storage work is done.
 write_qemu() { # extra-markers...
-  cat >"$resources/runtime/bin/Try Omarchy" <<SH
+  cat >"$resources/runtime/bin/Try NixOS" <<SH
 #!/bin/bash
-# TryOmarchy.icns OMARCHY_SDL_AUDIO_CONTROL_DIRECTORY guest_owner_uid $*
+# TryNixOS.icns OMARCHY_SDL_AUDIO_CONTROL_DIRECTORY guest_owner_uid $*
 if [[ "\$*" == "-device help" ]]; then
   for device in hda-micro intel-hda virtconsole virtserialport virtio-balloon-pci virtio-9p-pci \\
     virtio-blk-pci virtio-gpu-gl-pci virtio-keyboard-pci virtio-net-pci virtio-rng-pci \\
@@ -80,7 +80,7 @@ if [[ -f \$info ]]; then
 fi
 exit 1
 SH
-  chmod 755 "$resources/runtime/bin/Try Omarchy"
+  chmod 755 "$resources/runtime/bin/Try NixOS"
 }
 write_qemu 'exact bus 0 matching' 'host-keys must be keycodes' 'media-keys=on|off' 'optional +ctrl, +opt, +shift or +cmd'
 # The fake factory is stored uncompressed; "decompressing" copies it.
@@ -258,26 +258,26 @@ assert_not_contains "$(grep "host settings:" <<<"$output")" "tryomarchy.display_
 assert_not_contains "$(grep "host settings:" <<<"$output")" "ssh_from"
 
 # --- the window, the Dock and the menus follow the product -----------------------------
-assert_contains "$output" " -name guest=Try Omarchy "
+assert_contains "$output" " -name guest=Try NixOS "
 assert_contains "$output" "Product icon: none"
-printf 'icon' >"$resources/TryOmarchy.icns"
+printf 'icon' >"$resources/TryNixOS.icns"
 printf 'icon' >"$test_root/Installer.icns"
 output=$(launch)
-assert_contains "$output" "Product icon: $resources/TryOmarchy.icns"
+assert_contains "$output" "Product icon: $resources/TryNixOS.icns"
 output=$(OMARCHY_PRODUCT_NAME='Omarchy, Installer' OMARCHY_PRODUCT_ICON="$test_root/Installer.icns" launch)
 assert_contains "$output" "/product/Omarchy, Installer.app/Contents/MacOS/Omarchy, Installer -name guest=Omarchy,, Installer "
 assert_contains "$output" "Product icon: $test_root/Installer.icns"
 output=$(OMARCHY_PRODUCT_NAME='Omarchy/Installer' launch)
-assert_contains "$output" "$resources/runtime/bin/Try Omarchy -name guest=Omarchy/Installer "
+assert_contains "$output" "$resources/runtime/bin/Try NixOS -name guest=Omarchy/Installer "
 # 64 flags are 512 bytes, over the 255-byte limit for a file name.
 flags=$(printf '\xf0\x9f\x87\xa7\xf0\x9f\x87\xb7%.0s' {1..64})
 output=$(OMARCHY_PRODUCT_NAME=$flags launch)
-assert_contains "$output" "$resources/runtime/bin/Try Omarchy -name "
+assert_contains "$output" "$resources/runtime/bin/Try NixOS -name "
 assert_not_contains "$output" "/product/"
 # The bundle adds .app, so 252 bytes no longer fit.
 long_name=$(printf 'x%.0s' {1..252})
 output=$(OMARCHY_PRODUCT_NAME=$long_name launch)
-assert_contains "$output" "$resources/runtime/bin/Try Omarchy -name guest=$long_name "
+assert_contains "$output" "$resources/runtime/bin/Try NixOS -name guest=$long_name "
 output=$(OMARCHY_PRODUCT_NAME='Omarchy & <Co>' launch)
 assert_contains "$output" "/product/Omarchy & <Co>.app/Contents/MacOS/Omarchy & <Co> -name "
 for icon in Installer.icns "$test_root/missing.icns" "$test_root"; do
@@ -288,7 +288,7 @@ for name in ' Omarchy' 'Omarchy ' $'Omarchy\nInstaller'; do
   output=$(OMARCHY_PRODUCT_NAME=$name launch) && fail "the product name [$name] was accepted"
   assert_contains "$output" "OMARCHY_PRODUCT_NAME must be a single-line name"
 done
-rm "$resources/TryOmarchy.icns"
+rm "$resources/TryNixOS.icns"
 
 # --- an app without settings or Stay Awake leaves their ports out ---------------------
 output=$(OMARCHY_QEMU_GPU_BRIDGES='clipboard authentication camera battery timezone' launch)
@@ -396,8 +396,8 @@ assert_contains "$output" "run-qemu-gpu: QEMU exited before it was ready"
 [[ -d $alive ]] || fail "a live run directory was removed"
 work=$(sed -n 's/.*unix:\/tmp\/\(omarchy-qemu-gpu\.[A-Za-z0-9]*\)\/qmp.sock.*/\1/p' "$test_root/qemu-invocations" | head -1)
 [[ -n $work && ! -e /private/tmp/$work ]] || fail "the run directory was not removed"
-[[ $(<"$test_root/qemu-executables") == "$resources/runtime/bin/Try Omarchy -> " ]] ||
-  fail "Try Omarchy did not start its QEMU directly"
+[[ $(<"$test_root/qemu-executables") == "$resources/runtime/bin/Try NixOS -> " ]] ||
+  fail "Try NixOS did not start its QEMU directly"
 # A smaller size never shrinks the disk. Another product starts QEMU from an
 # app bundle with its name, which the Dock shows.
 : >"$test_root/qemu-executables"
@@ -406,7 +406,7 @@ launch >/dev/null && fail "the fake QEMU launch succeeded"
 [[ $(stat -f %z "$state/shell/disk.img") == 1073741824 ]] || fail "the disk changed size"
 product_start=$(head -1 "$test_root/qemu-executables")
 [[ $product_start =~ ^/private/tmp/omarchy-qemu-gpu\.[A-Za-z0-9]{6}/product/Omarchy\ Installer\.app/Contents/MacOS/Omarchy\ Installer\ -\>\ (.*)$ &&
-  ${BASH_REMATCH[1]} == "$resources/runtime/bin/Try Omarchy" ]] || fail "QEMU did not start under the product's name: $product_start"
+  ${BASH_REMATCH[1]} == "$resources/runtime/bin/Try NixOS" ]] || fail "QEMU did not start under the product's name: $product_start"
 [[ $(tail -n +2 "$test_root/qemu-executables") == $'CFBundleExecutable=Omarchy Installer\nCFBundleName=Omarchy Installer\nCFBundleDisplayName=Omarchy Installer\nCFBundlePackageType=APPL' ]] ||
   fail "the product's app bundle does not name the product"
 assert_contains "$(<"$test_root/qemu-invocations")" "-name guest=Omarchy Installer "
@@ -471,7 +471,7 @@ write_qemu 'exact bus 0 matching' 'host-keys must be keycodes' 'media-keys=on|of
 launch_env=(OMARCHY_QEMU_GPU_HOST_KEYS=144,145)
 output=$(launch)
 assert_contains "$output" "swap-opt-cmd=off,host-keys=144:145 "
-# Empty sends every dedicated key to Omarchy: no option at all, so a QEMU
+# Empty sends every dedicated key to NixOS: no option at all, so a QEMU
 # without the host-keys patch still launches.
 write_qemu 'exact bus 0 matching'
 launch_env=(OMARCHY_QEMU_GPU_HOST_KEYS=)
@@ -509,13 +509,13 @@ launch_env=(OMARCHY_QEMU_GPU_HOST_KEYS="$host_keys,1+ctrl" OMARCHY_QEMU_GPU_STAT
 output=$(launch) && fail "65 host shortcuts were accepted"
 assert_contains "$output" "at most 64 shortcuts"
 [[ ! -e $test_root/untouched ]] || fail "too many host shortcuts touched storage"
-# Media transport keys go to Omarchy only when enabled.
+# Media transport keys go to NixOS only when enabled.
 launch_env=(OMARCHY_QEMU_GPU_MEDIA_KEYS=1)
 output=$(launch)
 assert_contains "$output" "swap-opt-cmd=off,host-keys=131:144:145:160:176:177:178,media-keys=on "
 write_qemu 'exact bus 0 matching' 'host-keys must be keycodes'
 output=$(launch) && fail "a QEMU without the media-keys option was accepted"
-assert_contains "$output" "cannot send the Mac's media keys to Omarchy"
+assert_contains "$output" "cannot send the Mac's media keys to NixOS"
 write_qemu 'exact bus 0 matching' 'host-keys must be keycodes' 'media-keys=on|off' 'optional +ctrl, +opt, +shift or +cmd'
 launch_env=(OMARCHY_QEMU_GPU_MEDIA_KEYS=2 OMARCHY_QEMU_GPU_STATE_ROOT="$test_root/untouched")
 output=$(launch) && fail "media keys 2 were accepted"
@@ -620,7 +620,7 @@ assert_not_contains "$output" "Launch phase: preparing"
 fresh="$test_root/fresh"
 launch_env=(OMARCHY_QEMU_GPU_STATE_ROOT="$fresh")
 output=$(launch) && fail "a new VM was created without the factory image"
-assert_contains "$output" "run-qemu-gpu: the Omarchy image has not been downloaded"
+assert_contains "$output" "run-qemu-gpu: the NixOS image has not been downloaded"
 launch_env=(OMARCHY_QEMU_GPU_STATE_ROOT="$fresh" OMARCHY_QEMU_GPU_FACTORY_IMAGE=relative.img.zst)
 output=$(launch) && fail "a relative factory image was accepted"
 assert_contains "$output" "OMARCHY_QEMU_GPU_FACTORY_IMAGE must be an absolute path"
@@ -639,7 +639,7 @@ assert_not_contains "$output" "Launch progress: 100"
 printf 'damaged' >"$test_root/damaged.img.zst"
 launch_env=(OMARCHY_QEMU_GPU_STATE_ROOT="$test_root/damaged" OMARCHY_QEMU_GPU_FACTORY_IMAGE="$test_root/damaged.img.zst")
 output=$(launch) && fail "a damaged factory image was accepted"
-assert_contains "$output" "run-qemu-gpu: the Omarchy factory image is damaged"
+assert_contains "$output" "run-qemu-gpu: the NixOS factory image is damaged"
 # The bundled image wins over a download.
 launch_env=(OMARCHY_QEMU_GPU_STATE_ROOT="$test_root/bundled" OMARCHY_QEMU_GPU_FACTORY_IMAGE="$test_root/damaged.img.zst")
 mv "$downloaded" "$resources/guest/try-nixos-aarch64.img.zst"

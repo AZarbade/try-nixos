@@ -47,7 +47,7 @@ resources_dir=$(cd "$script_dir/.." && pwd -P)
 contents_dir=$(cd "$resources_dir/.." && pwd -P)
 app_bundle=$(cd "$contents_dir/.." && pwd -P)
 guest_input=${1:-"$resources_dir/guest"}
-qemu_bin="$resources_dir/runtime/bin/Try Omarchy"
+qemu_bin="$resources_dir/runtime/bin/Try NixOS"
 native_bridge="$contents_dir/MacOS/omarchy-vm-helper"
 zstd_bin="$resources_dir/runtime/bin/zstd"
 firmware_code=${OMARCHY_SHELL_FIRMWARE:-"$resources_dir/firmware/edk2-aarch64-code.fd"}
@@ -138,7 +138,7 @@ require_free_space() { # path bytes
   local available
   available=$(free_bytes "$1") || fail "cannot determine free space on the volume holding $1"
   ((available >= $2)) ||
-    fail "not enough free space for the Omarchy VM: $(($2 / 1048576)) MiB required, $((available / 1048576)) MiB available"
+    fail "not enough free space for the NixOS VM: $(($2 / 1048576)) MiB required, $((available / 1048576)) MiB available"
 }
 
 # The storage folder's marker: a private regular file holding exactly the
@@ -166,7 +166,7 @@ open_storage() {
   # VM disks are sparse APFS clones; other filesystems would allocate every byte.
   filesystem=$(volume_filesystem "$state_root") || filesystem=''
   [[ -n $filesystem ]] || fail "cannot determine the filesystem holding $state_root"
-  [[ $filesystem == apfs ]] || fail "the Omarchy VM requires an APFS volume; $state_root is on $filesystem"
+  [[ $filesystem == apfs ]] || fail "the NixOS VM requires an APFS volume; $state_root is on $filesystem"
 
   # The app checks this marker before it stores its per-workspace settings here.
   root_marker="$state_root/.omarchy-qemu-storage"
@@ -213,7 +213,7 @@ fi
 # --- QEMU capabilities -------------------------------------------------------------
 # The app's signature covers the runtime; these catch a development build
 # staged without the project's QEMU patches.
-for marker in TryOmarchy.icns OMARCHY_SDL_AUDIO_CONTROL_DIRECTORY guest_owner_uid; do
+for marker in TryNixOS.icns OMARCHY_SDL_AUDIO_CONTROL_DIRECTORY guest_owner_uid; do
   LC_ALL=C grep -aFq "$marker" "$qemu_bin" || fail "the bundled QEMU lacks the project patches; run make runtime"
 done
 qemu_devices=$("$qemu_bin" -device help 2>&1) || fail "cannot inspect the bundled QEMU"
@@ -228,7 +228,7 @@ done
 
 # --- bridges -----------------------------------------------------------------
 # Audio and the guest status always run. The app that starts the VM chooses
-# the others; without settings the guest has no settings port, so Omarchy's
+# the others; without settings the guest has no settings port, so NixOS's
 # Setup menu shows no row for an app that cannot open them, and without
 # stay-awake it has no Stay Awake port.
 enabled_bridges=${OMARCHY_QEMU_GPU_BRIDGES-clipboard authentication camera battery timezone stay-awake settings}
@@ -241,9 +241,9 @@ done
 bridge_enabled() { [[ " $enabled_bridges " == *" $1 "* ]]; }
 
 # --- product -----------------------------------------------------------------
-# QEMU owns the Omarchy window, so its Dock entry, icon and menus name the app
-# that runs the VM: Try Omarchy, or the app that embeds the kit.
-product_name=${OMARCHY_PRODUCT_NAME:-Try Omarchy}
+# QEMU owns the NixOS window, so its Dock entry, icon and menus name the app
+# that runs the VM: Try NixOS, or the app that embeds the kit.
+product_name=${OMARCHY_PRODUCT_NAME:-Try NixOS}
 [[ ${#product_name} -le 1024 && $product_name != *[[:cntrl:]]* && $product_name =~ ^[^[:space:]](.*[^[:space:]])?$ ]] ||
   fail "OMARCHY_PRODUCT_NAME must be a single-line name without surrounding spaces"
 unset TRYOMARCHY_PRODUCT_ICON
@@ -251,8 +251,8 @@ if [[ -n ${OMARCHY_PRODUCT_ICON:-} ]]; then
   [[ $OMARCHY_PRODUCT_ICON == /* && $OMARCHY_PRODUCT_ICON != *[[:cntrl:]]* && -f $OMARCHY_PRODUCT_ICON ]] ||
     fail "OMARCHY_PRODUCT_ICON must be the absolute path of an icon file"
   export TRYOMARCHY_PRODUCT_ICON=$OMARCHY_PRODUCT_ICON
-elif [[ -f $resources_dir/TryOmarchy.icns ]]; then
-  export TRYOMARCHY_PRODUCT_ICON="$resources_dir/TryOmarchy.icns"
+elif [[ -f $resources_dir/TryNixOS.icns ]]; then
+  export TRYOMARCHY_PRODUCT_ICON="$resources_dir/TryNixOS.icns"
 fi
 
 # --- resources ---------------------------------------------------------------
@@ -312,7 +312,7 @@ fi
 
 # The camera housing of the Mac's built-in panel, one WIDTHxHEIGHT:TOP per
 # display mode in pixels: QEMU's full screen covers the strip beside it, and
-# the guest describes it to Omarchy's bar. Nothing on a Mac without a notch,
+# the guest describes it to NixOS's bar. Nothing on a Mac without a notch,
 # or with the launcher's Camera notch setting off (OMARCHY_QEMU_GPU_NOTCH=0):
 # full screen then stays below the housing, which QEMU reads as
 # TRYOMARCHY_NOTCH=0. The notch is cosmetic, so a failed probe only leaves it
@@ -432,7 +432,7 @@ esac
 
 # Mac keycodes that stay with macOS while full grab owns the keyboard. Unset
 # keeps the app's defaults (brightness, Mission Control, Spotlight,
-# Dictation, Do Not Disturb); empty sends every dedicated key to Omarchy.
+# Dictation, Do Not Disturb); empty sends every dedicated key to NixOS.
 # A keycode with modifiers, such as 124+ctrl, is a shortcut that stays with
 # macOS only while exactly those modifiers are held. QEMU separates options
 # with commas, so the display option lists them with colons.
@@ -459,7 +459,7 @@ if [[ -n $host_keys ]]; then
   cocoa_host_keys=",host-keys=${host_keys//,/:}"
 fi
 
-# Media transport keys go to Omarchy only when the Keyboard setting says so.
+# Media transport keys go to NixOS only when the Keyboard setting says so.
 case ${OMARCHY_QEMU_GPU_MEDIA_KEYS:-0} in
   0) cocoa_media_keys="" ;;
   1) cocoa_media_keys=",media-keys=on" ;;
@@ -467,10 +467,10 @@ case ${OMARCHY_QEMU_GPU_MEDIA_KEYS:-0} in
 esac
 if [[ -n $cocoa_media_keys ]]; then
   LC_ALL=C grep -aFq 'media-keys=on|off' "$qemu_bin" ||
-    fail "the bundled QEMU cannot send the Mac's media keys to Omarchy; run make runtime"
+    fail "the bundled QEMU cannot send the Mac's media keys to NixOS; run make runtime"
 fi
 
-# The shortcut that gives macOS the keyboard and mouse until Omarchy is
+# The shortcut that gives macOS the keyboard and mouse until NixOS is
 # focused again, as a keycode with modifiers, such as 5+ctrl+opt. Unset or
 # empty keeps QEMU's own Control-Option-G, which releases only the mouse.
 release_key=${OMARCHY_QEMU_GPU_RELEASE_KEY-}
@@ -556,8 +556,8 @@ prepare_factory_disk() {
     rm -f "$factory_disk.partial"
   fi
   [[ -n $compressed && -f $compressed && ! -L $compressed ]] ||
-    fail "the Omarchy image has not been downloaded; open Try Omarchy to download it"
-  echo '[qemu-gpu] Preparing the Omarchy factory disk (first launch only)...' >&2
+    fail "the NixOS image has not been downloaded; open Try NixOS to download it"
+  echo '[qemu-gpu] Preparing the NixOS factory disk (first launch only)...' >&2
   echo '[qemu-gpu] Launch phase: verifying' >&2
   local stale
   for stale in "$factory_cache"/*.img "$factory_cache"/*.partial; do
@@ -567,14 +567,14 @@ prepare_factory_disk() {
   require_free_space "$factory_cache" $((disk_bytes / 2 + 1073741824))
   local actual available
   actual=$(/usr/bin/shasum -a 256 "$compressed" | cut -d' ' -f1)
-  [[ $actual == "$compressed_sha" ]] || fail "the Omarchy factory image is damaged: $compressed"
+  [[ $actual == "$compressed_sha" ]] || fail "the NixOS factory image is damaged: $compressed"
   echo '[qemu-gpu] Launch phase: preparing' >&2
   # A failed decompression (most often a full disk) must not leave gigabytes
   # of partial disk behind.
   if ! decompress_factory_disk; then
     rm -f "$factory_disk.partial"
     available=$(free_bytes "$factory_cache") || available=0
-    ((available >= 1073741824)) || fail "not enough free space to prepare the Omarchy VM; free up some space and launch again"
+    ((available >= 1073741824)) || fail "not enough free space to prepare the NixOS VM; free up some space and launch again"
     fail "could not decompress the factory disk"
   fi
   [[ $(stat -f %z "$factory_disk.partial") == "$disk_bytes" ]] || fail "the factory disk has the wrong size"
@@ -907,10 +907,10 @@ if ((dry_run)); then
 fi
 
 if [[ $storage_mode == persistent ]]; then
-  echo "[qemu-gpu] Starting the persistent Omarchy VM with $vcpu_count vCPUs and $memory_mib MiB RAM." >&2
+  echo "[qemu-gpu] Starting the persistent NixOS VM with $vcpu_count vCPUs and $memory_mib MiB RAM." >&2
   echo "[qemu-gpu] User data: $vm_dir" >&2
 else
-  echo "[qemu-gpu] Starting a disposable Omarchy VM with $vcpu_count vCPUs and $memory_mib MiB RAM." >&2
+  echo "[qemu-gpu] Starting a disposable NixOS VM with $vcpu_count vCPUs and $memory_mib MiB RAM." >&2
 fi
 echo "[qemu-gpu] Port forwarding: $port_forwarding_summary" >&2
 [[ -z $shared_folder ]] || echo "[qemu-gpu] Shared folder: $shared_folder (guest ~/$shared_folder_name)" >&2
@@ -976,10 +976,10 @@ while is_running "$qemu_pid"; do
   if [[ $QEMU_NETWORK_MODE == bridged ]]; then
     if [[ -f $QEMU_NETWORK_DIRECTORY/failed ]]; then
       cat "$QEMU_NETWORK_DIRECTORY/log" >&2
-      fail "the network helper stopped while Omarchy was running"
+      fail "the network helper stopped while NixOS was running"
     fi
     [[ -d $QEMU_NETWORK_DIRECTORY && ! -f $QEMU_NETWORK_DIRECTORY/done ]] ||
-      fail "the networking session ended while Omarchy was running"
+      fail "the networking session ended while NixOS was running"
   fi
   for index in "${!bridge_names[@]}"; do
     pid=${bridge_pids[$index]}

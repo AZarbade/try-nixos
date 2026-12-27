@@ -65,7 +65,7 @@ enum ApplicationHelpLink: Int, CaseIterable {
 
     var title: String {
         switch self {
-        case .usage: "Try Omarchy Help"
+        case .usage: "Try NixOS Help"
         case .troubleshooting: "Troubleshooting"
         case .reportIssue: "Report an Issue…"
         }
@@ -204,12 +204,12 @@ enum ApplicationPresentation {
 /// it starts, so without this alert a failure is silent.
 @MainActor
 enum LaunchFailureAlert {
-    nonisolated static let damagedAppAdvice = "Download Try Omarchy again and replace this copy. Your VM and settings are kept."
+    nonisolated static let damagedAppAdvice = "Download Try NixOS again and replace this copy. Your VM and settings are kept."
 
     static func alert(for error: Error, advice: String? = nil) -> NSAlert {
         let alert = NSAlert()
         alert.alertStyle = .critical
-        alert.messageText = "Try Omarchy can\u{2019}t start"
+        alert.messageText = "Try NixOS can\u{2019}t start"
         alert.informativeText = [error.localizedDescription, advice].compactMap { $0 }.joined(separator: "\n\n")
         alert.addButton(withTitle: "Quit")
         return alert

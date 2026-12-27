@@ -1,8 +1,8 @@
 # Camera notch
 
-> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try NixOS roadmap](nixos-roadmap.md).
 
-On a MacBook with a camera notch, Try Omarchy's full screen uses the whole
+On a MacBook with a camera notch, Try NixOS's full screen uses the whole
 panel, the strip beside the housing included, and Omarchy's own bar sits in
 that strip like the macOS menu bar does. Nothing in Omarchy is patched: the
 guest describes the Mac's housing in the file Omarchy already reads for

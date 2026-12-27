@@ -1,6 +1,6 @@
 # NixOS on a Mac
 
-Try Nixos runs a NixOS virtual machine on Apple Silicon. This is what works in the current minimal guest and what is deferred.
+Try NixOS runs a NixOS virtual machine on Apple Silicon. This is what works in the current minimal guest and what is deferred.
 
 ## What works
 
@@ -23,7 +23,7 @@ The following belong to the NixOS guest roadmap and are not implemented yet:
 - staying awake, time-zone following and clock recovery;
 - SSH enabling and guest updates.
 
-See the [Try Nixos roadmap](../docs/nixos-roadmap.md).
+See the [Try NixOS roadmap](../docs/nixos-roadmap.md).
 
 ## Different from real hardware
 

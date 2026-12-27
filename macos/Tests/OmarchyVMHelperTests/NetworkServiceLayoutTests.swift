@@ -40,7 +40,7 @@ struct NetworkServiceLayoutTests {
         try bundle.add(bundle.layout.fullAppJob)
         try bundle.addKitRuntime()
         #expect(bundle.layout.registration == .thisApp)
-        #expect(bundle.layout.bridgedNetwork(productName: "Try Omarchy", check: { _, _ in
+        #expect(bundle.layout.bridgedNetwork(productName: "Try NixOS", check: { _, _ in
             Issue.record("the full app checks its daemon as it registers it"); return nil
         }) == .available)
     }
@@ -110,7 +110,7 @@ struct NetworkServiceLayoutTests {
         let ready = controls(started: .available)
         #expect(ready.status() == "Networking helper ready" && ready.isReady())
         let registeredSince = controls(started: .unavailable("Not approved."), current: .available)
-        #expect(registeredSince.status() == "Networking helper ready. Omarchy uses it from the next start.")
+        #expect(registeredSince.status() == "Networking helper ready. NixOS uses it from the next start.")
         #expect(registeredSince.isReady())
         let removedSince = controls(started: .available, current: .unavailable("Not registered."))
         #expect(removedSince.status() == "Not registered." && !removedSince.isReady())
@@ -123,7 +123,7 @@ struct NetworkServiceLayoutTests {
         #expect(live.isReady())
 
         try bundle.add(bundle.layout.fullAppJob)
-        let fullApp = controls(started: nil, productName: "Try Omarchy")
+        let fullApp = controls(started: nil, productName: "Try NixOS")
         #expect(fullApp.repair != nil && fullApp.remove != nil)
     }
 }

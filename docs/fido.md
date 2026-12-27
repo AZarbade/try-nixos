@@ -1,8 +1,8 @@
 # USB FIDO keys
 
-> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try Nixos roadmap](nixos-roadmap.md).
+> **Deferred in the NixOS guest.** This document describes the Arch/Omarchy-era integration or design. The current minimal NixOS guest does not implement it yet; see the [Try NixOS roadmap](nixos-roadmap.md).
 
-The experimental FIDO bridge gives one explicitly selected USB FIDO interface to one Try Omarchy VM. It is off unless `OMARCHY_QEMU_GPU_FIDO_DEVICE` names an interface from the helper's discovery command. Discovery uses the USB transport, FIDO usage page `0xf1d0`, usage `1`, and a validated HID descriptor. The bridge supports unnumbered 64-byte input and output reports. Other layouts are listed as unsupported and are never opened.
+The experimental FIDO bridge gives one explicitly selected USB FIDO interface to one Try NixOS VM. It is off unless `OMARCHY_QEMU_GPU_FIDO_DEVICE` names an interface from the helper's discovery command. Discovery uses the USB transport, FIDO usage page `0xf1d0`, usage `1`, and a validated HID descriptor. The bridge supports unnumbered 64-byte input and output reports. Other layouts are listed as unsupported and are never opened.
 
 The selector is an IORegistry entry ID, not a vendor or product filter. A missing selection fails without choosing another key, even if an identical model is attached. Replugging a key requires selecting its new ID. FIDO forwarding and experimental whole-device USB passthrough cannot be enabled together in this first version.
 

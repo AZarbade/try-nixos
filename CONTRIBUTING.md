@@ -1,6 +1,6 @@
 # Contributing
 
-Try Nixos runs a minimal NixOS guest in a virtual machine on an Apple Silicon Mac. Read the principles before you change anything. [AGENTS.md](AGENTS.md) covers the workflow and rules. It is written for coding agents, and it works for people too.
+Try NixOS runs a minimal NixOS guest in a virtual machine on an Apple Silicon Mac. Read the principles before you change anything. [AGENTS.md](AGENTS.md) covers the workflow and rules. It is written for coding agents, and it works for people too.
 
 ## Principles
 

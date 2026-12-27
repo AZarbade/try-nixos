@@ -1,6 +1,6 @@
 # Performance profiling
 
-> **Partly historical.** Host runtime findings remain useful; guest measurements and references to the `try-omarchy` Arch package are from the Arch/Omarchy guest. See the [Try Nixos roadmap](nixos-roadmap.md).
+> **Partly historical.** Host runtime findings remain useful; guest measurements and references to the `try-omarchy` Arch package are from the Arch/Omarchy guest. See the [Try NixOS roadmap](nixos-roadmap.md).
 
 CPU instructions execute through HVF on the Apple Silicon CPU. Graphics take a
 longer path: guest Mesa → VirGL → native macOS OpenGL → Cocoa. Accelerated
@@ -333,9 +333,9 @@ Video playback CPU, dropped frames, and battery cost need separate measurements.
 - After removing the fence experiment, `OMARCHY_RUNTIME_BUILD_JOBS=2 nice -n 10 make runtime`
   passed again. The final `nice -n 10 make test TEST_JOBS=2` passed with the counts
   above, including the profiler tests. No fence-context patch remains in the build.
-- `codesign --verify --deep --strict --verbose=2 'dist/app.noindex/Try Omarchy.app'`:
+- `codesign --verify --deep --strict --verbose=2 'dist/app.noindex/Try NixOS.app'`:
   the later current bundle passed outside the sandbox; the sandboxed attempt failed
-  with `CSSMERR_TP_NOT_TRUSTED`. `macos/verify-macos-compatibility.sh "$PWD/dist/app.noindex/Try Omarchy.app"`
+  with `CSSMERR_TP_NOT_TRUSTED`. `macos/verify-macos-compatibility.sh "$PWD/dist/app.noindex/Try NixOS.app"`
   passed for all 22 Mach-O images. Its compiled fence-poll function matches the
   unchanged optimized baseline, rather than the archived experiment. This artifact
   audit does not turn the earlier interrupted `make app` into a successful build.
@@ -449,7 +449,7 @@ Verification on macOS:
   that verified factory and the corrected runtime. The installed-identity
   build with `--configuration production --sign-identity` and the existing
   local signing certificate also passed all 22 Mach-O deployment checks.
-- `OMARCHY_QEMU_GPU_INSPECT_ONLY=1 'dist/app.noindex/Try Omarchy.app/Contents/Resources/scripts/run-qemu-gpu.sh'`:
+- `OMARCHY_QEMU_GPU_INSPECT_ONLY=1 'dist/app.noindex/Try NixOS.app/Contents/Resources/scripts/run-qemu-gpu.sh'`:
   passed the bundled factory contract. `git diff --check` passed.
 
 Raw GPU reports, pixel probes, build logs, screenshots and recordings remain
