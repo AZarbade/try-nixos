@@ -31,6 +31,20 @@ The configuration file is `~/.config/try-nixos/desktop/config.json`. You can rea
 
 Supported bar widget IDs are `logo`, `divider`, `workspaces`, `spacer`, `window`, `network`, `volume`, `tray`, `clock` and `text`. The full `bar.widgets` array defines their order and visibility.
 
+## Installing applications
+
+Use `try-nixos-install` to install applications into the persistent per-user Nix profile:
+
+```sh
+try-nixos-install search firefox
+try-nixos-install install firefox
+try-nixos-install list
+try-nixos-install upgrade
+try-nixos-install remove firefox
+```
+
+Installed applications appear in the existing Quickshell launcher on `Super+Space` (Command+Space) and their commands become available in new and existing terminals. Installation uses the NixOS 26.11 stable Nixpkgs branch and needs network access. Do not edit `/etc` or `/nix/store` directly.
+
 ## Overlays
 
 Use overlays only for changes the structured schema cannot express.

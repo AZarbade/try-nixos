@@ -5,7 +5,10 @@ let
   guestStatus = pkgs.writeScript "try-omarchy-guest-status" (builtins.readFile ./guest-status);
 in
 {
-  imports = [ ./desktop.nix ];
+  imports = [
+    ./desktop.nix
+    ./software.nix
+  ];
 
   system.stateVersion = "26.11";
 

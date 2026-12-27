@@ -10,6 +10,8 @@ The guest is a minimal NixOS system defined by the flake in `nixos/`. `make gues
 | `nixos/desktop/hyprland/hyprland.lua` | Hyprland Lua config adapted from the pinned Hyprland v0.57.2 example |
 | `nixos/desktop/quickshell/shell.qml` | Configurable Quickshell wallpaper, bar, status widgets, launcher and overlay loader |
 | `nixos/desktop/agent/` | `try-nixos-desktop` CLI, schema defaults, agent guide and package |
+| `nixos/software.nix` | Nix settings, pinned Nixpkgs registry alias and `try-nixos-install` package |
+| `nixos/install/` | Per-user application installer CLI and package |
 | `nixos/flake.lock` | The pinned nixpkgs revision |
 | `nixos/Containerfile` | The ARM64 Nix builder image |
 | `nixos/build-image.sh` | Builds the image and writes the manifest and checksums |
@@ -44,7 +46,7 @@ The desktop uses Hyprland with a vendored, read-only Lua config from the pinned 
 
 `try-omarchy-host-config.service` runs early, reads the `tryomarchy.host` systemd credential (up to 16 KiB, no newlines, printable characters only) and atomically writes it to `/run/try-omarchy/cmdline`. A boot without the credential leaves the file absent and succeeds. `try-omarchy-guest-status.service` writes a protocol 1 JSON line every 10 seconds to `/dev/virtio-ports/dev.tryomarchy.guest` with the NixOS release, system generation number and running and installed kernel versions.
 
-The desktop reads user customization from `~/.config/try-nixos/desktop/` and exposes `try-nixos-desktop` for agents and users. The guest seeds `~/AGENTS.md` when absent. See [customizing the desktop](../manual/customizing-desktop.md).
+The desktop reads user customization from `~/.config/try-nixos/desktop/` and exposes `try-nixos-desktop` for agents and users. The guest seeds `~/AGENTS.md` when absent. See [customizing the desktop](../manual/customizing-desktop.md). `try-nixos-install` manages applications in the per-user Nix profile from the NixOS 26.11 stable Nixpkgs branch; installed applications appear in the Quickshell launcher. See [installing applications](../manual/installing-apps.md).
 
 Notifications, OSDs, full theming, onboarding, shared folder, host bridges, guest update model and other deferred work are listed in the [Try NixOS roadmap](../docs/nixos-roadmap.md).
 

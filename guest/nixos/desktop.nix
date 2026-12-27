@@ -15,6 +15,10 @@ let
 
   hyprlandSession = pkgs.writeShellScript "try-nixos-hyprland-session" ''
     set -eu
+    profile="''${XDG_STATE_HOME:-$HOME/.local/state}/nix/profiles/profile"
+    mkdir -p "$HOME/.local/share/applications"
+    export PATH="$profile/bin:$PATH"
+    export XDG_DATA_DIRS="$profile/share:$HOME/.local/share:''${XDG_DATA_DIRS:-/run/current-system/sw/share:/usr/share}"
     config_path="$(${desktopCli}/bin/try-nixos-desktop render-hyprland 2>/dev/null)"
     if [ ! -f "$config_path" ]; then
       echo "try-nixos-desktop: could not render the Hyprland configuration" >&2
