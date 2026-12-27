@@ -1,13 +1,30 @@
 { config, lib, pkgs, ... }:
 
 let
-  hyprlandConfig = pkgs.writeText "hyprland.lua" (
-    lib.replaceStrings
-      [ "@foot@" "@quickshell@" ]
-      [ "${pkgs.foot}/bin/foot" "${pkgs.quickshell}/bin/quickshell" ]
-      (builtins.readFile ./desktop/hyprland/hyprland.lua)
-  );
-  sessionCommand = "${lib.getExe pkgs.uwsm} start -e -D Hyprland -F -- /run/current-system/sw/bin/Hyprland -c ${hyprlandConfig}";
+  desktopCli = pkgs.callPackage ./desktop/agent/package.nix {
+    foot = pkgs.foot;
+    quickshell = pkgs.quickshell;
+    hyprland = pkgs.hyprland;
+  };
+
+  quickshellConfig = pkgs.runCommand "try-nixos-quickshell-config" { } ''
+    mkdir -p $out
+    cp ${./desktop/quickshell/shell.qml} $out/shell.qml
+    cp ${./desktop/agent/defaults.json} $out/defaults.json
+  '';
+
+  hyprlandSession = pkgs.writeShellScript "try-nixos-hyprland-session" ''
+    set -eu
+    config_path="$(${desktopCli}/bin/try-nixos-desktop render-hyprland 2>/dev/null)"
+    if [ ! -f "$config_path" ]; then
+      echo "try-nixos-desktop: could not render the Hyprland configuration" >&2
+      exit 1
+    fi
+    exec /run/current-system/sw/bin/Hyprland -c "$config_path"
+  '';
+
+  sessionCommand = "${lib.getExe pkgs.uwsm} start -e -D Hyprland -F -- ${hyprlandSession}";
+
   greeterCommand = lib.escapeShellArgs [
     (lib.getExe pkgs.tuigreet)
     "--time"
@@ -16,6 +33,16 @@ let
     "--cmd"
     sessionCommand
   ];
+
+  seedGuide = pkgs.writeShellScript "try-nixos-desktop-guide" ''
+    set -eu
+    group="$(id -gn nixos)"
+    install -d -o nixos -g "$group" -m 0755 /home/nixos
+    guide="$(mktemp)"
+    ${desktopCli}/bin/try-nixos-desktop instructions > "$guide"
+    install -o nixos -g "$group" -m 0644 "$guide" /home/nixos/AGENTS.md
+    rm -f "$guide"
+  '';
 in
 {
   programs.hyprland = {
@@ -42,13 +69,27 @@ in
 
   environment.systemPackages = with pkgs; [
     adwaita-icon-theme
+    desktopCli
     foot
     networkmanager
     quickshell
     wireplumber
   ];
 
-  environment.etc."xdg/quickshell/try-nixos".source = ./desktop/quickshell;
+  environment.etc."xdg/quickshell/try-nixos".source = quickshellConfig;
+
+  systemd.services.try-nixos-desktop-guide = {
+    description = "Seed the Try NixOS desktop agent guide";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "local-fs.target" ];
+    unitConfig.ConditionPathExists = "!/home/nixos/AGENTS.md";
+    path = [ pkgs.coreutils ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${seedGuide}";
+    };
+  };
 
   services.greetd = {
     enable = true;

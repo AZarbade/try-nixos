@@ -9,6 +9,16 @@ import Quickshell.Wayland
 ShellRoot {
     id: root
 
+    readonly property string homeDir: Quickshell.env("HOME") || "/home/nixos"
+    readonly property string desktopDir: homeDir + "/.config/try-nixos/desktop"
+    readonly property string configPath: desktopDir + "/config.json"
+    readonly property string overlayPath: desktopDir + "/overlay.qml"
+
+    property var config: root.initialConfig
+    property string configError: ""
+    property string overlayError: ""
+    property bool overlayActive: false
+    property int overlayRevision: 0
     property bool launcherOpen: false
     property string query: ""
     property bool networkConnected: false
@@ -30,6 +40,136 @@ ShellRoot {
         }
         apps.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
         return apps;
+    }
+
+    function deepClone(value) {
+        if (Array.isArray(value)) {
+            return value.map(item => root.deepClone(item));
+        }
+        if (value && typeof value === "object") {
+            const result = {};
+            for (const key in value) {
+                result[key] = root.deepClone(value[key]);
+            }
+            return result;
+        }
+        return value;
+    }
+
+    function deepMerge(base, override) {
+        if (base && typeof base === "object" && !Array.isArray(base)
+                && override && typeof override === "object" && !Array.isArray(override)) {
+            const result = root.deepClone(base);
+            for (const key in override) {
+                if (key in result && result[key] && typeof result[key] === "object" && !Array.isArray(result[key])
+                        && override[key] && typeof override[key] === "object" && !Array.isArray(override[key])) {
+                    result[key] = root.deepMerge(result[key], override[key]);
+                } else {
+                    result[key] = root.deepClone(override[key]);
+                }
+            }
+            return result;
+        }
+        return root.deepClone(override);
+    }
+
+    function defaultsObject() {
+        try {
+            return JSON.parse(defaultsFile.text() || "{}");
+        } catch (error) {
+            console.warn("try-nixos-desktop: defaults are unavailable: " + error);
+            return {};
+        }
+    }
+
+    function readConfigDefaults() {
+        const defaults = root.defaultsObject();
+        try {
+            const text = userConfigFile.text();
+            if (!text || !text.trim().length) {
+                return defaults;
+            }
+            const user = JSON.parse(text);
+            if (!user || typeof user !== "object" || Array.isArray(user)) {
+                throw new Error("configuration must be a JSON object");
+            }
+            return root.deepMerge(defaults, user);
+        } catch (error) {
+            return defaults;
+        }
+    }
+
+    function loadConfig() {
+        try {
+            const defaults = root.defaultsObject();
+            const text = userConfigFile.text();
+            if (!text || !text.trim().length) {
+                config = defaults;
+                configError = "";
+                return;
+            }
+            const user = JSON.parse(text);
+            if (!user || typeof user !== "object" || Array.isArray(user)) {
+                throw new Error("configuration must be a JSON object");
+            }
+            config = root.deepMerge(defaults, user);
+            configError = "";
+        } catch (error) {
+            configError = String(error);
+            console.warn("try-nixos-desktop: keeping previous desktop settings: " + configError);
+        }
+    }
+
+    function reloadOverlay() {
+        overlayActive = false;
+        overlayRevision += 1;
+        overlayReloadTimer.restart();
+    }
+
+    readonly property var initialConfig: root.readConfigDefaults()
+    readonly property var theme: root.config.theme || ({})
+    readonly property var wallpaper: root.config.wallpaper || ({})
+    readonly property var bar: root.config.bar || ({})
+    readonly property var launcher: root.config.launcher || ({})
+
+    function wallpaperFillMode() {
+        switch (root.wallpaper.imageFillMode) {
+        case "PreserveAspectFit": return Image.PreserveAspectFit;
+        case "Stretch": return Image.Stretch;
+        case "Tile": return Image.Tile;
+        default: return Image.PreserveAspectCrop;
+        }
+    }
+
+    function wallpaperSource() {
+        const image = root.wallpaper.image || "";
+        if (!image.length) {
+            return "";
+        }
+        if (image.startsWith("file:") || image.startsWith("qrc:")) {
+            return image;
+        }
+        if (image.startsWith("/")) {
+            return "file://" + image;
+        }
+        const expanded = image.startsWith("~/") ? root.homeDir + image.slice(1) : root.desktopDir + "/" + image;
+        return "file://" + expanded;
+    }
+
+    function widgetComponent(id) {
+        switch (id) {
+        case "logo": return logoWidget;
+        case "divider": return dividerWidget;
+        case "workspaces": return workspacesWidget;
+        case "spacer": return spacerWidget;
+        case "window": return windowWidget;
+        case "network": return networkWidget;
+        case "volume": return volumeWidget;
+        case "tray": return trayWidget;
+        case "clock": return clockWidget;
+        case "text": return textWidget;
+        default: return spacerWidget;
+        }
     }
 
     function toggleLauncher() {
@@ -59,6 +199,53 @@ ShellRoot {
         appsList.positionViewAtIndex(selectedIndex, ListView.Contain);
     }
 
+    FileView {
+        id: defaultsFile
+        path: Qt.resolvedUrl("defaults.json")
+        blockLoading: true
+        preload: true
+        printErrors: true
+    }
+
+    FileView {
+        id: userConfigFile
+        path: root.configPath
+        blockLoading: true
+        preload: true
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+        onTextChanged: root.loadConfig()
+        onLoaded: root.loadConfig()
+        onLoadFailed: root.loadConfig()
+    }
+
+    FileView {
+        id: overlayFile
+        path: root.overlayPath
+        blockLoading: true
+        preload: true
+        printErrors: false
+        watchChanges: true
+        onFileChanged: {
+            reload();
+            root.reloadOverlay();
+        }
+        onTextChanged: {
+            if (overlayRevision === 0) {
+                root.reloadOverlay();
+            }
+        }
+        onLoaded: {
+            if (overlayRevision === 0) {
+                root.reloadOverlay();
+            }
+        }
+        onLoadFailed: {
+            overlayActive = false;
+        }
+    }
+
     IpcHandler {
         target: "launcher"
 
@@ -76,6 +263,26 @@ ShellRoot {
             if (root.launcherOpen) {
                 root.toggleLauncher();
             }
+        }
+    }
+
+    IpcHandler {
+        target: "desktop"
+
+        function reload(): void {
+            userConfigFile.reload();
+            overlayFile.reload();
+            root.loadConfig();
+            root.reloadOverlay();
+        }
+    }
+
+    Timer {
+        id: overlayReloadTimer
+        interval: 50
+        repeat: false
+        onTriggered: {
+            root.overlayActive = overlayFile.text().trim().length > 0;
         }
     }
 
@@ -136,20 +343,225 @@ ShellRoot {
         }
     }
 
+    Component { id: logoWidget
+        Item {
+            property var widgetData
+            implicitWidth: logoText.implicitWidth
+            implicitHeight: logoText.implicitHeight
+            Text {
+                id: logoText
+                text: root.bar.logo || "NixOS"
+                color: root.theme.accent
+                font.family: root.theme.fontFamily
+                font.weight: Font.Bold
+                font.pixelSize: root.theme.fontSizeMedium
+            }
+        }
+    }
+
+    Component { id: dividerWidget
+        Item {
+            property var widgetData
+            implicitWidth: dividerRect.width
+            implicitHeight: dividerRect.height
+            Rectangle {
+                id: dividerRect
+                width: 1
+                height: 20
+                color: root.bar.border
+            }
+        }
+    }
+
+    Component { id: workspacesWidget
+        Item {
+            property var widgetData
+            implicitWidth: workspaceRow.implicitWidth
+            implicitHeight: workspaceRow.implicitHeight
+            Row {
+                id: workspaceRow
+                spacing: 6
+                Repeater {
+                    model: Hyprland.workspaces
+                    delegate: Rectangle {
+                        required property var modelData
+                        width: 28
+                        height: 24
+                        radius: 7
+                        color: modelData.focused ? root.theme.accent : (modelData.active ? root.theme.accentMuted : "transparent")
+                        Text {
+                            anchors.centerIn: parent
+                            text: modelData.name
+                            color: modelData.focused ? root.theme.onAccent : root.theme.foregroundMuted
+                            font.family: root.theme.fontFamily
+                            font.weight: modelData.focused ? Font.Bold : Font.Normal
+                            font.pixelSize: root.theme.fontSizeSmall
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: modelData.activate()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Component { id: spacerWidget
+        Item {
+            property var widgetData
+            implicitWidth: 0
+            implicitHeight: 1
+        }
+    }
+
+    Component { id: windowWidget
+        Item {
+            property var widgetData
+            implicitWidth: Math.min(windowTitle.implicitWidth, 320)
+            implicitHeight: windowTitle.implicitHeight
+            width: implicitWidth
+            Text {
+                id: windowTitle
+                width: parent.width
+                text: Hyprland.activeToplevel && Hyprland.activeToplevel.title ? Hyprland.activeToplevel.title : "Try NixOS"
+                color: root.theme.foregroundMuted
+                elide: Text.ElideRight
+                font.family: root.theme.fontFamily
+                font.pixelSize: root.theme.fontSizeNormal
+            }
+        }
+    }
+
+    Component { id: networkWidget
+        Item {
+            property var widgetData
+            implicitWidth: networkRow.implicitWidth
+            implicitHeight: networkRow.implicitHeight
+            RowLayout {
+                id: networkRow
+                spacing: 8
+                Rectangle {
+                    width: 8
+                    height: 8
+                    radius: 4
+                    color: root.networkConnected ? root.theme.success : root.theme.danger
+                }
+                Text {
+                    text: root.networkText
+                    color: root.theme.foregroundMuted
+                    font.family: root.theme.fontFamily
+                    font.pixelSize: root.theme.fontSizeSmall
+                }
+            }
+        }
+    }
+
+    Component { id: volumeWidget
+        Item {
+            property var widgetData
+            visible: root.volumeAvailable
+            implicitWidth: root.volumeAvailable ? volumeText.implicitWidth : 0
+            implicitHeight: root.volumeAvailable ? volumeText.implicitHeight : 0
+            Text {
+                id: volumeText
+                visible: root.volumeAvailable
+                text: root.volumeText
+                color: root.theme.foregroundMuted
+                font.family: root.theme.fontFamily
+                font.pixelSize: root.theme.fontSizeSmall
+            }
+        }
+    }
+
+    Component { id: trayWidget
+        Item {
+            property var widgetData
+            implicitWidth: trayRow.implicitWidth
+            implicitHeight: trayRow.implicitHeight
+            RowLayout {
+                id: trayRow
+                spacing: 4
+                Repeater {
+                    model: SystemTray.items
+                    delegate: Item {
+                        required property var modelData
+                        width: 22
+                        height: 22
+                        Image {
+                            anchors.fill: parent
+                            anchors.margins: 2
+                            source: modelData.icon || ""
+                            sourceSize: Qt.size(18, 18)
+                            fillMode: Image.PreserveAspectFit
+                            smooth: true
+                            visible: status === Image.Ready
+                        }
+                        Text {
+                            anchors.centerIn: parent
+                            visible: !modelData.icon
+                            text: (modelData.title || "?").charAt(0).toUpperCase()
+                            color: root.theme.foregroundMuted
+                            font.family: root.theme.fontFamily
+                            font.pixelSize: root.theme.fontSizeSmall
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                            onClicked: mouse => {
+                                if (mouse.button === Qt.MiddleButton) {
+                                    modelData.secondaryActivate();
+                                } else {
+                                    modelData.activate();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    Component { id: clockWidget
+        Item {
+            property var widgetData
+            implicitWidth: clockText.implicitWidth
+            implicitHeight: clockText.implicitHeight
+            Text {
+                id: clockText
+                text: Qt.formatDateTime(clock.date, widgetData && widgetData.format ? widgetData.format : "ddd dd MMM  HH:mm")
+                color: root.theme.foregroundMuted
+                font.family: root.theme.fontFamily
+                font.weight: Font.Medium
+                font.pixelSize: root.theme.fontSizeNormal
+            }
+        }
+    }
+
+    Component { id: textWidget
+        Item {
+            property var widgetData
+            implicitWidth: freeText.implicitWidth
+            implicitHeight: freeText.implicitHeight
+            Text {
+                id: freeText
+                text: widgetData && widgetData.text ? widgetData.text : ""
+                color: root.theme.foregroundMuted
+                font.family: root.theme.fontFamily
+                font.pixelSize: root.theme.fontSizeSmall
+            }
+        }
+    }
+
     Variants {
         model: Quickshell.screens
 
         delegate: Component {
             PanelWindow {
-                id: wallpaper
+                id: wallpaperWindow
                 required property var modelData
                 screen: modelData
-                anchors {
-                    top: true
-                    bottom: true
-                    left: true
-                    right: true
-                }
+                anchors { top: true; bottom: true; left: true; right: true }
                 color: "transparent"
                 focusable: false
                 exclusionMode: ExclusionMode.Ignore
@@ -158,53 +570,72 @@ ShellRoot {
 
                 Rectangle {
                     anchors.fill: parent
+                    visible: root.wallpaper.kind === "gradient"
                     gradient: Gradient {
-                        GradientStop { position: 0.0; color: "#0b1020" }
-                        GradientStop { position: 0.55; color: "#141b31" }
-                        GradientStop { position: 1.0; color: "#1d2a48" }
+                        GradientStop { position: 0.0; color: root.wallpaper.gradientStart }
+                        GradientStop { position: 0.55; color: root.wallpaper.gradientMiddle }
+                        GradientStop { position: 1.0; color: root.wallpaper.gradientEnd }
                     }
                 }
 
                 Rectangle {
+                    anchors.fill: parent
+                    visible: root.wallpaper.kind !== "gradient"
+                    color: root.wallpaper.kind === "image" ? root.theme.background : root.wallpaper.color
+                }
+
+                Image {
+                    anchors.fill: parent
+                    visible: root.wallpaper.kind === "image" && root.wallpaperSource().length > 0
+                    source: root.wallpaperSource()
+                    fillMode: root.wallpaperFillMode()
+                    asynchronous: true
+                    cache: false
+                }
+
+                Rectangle {
+                    visible: root.wallpaper.kind === "gradient"
                     width: parent.width * 0.55
                     height: width
                     radius: width / 2
                     x: parent.width * 0.48
                     y: -width * 0.35
-                    color: "#263a66"
-                    opacity: 0.35
+                    color: root.wallpaper.orbPrimary
+                    opacity: root.wallpaper.orbOpacity
                 }
 
                 Rectangle {
+                    visible: root.wallpaper.kind === "gradient"
                     width: parent.width * 0.42
                     height: width
                     radius: width / 2
                     x: -width * 0.22
                     y: parent.height - width * 0.55
-                    color: "#223056"
-                    opacity: 0.35
+                    color: root.wallpaper.orbSecondary
+                    opacity: root.wallpaper.orbOpacity
                 }
 
                 Column {
+                    visible: root.wallpaper.showTitle !== false
                     anchors.centerIn: parent
                     spacing: 10
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "Try NixOS"
-                        color: "#dbe4ff"
+                        text: root.wallpaper.title || "Try NixOS"
+                        color: root.theme.foreground
                         opacity: 0.16
-                        font.family: "DejaVu Sans"
+                        font.family: root.theme.fontFamily
                         font.weight: Font.Bold
-                        font.pixelSize: Math.max(64, wallpaper.width * 0.10)
+                        font.pixelSize: Math.max(64, wallpaperWindow.width * 0.10)
                     }
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "NixOS · Hyprland · Quickshell"
-                        color: "#a9b8e8"
+                        text: root.wallpaper.subtitle || ""
+                        color: root.theme.foregroundMuted
                         opacity: 0.35
-                        font.family: "DejaVu Sans"
+                        font.family: root.theme.fontFamily
                         font.pixelSize: 20
                     }
                 }
@@ -217,24 +648,25 @@ ShellRoot {
 
         delegate: Component {
             PanelWindow {
-                id: bar
+                id: barWindow
                 required property var modelData
                 screen: modelData
                 anchors {
-                    top: true
+                    top: root.bar.position !== "bottom"
+                    bottom: root.bar.position === "bottom"
                     left: true
                     right: true
                 }
-                implicitHeight: 40
-                exclusiveZone: 40
-                color: "#121722"
+                implicitHeight: root.bar.height
+                exclusiveZone: root.bar.height
+                color: root.bar.background
                 focusable: false
                 exclusionMode: ExclusionMode.Normal
                 WlrLayershell.layer: WlrLayer.Top
 
                 Rectangle {
                     anchors.fill: parent
-                    color: "#121722"
+                    color: root.bar.background
                 }
 
                 Rectangle {
@@ -244,155 +676,94 @@ ShellRoot {
                         bottom: parent.bottom
                     }
                     height: 1
-                    color: "#2a3550"
+                    visible: root.bar.position !== "bottom"
+                    color: root.bar.border
+                }
+
+                Rectangle {
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        top: parent.top
+                    }
+                    height: 1
+                    visible: root.bar.position === "bottom"
+                    color: root.bar.border
                 }
 
                 RowLayout {
                     anchors.fill: parent
-                    anchors.leftMargin: 14
-                    anchors.rightMargin: 14
-                    spacing: 14
+                    anchors.leftMargin: root.bar.margin
+                    anchors.rightMargin: root.bar.margin
+                    spacing: root.bar.spacing
 
-                    Text {
-                        text: "NixOS"
-                        color: "#89b4fa"
-                        font.family: "DejaVu Sans"
-                        font.weight: Font.Bold
-                        font.pixelSize: 14
-                    }
+                    Repeater {
+                        model: root.bar.widgets || []
 
-                    Rectangle {
-                        width: 1
-                        height: 20
-                        color: "#2a3550"
-                    }
+                        delegate: Item {
+                            id: widgetSlot
+                            required property var modelData
+                            visible: modelData.visible !== false
+                            implicitWidth: widgetLoader.item ? widgetLoader.item.implicitWidth : 0
+                            implicitHeight: widgetLoader.item ? widgetLoader.item.implicitHeight : 0
+                            Layout.fillWidth: modelData.id === "spacer"
+                            Layout.preferredWidth: implicitWidth
+                            Layout.preferredHeight: implicitHeight
+                            Layout.maximumWidth: modelData.id === "window" ? 320 : Infinity
 
-                    Row {
-                        spacing: 6
+                            Loader {
+                                id: widgetLoader
+                                anchors.verticalCenter: parent.verticalCenter
+                                sourceComponent: root.widgetComponent(widgetSlot.modelData.id)
+                            }
 
-                        Repeater {
-                            model: Hyprland.workspaces
-
-                            delegate: Rectangle {
-                                required property var modelData
-                                width: 28
-                                height: 24
-                                radius: 7
-                                color: modelData.focused ? "#89b4fa" : (modelData.active ? "#34415f" : "transparent")
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    text: modelData.name
-                                    color: modelData.focused ? "#11131a" : "#cdd6f4"
-                                    font.family: "DejaVu Sans"
-                                    font.weight: modelData.focused ? Font.Bold : Font.Normal
-                                    font.pixelSize: 12
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    onClicked: modelData.activate()
-                                }
+                            Binding {
+                                target: widgetLoader.item
+                                property: "widgetData"
+                                value: widgetSlot.modelData
+                                when: widgetLoader.item !== null
                             }
                         }
                     }
+                }
+            }
+        }
+    }
 
-                    Item {
-                        Layout.fillWidth: true
-                    }
+    Variants {
+        model: Quickshell.screens
 
-                    Text {
-                        Layout.maximumWidth: 320
-                        text: Hyprland.activeToplevel && Hyprland.activeToplevel.title ? Hyprland.activeToplevel.title : "Try NixOS"
-                        color: "#aeb9d6"
-                        elide: Text.ElideRight
-                        font.family: "DejaVu Sans"
-                        font.pixelSize: 13
-                    }
+        delegate: Component {
+            PanelWindow {
+                id: overlayWindow
+                required property var modelData
+                screen: modelData
+                anchors { top: true; bottom: true; left: true; right: true }
+                color: "transparent"
+                focusable: false
+                exclusionMode: ExclusionMode.Ignore
+                WlrLayershell.layer: WlrLayer.Top
+                WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+                visible: root.overlayActive
 
-                    Item {
-                        Layout.fillWidth: true
-                    }
-
-                    RowLayout {
-                        spacing: 10
-
-                        Rectangle {
-                            width: 8
-                            height: 8
-                            radius: 4
-                            color: root.networkConnected ? "#a6e3a1" : "#f38ba8"
-                        }
-
-                        Text {
-                            text: root.networkText
-                            color: "#cdd6f4"
-                            font.family: "DejaVu Sans"
-                            font.pixelSize: 12
-                        }
-
-                        Text {
-                            visible: root.volumeAvailable
-                            text: root.volumeText
-                            color: "#cdd6f4"
-                            font.family: "DejaVu Sans"
-                            font.pixelSize: 12
-                        }
-
-                        Repeater {
-                            model: SystemTray.items
-
-                            delegate: Item {
-                                required property var modelData
-                                width: 22
-                                height: 22
-
-                                Image {
-                                    anchors.fill: parent
-                                    anchors.margins: 2
-                                    source: modelData.icon || ""
-                                    sourceSize: Qt.size(18, 18)
-                                    fillMode: Image.PreserveAspectFit
-                                    smooth: true
-                                    visible: status === Image.Ready
-                                }
-
-                                Text {
-                                    anchors.centerIn: parent
-                                    visible: !modelData.icon
-                                    text: (modelData.title || "?").charAt(0).toUpperCase()
-                                    color: "#cdd6f4"
-                                    font.family: "DejaVu Sans"
-                                    font.pixelSize: 12
-                                }
-
-                                MouseArea {
-                                    anchors.fill: parent
-                                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-                                    onClicked: mouse => {
-                                        if (mouse.button === Qt.MiddleButton) {
-                                            modelData.secondaryActivate();
-                                        } else {
-                                            modelData.activate();
-                                        }
-                                    }
-                                }
-                            }
+                Loader {
+                    id: overlayLoader
+                    anchors.fill: parent
+                    active: root.overlayActive
+                    source: root.overlayActive ? "file://" + root.overlayPath : ""
+                    onStatusChanged: {
+                        if (status === Loader.Error) {
+                            root.overlayError = "overlay.qml failed to load";
+                            console.warn("try-nixos-desktop: overlay.qml failed to load");
+                        } else if (status === Loader.Ready) {
+                            root.overlayError = "";
                         }
                     }
-
-                    Rectangle {
-                        width: 1
-                        height: 20
-                        color: "#2a3550"
-                    }
-
-                    Text {
-                        text: Qt.formatDateTime(clock.date, "ddd dd MMM  HH:mm")
-                        color: "#cdd6f4"
-                        font.family: "DejaVu Sans"
-                        font.weight: Font.Medium
-                        font.pixelSize: 13
+                    onLoaded: {
+                        if (item) {
+                            try { item.desktopTheme = root.theme; } catch (error) {}
+                            try { item.desktopConfig = root.config; } catch (error) {}
+                        }
                     }
                 }
             }
@@ -402,12 +773,7 @@ ShellRoot {
     PanelWindow {
         id: launcherWindow
         visible: root.launcherOpen
-        anchors {
-            top: true
-            bottom: true
-            left: true
-            right: true
-        }
+        anchors { top: true; bottom: true; left: true; right: true }
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         focusable: true
@@ -430,11 +796,11 @@ ShellRoot {
         Rectangle {
             id: launcherCard
             anchors.centerIn: parent
-            width: Math.min(parent.width - 80, 680)
-            height: Math.min(parent.height - 140, 460)
-            radius: 18
-            color: "#161c2b"
-            border.color: "#34415f"
+            width: Math.min(parent.width - root.launcher.horizontalMargin, root.launcher.width)
+            height: Math.min(parent.height - root.launcher.verticalMargin, root.launcher.height)
+            radius: root.launcher.radius
+            color: root.launcher.background
+            border.color: root.launcher.border
             border.width: 1
 
             MouseArea {
@@ -444,36 +810,36 @@ ShellRoot {
 
             ColumnLayout {
                 anchors.fill: parent
-                anchors.margins: 20
-                spacing: 12
+                anchors.margins: root.launcher.padding
+                spacing: root.launcher.spacing
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: 12
+                    spacing: root.launcher.spacing
 
                     Text {
                         text: "Try NixOS"
-                        color: "#89b4fa"
-                        font.family: "DejaVu Sans"
+                        color: root.theme.accent
+                        font.family: root.theme.fontFamily
                         font.weight: Font.Bold
-                        font.pixelSize: 18
+                        font.pixelSize: root.theme.fontSizeLarge
                     }
 
                     Rectangle {
                         width: 1
                         height: 22
-                        color: "#2a3550"
+                        color: root.theme.border
                     }
 
                     TextInput {
                         id: searchInput
                         Layout.fillWidth: true
                         Layout.preferredHeight: 34
-                        color: "#e6ecff"
-                        selectionColor: "#89b4fa"
-                        selectedTextColor: "#11131a"
-                        font.family: "DejaVu Sans"
-                        font.pixelSize: 18
+                        color: root.launcher.foreground
+                        selectionColor: root.theme.accent
+                        selectedTextColor: root.theme.onAccent
+                        font.family: root.theme.fontFamily
+                        font.pixelSize: root.theme.fontSizeLarge
                         clip: true
                         selectByMouse: true
                         focus: root.launcherOpen
@@ -491,25 +857,25 @@ ShellRoot {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: parent.text.length === 0
-                            text: "Search applications…"
-                            color: "#7f8aa8"
-                            font.family: "DejaVu Sans"
-                            font.pixelSize: 18
+                            text: root.launcher.placeholder || "Search applications…"
+                            color: root.theme.foregroundSubtle
+                            font.family: root.theme.fontFamily
+                            font.pixelSize: root.theme.fontSizeLarge
                         }
                     }
 
                     Text {
                         text: "Esc"
-                        color: "#7f8aa8"
-                        font.family: "DejaVu Sans"
-                        font.pixelSize: 11
+                        color: root.theme.foregroundSubtle
+                        font.family: root.theme.fontFamily
+                        font.pixelSize: root.theme.fontSizeSmall
                     }
                 }
 
                 Rectangle {
                     Layout.fillWidth: true
                     height: 1
-                    color: "#2a3550"
+                    color: root.theme.border
                 }
 
                 ListView {
@@ -526,8 +892,8 @@ ShellRoot {
                         required property int index
                         width: appsList.width
                         height: 56
-                        radius: 10
-                        color: index === root.selectedIndex ? "#2b3655" : (appMouse.containsMouse ? "#222a40" : "transparent")
+                        radius: root.theme.radius
+                        color: index === root.selectedIndex ? root.theme.selection : (appMouse.containsMouse ? root.theme.selectionHover : "transparent")
 
                         RowLayout {
                             anchors.fill: parent
@@ -539,7 +905,7 @@ ShellRoot {
                                 Layout.preferredWidth: 36
                                 Layout.preferredHeight: 36
                                 radius: 9
-                                color: "#263250"
+                                color: root.theme.backgroundMiddle
 
                                 Image {
                                     id: appIcon
@@ -556,8 +922,8 @@ ShellRoot {
                                     anchors.centerIn: parent
                                     visible: appIcon.status !== Image.Ready
                                     text: (modelData.name || "?").charAt(0).toUpperCase()
-                                    color: "#89b4fa"
-                                    font.family: "DejaVu Sans"
+                                    color: root.theme.accent
+                                    font.family: root.theme.fontFamily
                                     font.weight: Font.Bold
                                     font.pixelSize: 16
                                 }
@@ -570,20 +936,20 @@ ShellRoot {
                                 Text {
                                     Layout.fillWidth: true
                                     text: modelData.name
-                                    color: "#e6ecff"
+                                    color: root.launcher.foreground
                                     elide: Text.ElideRight
-                                    font.family: "DejaVu Sans"
-                                    font.pixelSize: 14
+                                    font.family: root.theme.fontFamily
+                                    font.pixelSize: root.theme.fontSizeMedium
                                 }
 
                                 Text {
                                     Layout.fillWidth: true
                                     visible: text.length > 0
                                     text: modelData.comment || ""
-                                    color: "#8f9bb8"
+                                    color: root.theme.foregroundSubtle
                                     elide: Text.ElideRight
-                                    font.family: "DejaVu Sans"
-                                    font.pixelSize: 11
+                                    font.family: root.theme.fontFamily
+                                    font.pixelSize: root.theme.fontSizeSmall
                                 }
                             }
                         }
@@ -602,9 +968,9 @@ ShellRoot {
                     visible: root.filteredApps.length === 0
                     horizontalAlignment: Text.AlignHCenter
                     text: "No applications match"
-                    color: "#7f8aa8"
-                    font.family: "DejaVu Sans"
-                    font.pixelSize: 14
+                    color: root.theme.foregroundSubtle
+                    font.family: root.theme.fontFamily
+                    font.pixelSize: root.theme.fontSizeMedium
                 }
 
                 RowLayout {
@@ -612,23 +978,26 @@ ShellRoot {
 
                     Text {
                         text: root.filteredApps.length + " applications"
-                        color: "#7f8aa8"
-                        font.family: "DejaVu Sans"
-                        font.pixelSize: 11
+                        color: root.theme.foregroundSubtle
+                        font.family: root.theme.fontFamily
+                        font.pixelSize: root.theme.fontSizeSmall
                     }
 
-                    Item {
-                        Layout.fillWidth: true
-                    }
+                    Item { Layout.fillWidth: true }
 
                     Text {
                         text: "↑↓ move   Enter open   Esc close"
-                        color: "#7f8aa8"
-                        font.family: "DejaVu Sans"
-                        font.pixelSize: 11
+                        color: root.theme.foregroundSubtle
+                        font.family: root.theme.fontFamily
+                        font.pixelSize: root.theme.fontSizeSmall
                     }
                 }
             }
         }
+    }
+
+    Component.onCompleted: {
+        root.loadConfig();
+        root.reloadOverlay();
     }
 }

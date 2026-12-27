@@ -8,7 +8,8 @@ The guest is a minimal NixOS system defined by the flake in `nixos/`. `make gues
 | `nixos/configuration.nix` | The guest system: boot, disks, user, services and udev rules |
 | `nixos/desktop.nix` | Graphical autologin, Hyprland + UWSM, Quickshell, desktop services and packages |
 | `nixos/desktop/hyprland/hyprland.lua` | Hyprland Lua config adapted from the pinned Hyprland v0.57.2 example |
-| `nixos/desktop/quickshell/shell.qml` | Basic Quickshell wallpaper, bar, status widgets and application launcher |
+| `nixos/desktop/quickshell/shell.qml` | Configurable Quickshell wallpaper, bar, status widgets, launcher and overlay loader |
+| `nixos/desktop/agent/` | `try-nixos-desktop` CLI, schema defaults, agent guide and package |
 | `nixos/flake.lock` | The pinned nixpkgs revision |
 | `nixos/Containerfile` | The ARM64 Nix builder image |
 | `nixos/build-image.sh` | Builds the image and writes the manifest and checksums |
@@ -42,6 +43,8 @@ The fixed user `nixos` is in `wheel`, gets passwordless sudo, and logs in automa
 The desktop uses Hyprland with a vendored, read-only Lua config from the pinned Hyprland v0.57.2 example, adapted for `foot`, Super/Command shortcuts and this VM. Quickshell 0.3.2 is installed from the pinned nixpkgs and starts from the session with `-c try-nixos`; its config is read-only at `/etc/xdg/quickshell/try-nixos`. `Super+Space` opens the launcher and `Super+Return` opens `foot`. Since Super is the Mac Command key, those are Command+Space and Command+Return inside the VM.
 
 `try-omarchy-host-config.service` runs early, reads the `tryomarchy.host` systemd credential (up to 16 KiB, no newlines, printable characters only) and atomically writes it to `/run/try-omarchy/cmdline`. A boot without the credential leaves the file absent and succeeds. `try-omarchy-guest-status.service` writes a protocol 1 JSON line every 10 seconds to `/dev/virtio-ports/dev.tryomarchy.guest` with the NixOS release, system generation number and running and installed kernel versions.
+
+The desktop reads user customization from `~/.config/try-nixos/desktop/` and exposes `try-nixos-desktop` for agents and users. The guest seeds `~/AGENTS.md` when absent. See [customizing the desktop](../manual/customizing-desktop.md).
 
 Notifications, OSDs, full theming, onboarding, shared folder, host bridges, guest update model and other deferred work are listed in the [Try NixOS roadmap](../docs/nixos-roadmap.md).
 

@@ -43,7 +43,7 @@ Trackpad magnification and two-finger scrolling use a dedicated indirect virtio 
 
 ## Desktop session
 
-The NixOS desktop module enables Hyprland with UWSM, greetd autologin, Quickshell 0.3.2 from the pinned nixpkgs, NetworkManager, PipeWire, UPower, polkit, foot and DejaVu fonts. Hyprland starts Quickshell from its Lua `hyprland.start` hook with `quickshell -c try-nixos`. Both the Hyprland Lua file and the Quickshell QML directory are generated in the Nix store; no writable desktop config is seeded into the home folder. The shell currently provides the basic bar, status indicators, wallpaper and launcher only; notifications, OSDs, settings windows and host bridge integrations are deferred.
+The NixOS desktop module enables Hyprland with UWSM, greetd autologin, Quickshell 0.3.2 from the pinned nixpkgs, NetworkManager, PipeWire, UPower, polkit, foot and DejaVu fonts. Hyprland starts Quickshell from its generated Lua config with `quickshell -c try-nixos`. The base Quickshell files and the Hyprland config template stay in the Nix store. `try-nixos-desktop` renders the Hyprland config from defaults and the user settings at login and on reload; Quickshell reads the user settings and optional overlay live. User customization lives in `~/.config/try-nixos/desktop/`; an agent guide is seeded at `~/AGENTS.md` when absent. See [desktop customization](desktop-customization.md). The shell currently provides the basic bar, status indicators, wallpaper and launcher only; notifications, OSDs, settings windows and host bridge integrations are deferred.
 
 ## Host settings
 

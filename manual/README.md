@@ -6,6 +6,7 @@ The current guest is a NixOS system with a basic Hyprland desktop and Quickshell
 
 - [Getting started](getting-started.md): install, first launch, the launcher, permissions
 - [NixOS on a Mac](omarchy-on-a-mac.md): what works in the virtual machine and what is deferred
+- [Customizing the desktop](customizing-desktop.md): use OpenCode or `try-nixos-desktop` to change the desktop live
 - [Files, network and devices](files-network-devices.md): networking, port forwards, and deferred sharing features
 - [Touch ID](touch-id.md): deferred until the NixOS guest supports it
 - [USB security keys](security-key.md): deferred until the NixOS guest supports it

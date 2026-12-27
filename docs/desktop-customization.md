@@ -40,7 +40,7 @@ Defaults, the schema, the CLI and the agent guide are read-only in the Nix store
 - `windows`: Hyprland gaps, borders, rounding, opacity, shadow and blur.
 - `keybindings`: action IDs mapped to key chords, plus optional custom command actions.
 
-The initial widget IDs are `logo`, `workspaces`, `window`, `network`, `volume`, `tray`, `clock`, `spacer` and `text`. New widgets and options are added to the schema explicitly.
+The initial widget IDs are `logo`, `divider`, `workspaces`, `spacer`, `window`, `network`, `volume`, `tray`, `clock` and `text`. New widgets and options are added to the schema explicitly.
 
 The CLI rejects unknown keys when it changes a configuration, so an agent gets a clear error for a typo or an unsupported feature. The running shell ignores unknown keys so a newer user file does not break an older desktop.
 
@@ -61,7 +61,7 @@ The guest provides `try-nixos-desktop`:
 | --- | --- |
 | `instructions` | Prints the agent guide |
 | `schema` | Prints the JSON schema and supported IDs |
-| `show` | Prints the effective settings and file paths |
+| `show` | Prints the effective settings |
 | `validate` | Checks a file or current settings and reports errors with locations |
 | `set PATH VALUE` | Changes one setting |
 | `patch [FILE]` | Merges a JSON object or patch from standard input |
