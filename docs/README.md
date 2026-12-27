@@ -30,6 +30,7 @@ How Try NixOS works, for contributors. User guides are in the [manual](../manual
 - [Runtime validation](runtime-validation.md)
 - [Releasing](releasing.md)
 - [One app plan](one-app.md): Omarchy Installer as the one app, with Install and Try modes, on the kit this repository builds
+- [Desktop customization](desktop-customization.md): design for an agent inside the guest to customize the desktop through settings, a CLI and overlays
 
 ## Deferred Arch-era guest integrations
 
