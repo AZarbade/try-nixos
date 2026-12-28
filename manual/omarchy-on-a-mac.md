@@ -6,7 +6,8 @@ Try NixOS runs a NixOS virtual machine on Apple Silicon. This is what works in t
 
 - **Boot:** edk2 UEFI firmware starts systemd-boot from the ESP, which boots the NixOS generation from the ext4 root filesystem.
 - **Desktop:** after boot, Hyprland starts automatically as `nixos` with a lightweight Quickshell bar, wallpaper, status widgets and launcher. `sudo` works without a password.
-- **Terminal:** press **Command+Return** (`Super+Return`) to open `foot`. Press **Command+Space** (`Super+Space`) for the application launcher.
+- **Applications:** Firefox and Neovim are installed by default. Press **Command+Space** (`Super+Space`) for the application launcher.
+- **Terminal:** press **Command+Return** (`Super+Return`) to open `foot`, configured with JetBrainsMono Nerd Font. `nvim` is the default editor.
 - **Networking:** the guest uses DHCP through QEMU's virtual network.
 - **Status:** the guest reports its NixOS release, generation and kernel to the launcher. The launcher's **NixOS** row shows the last report.
 - **Host settings:** the launcher's `tryomarchy.host` credential is written to `/run/try-omarchy/cmdline` at boot. The minimal guest does not parse most settings yet.

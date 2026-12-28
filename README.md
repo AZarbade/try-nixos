@@ -34,6 +34,7 @@ The first launch downloads and unpacks the NixOS factory image. You need an Appl
 - UEFI boot through edk2 and systemd-boot, with the NixOS generation on an ext4 root
 - A Hyprland desktop session that logs in automatically as `nixos`
 - A Quickshell desktop shell with a top bar, workspaces, network and volume status, system tray, clock, wallpaper, application launcher and `foot` terminal
+- Firefox, Neovim and JetBrainsMono Nerd Font preinstalled, with `foot` using the Nerd Font
 - DHCP networking through QEMU and a Super (Command) key layout
 - Live desktop customization through `try-nixos-desktop`, with an agent guide for OpenCode and optional Quickshell and Hyprland overlays
 - Per-user application installation through `try-nixos-install`, with installed apps appearing in the Quickshell launcher

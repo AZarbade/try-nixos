@@ -54,6 +54,16 @@ in
     withUWSM = true;
   };
 
+  programs.foot = {
+    enable = true;
+    settings.main.font = "JetBrainsMono Nerd Font:size=11";
+  };
+
+  programs.neovim = {
+    enable = true;
+    defaultEditor = true;
+  };
+
   hardware.graphics.enable = true;
 
   networking.networkmanager.enable = true;
@@ -69,12 +79,13 @@ in
 
   fonts.packages = with pkgs; [
     dejavu_fonts
+    nerd-fonts.jetbrains-mono
   ];
 
   environment.systemPackages = with pkgs; [
     adwaita-icon-theme
     desktopCli
-    foot
+    firefox
     networkmanager
     quickshell
     wireplumber
