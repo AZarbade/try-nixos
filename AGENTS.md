@@ -49,6 +49,7 @@ When users will notice a change, update the manual. When the design changes, upd
   Don't work around these steps.
 - **No secrets or personal data** in code, logs, captures or commits.
 - **Use `make`** for builds and tests. `make help` lists the targets.
+- **Clean up after rebuilding and making a VM.** Remove temporary test VMs, cache images and logs. Delete `dist/guest` and `.build/downloads`, remove the project Docker volumes and images, trim and stop Colima, and keep the built app in `dist/app.noindex` and the person's VM data untouched.
 
 ## Workflow
 
