@@ -12,15 +12,15 @@ try-nixos-desktop show
 
 ## Structured changes
 
-Use structured settings for theme colors, fonts, wallpaper, the bar and its widgets, the launcher, window decorations and keybindings.
+Use structured settings for theme colors, fonts, wallpaper, the top notch, the launcher, window decorations and keybindings.
 
 ```sh
 try-nixos-desktop set theme.accent '#cba6f7'
-try-nixos-desktop set bar.position bottom
+try-nixos-desktop set notch.clockFormat '"HH:mm"'
 try-nixos-desktop set wallpaper.kind solid
 try-nixos-desktop set wallpaper.color '#101820'
 try-nixos-desktop patch <<'JSON'
-{"theme":{"radius":16},"bar":{"height":48}}
+{"theme":{"radius":16},"notch":{"compactHeight":40,"expandedWidth":420}}
 JSON
 try-nixos-desktop apply
 ```
@@ -29,7 +29,7 @@ try-nixos-desktop apply
 
 The configuration file is `~/.config/try-nixos/desktop/config.json`. You can read it directly, but make changes through the CLI so they are validated, saved atomically and reloaded. To put a new wallpaper image in place, copy it into `~/.config/try-nixos/desktop/wallpapers/` and set `wallpaper.kind` to `image` and `wallpaper.image` to its path.
 
-Supported bar widget IDs are `logo`, `divider`, `workspaces`, `spacer`, `window`, `network`, `volume`, `tray`, `clock` and `text`. The full `bar.widgets` array defines their order and visibility.
+The top notch shows occupied workspaces and the clock. Hover expands it and clicking pins it open; the expanded panel shows a workspace overview, date and time, network, volume and system tray. Configure dimensions, colors, corner radii, clock formats, animation timing, system status and fullscreen hiding under `notch`.
 
 ## Installing applications
 

@@ -79,13 +79,15 @@ class DesktopCustomizationTests(unittest.TestCase):
     def test_schema_and_defaults_are_valid(self) -> None:
         schema = json.loads(self.run_cli("schema").stdout)
         self.assertEqual(schema["properties"]["schemaVersion"]["const"], 1)
-        widget_ids = schema["properties"]["bar"]["properties"]["widgets"]["items"]["properties"]["id"]["enum"]
-        for widget in ("logo", "divider", "workspaces", "spacer", "window", "network", "volume", "tray", "clock", "text"):
-            self.assertIn(widget, widget_ids)
+        notch = schema["properties"]["notch"]["properties"]
+        for field in ("compactWidth", "expandedWidth", "clockFormat", "showSystemStatus", "hideInFullscreen"):
+            self.assertIn(field, notch)
+        self.assertNotIn("bar", schema["properties"])
         self.run_cli("validate")
         shown = json.loads(self.run_cli("show").stdout)
         self.assertEqual(shown["schemaVersion"], 1)
         self.assertEqual(shown["theme"]["fontFamily"], "DejaVu Sans")
+        self.assertEqual(shown["notch"]["clockFormat"], "ddd HH:mm")
         self.assertFalse(self.config_path.exists())
 
     def test_set_patch_reload_and_render(self) -> None:
@@ -102,7 +104,7 @@ class DesktopCustomizationTests(unittest.TestCase):
                 {
                     "theme": {"radius": 14},
                     "windows": {"gapsIn": 11, "rounding": 18},
-                    "bar": {"position": "bottom", "height": 48},
+                    "notch": {"compactHeight": 40, "expandedWidth": 420, "clockFormat": "HH:mm"},
                     "keybindings": {
                         "custom": [
                             {
@@ -122,7 +124,9 @@ class DesktopCustomizationTests(unittest.TestCase):
         self.assertIn("rounding       = 18", rendered)
         self.assertIn('hl.bind("SUPER + E", hl.dsp.exec_cmd("foot"), { locked = true })', rendered)
         settings = json.loads(self.config_path.read_text(encoding="utf-8"))
-        self.assertEqual(settings["bar"]["position"], "bottom")
+        self.assertEqual(settings["notch"]["compactHeight"], 40)
+        self.assertEqual(settings["notch"]["expandedWidth"], 420)
+        self.assertEqual(settings["notch"]["clockFormat"], "HH:mm")
         self.assertEqual(settings["theme"]["radius"], 14)
 
         log = self.log.read_text(encoding="utf-8")
@@ -168,8 +172,9 @@ class DesktopCustomizationTests(unittest.TestCase):
         cases = [
             (["set", "theme.accent", "purple"], "must match"),
             (["set", "theme.unknownColor", "#ffffff"], "unknown setting"),
-            (["set", "bar.height", "5"], "must be at least 20"),
-            (["set", "bar.widgets.0.id", "missing"], "must be one of"),
+            (["set", "notch.compactHeight", "5"], "must be at least 24"),
+            (["set", "notch.expandedWidth", "200"], "must be at least 240"),
+            (["set", "notch.expandedHeight", "40"], "must be at least 100"),
             (["set", "keybindings.close", "SUPER + Space"], "duplicates"),
         ]
         for arguments, message in cases:
@@ -181,6 +186,9 @@ class DesktopCustomizationTests(unittest.TestCase):
         failed_patch = self.run_cli("patch", stdin=json.dumps({"theme": {"accent": "#12345"}}), check=False)
         self.assertNotEqual(failed_patch.returncode, 0)
         self.assertIn("theme.accent", failed_patch.stderr)
+        narrow = self.run_cli("set", "notch.expandedWidth", "280", check=False)
+        self.assertNotEqual(narrow.returncode, 0)
+        self.assertIn("at least compactWidth", narrow.stderr)
 
     def test_reset_and_rollback(self) -> None:
         self.run_cli("set", "theme.accent", "#cba6f7")

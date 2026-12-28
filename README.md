@@ -33,10 +33,10 @@ The first launch downloads and unpacks the NixOS factory image. You need an Appl
 - Native CPU speed through Apple's Hypervisor framework
 - UEFI boot through edk2 and systemd-boot, with the NixOS generation on an ext4 root
 - A Hyprland desktop session that logs in automatically as `nixos`
-- A Quickshell desktop shell with a top bar, workspaces, network and volume status, system tray, clock, wallpaper, application launcher and `foot` terminal
+- A Quickshell desktop shell with a top-center notch showing occupied workspaces and time, an expanded workspace/status panel, wallpaper, application launcher and `foot` terminal
 - Firefox, Neovim and JetBrainsMono Nerd Font preinstalled, with `foot` using the Nerd Font
 - DHCP networking through QEMU and a Super (Command) key layout
-- Live desktop customization through `try-nixos-desktop`, with an agent guide for OpenCode and optional Quickshell and Hyprland overlays
+- Live desktop customization through `try-nixos-desktop`, with notch appearance and behavior settings, an agent guide for OpenCode and optional Quickshell and Hyprland overlays
 - Per-user application installation through `try-nixos-install`, with installed apps appearing in the Quickshell launcher
 - Guest status reporting for the NixOS release, generation and kernel
 - The launcher's VM storage, resource, reset, ephemeral and download flows

@@ -35,12 +35,12 @@ Defaults, the schema, the CLI and the agent guide are read-only in the Nix store
 
 - `theme`: palette colors, opacity, font family, font sizes and corner radius.
 - `wallpaper`: a solid color, gradient stops or image path.
-- `bar`: position, height, background, and an ordered widget list with visibility and per-widget options.
+- `notch`: top-center notch sizes, corner radii, background/border/text colors, clock and date formats, animation duration, expanded system status and fullscreen hiding.
 - `launcher`: size, colors, placeholder text and result layout.
 - `windows`: Hyprland gaps, borders, rounding, opacity, shadow and blur.
 - `keybindings`: action IDs mapped to key chords, plus optional custom command actions.
 
-The initial widget IDs are `logo`, `divider`, `workspaces`, `spacer`, `window`, `network`, `volume`, `tray`, `clock` and `text`. New widgets and options are added to the schema explicitly.
+The notch shows occupied workspaces and the clock when compact. Hover expands it, click pins it open until clicking outside or pressing Escape, and the expanded panel shows a workspace overview, date/time, network, volume and system tray. It hides on fullscreen workspaces.
 
 The CLI rejects unknown keys when it changes a configuration, so an agent gets a clear error for a typo or an unsupported feature. The running shell ignores unknown keys so a newer user file does not break an older desktop.
 
@@ -48,7 +48,7 @@ The CLI rejects unknown keys when it changes a configuration, so an agent gets a
 
 Structured settings cover common customization. Two user-owned overlays cover changes outside the schema:
 
-- `overlay.qml` loads in a full-screen transparent Quickshell layer. It can draw a replacement bar, wallpaper, panels or widgets and receives the active theme tokens. The base shell isolates load errors so the desktop remains usable.
+- `overlay.qml` loads in a full-screen transparent Quickshell layer. It can draw replacement desktop elements, wallpaper, panels or widgets and receives the active theme tokens. The base shell isolates load errors so the desktop remains usable.
 - `hyprland.lua` loads after the base Hyprland configuration. It can add or replace bindings and settings. The base configuration loads it in a protected way so errors do not stop the session from starting.
 
 Both overlays run as the normal `nixos` user. A broken overlay is skipped or reported, and the base desktop still starts.
@@ -77,7 +77,7 @@ If an agent edits `config.json` directly, Quickshell detects the change and keep
 
 ## Reloading
 
-Quickshell reads theme, wallpaper, bar and launcher settings reactively. Changing them or `overlay.qml` reloads the shell's user layer without restarting the session or Hyprland.
+Quickshell reads theme, wallpaper, notch and launcher settings reactively. Changing them or `overlay.qml` reloads the shell's user layer without restarting the session or Hyprland.
 
 Hyprland reloads structured window settings and `hyprland.lua` through its reload mechanism. The implementation will verify Lua reload on the pinned Hyprland version in a disposable VM. If overlay reload is unreliable, structured window settings remain live and Lua overlay changes apply at the next login.
 
@@ -113,7 +113,7 @@ The base session never depends on a valid user file:
 - Host tests cover schema validation, edits, atomic writes, backups, reset and rollback.
 - Contract tests check that the base Quickshell and Hyprland configuration accepts the schema's settings.
 - `make test` includes the CLI and guide checks.
-- A disposable VM test applies theme colors, bar widget order, a wallpaper and each overlay; confirms live reload, reboot persistence, invalid-file fallback, rollback and reset.
+- A disposable VM test applies theme colors, notch settings, a wallpaper and each overlay; confirms live reload, reboot persistence, invalid-file fallback, rollback and reset.
 - The VM test checks that `~/AGENTS.md` is seeded only when absent.
 
 ## Delivery

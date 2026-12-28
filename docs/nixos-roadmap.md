@@ -26,7 +26,7 @@ There is no upstream Omarchy for NixOS. The desktop and everything built around 
 
 - [x] **Choose the desktop.** Use Hyprland with a lightweight Quickshell shell from pinned nixpkgs for the basic desktop.
 - [x] **Basic session and display manager.** Greetd autologin as `nixos` into Hyprland through UWSM, with tuigreet fallback; portals, polkit and PipeWire are enabled.
-- [~] **Shell, bar, launcher and menus.** Basic Quickshell wallpaper, bar, workspaces, network/volume/tray/clock and application launcher are in place; notification daemon, OSD, settings, richer themes, menus and Try NixOS features remain deferred.
+- [~] **Shell, notch, launcher and menus.** Quickshell wallpaper, top-center workspace/time notch, expanded workspace/network/volume/tray panel and application launcher are in place; notification daemon, OSD, settings, richer themes, menus and Try NixOS features remain deferred.
 - [x] **Agent desktop customization.** Add the versioned user settings, `try-nixos-desktop` CLI, live reload, overlays and agent guide designed in [desktop customization](desktop-customization.md).
 - [ ] **Themes, wallpapers and defaults.** Default theme, project wallpaper, fonts, icon and cursor themes, and idle/screensaver defaults that suit a VM.
 - [ ] **First-run desktop setup.** Time zone, keyboard, locale and user choices from onboarding applied to the desktop session. The time zone picker should offer **Same as macOS** when that integration exists.

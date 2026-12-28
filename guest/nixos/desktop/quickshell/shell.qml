@@ -19,6 +19,8 @@ ShellRoot {
     property string overlayError: ""
     property bool overlayActive: false
     property int overlayRevision: 0
+    property var notchHoveredScreen: null
+    property var notchPinnedScreen: null
     property bool launcherOpen: false
     property string query: ""
     property bool networkConnected: false
@@ -129,8 +131,16 @@ ShellRoot {
     readonly property var initialConfig: root.readConfigDefaults()
     readonly property var theme: root.config.theme || ({})
     readonly property var wallpaper: root.config.wallpaper || ({})
-    readonly property var bar: root.config.bar || ({})
+    readonly property var notch: root.config.notch || ({})
     readonly property var launcher: root.config.launcher || ({})
+    readonly property bool activeFullscreen: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.hasFullscreen : false
+    readonly property bool notchVisible: root.notch.enabled !== false && (!root.notch.hideInFullscreen || !root.activeFullscreen)
+
+    onActiveFullscreenChanged: {
+        if (root.activeFullscreen) {
+            root.closeNotch();
+        }
+    }
 
     function wallpaperFillMode() {
         switch (root.wallpaper.imageFillMode) {
@@ -156,20 +166,61 @@ ShellRoot {
         return "file://" + expanded;
     }
 
-    function widgetComponent(id) {
-        switch (id) {
-        case "logo": return logoWidget;
-        case "divider": return dividerWidget;
-        case "workspaces": return workspacesWidget;
-        case "spacer": return spacerWidget;
-        case "window": return windowWidget;
-        case "network": return networkWidget;
-        case "volume": return volumeWidget;
-        case "tray": return trayWidget;
-        case "clock": return clockWidget;
-        case "text": return textWidget;
-        default: return spacerWidget;
+    function isNotchExpanded(screen) {
+        return root.notchVisible && (root.notchHoveredScreen === screen || root.notchPinnedScreen === screen);
+    }
+
+    function setNotchHover(screen, hovered) {
+        if (!root.notchVisible) {
+            return;
         }
+        if (hovered) {
+            root.notchHoveredScreen = screen;
+        } else if (root.notchHoveredScreen === screen) {
+            root.notchHoveredScreen = null;
+        }
+    }
+
+    function toggleNotchPin(screen) {
+        if (!root.notchVisible) {
+            return;
+        }
+        if (root.notchPinnedScreen === screen) {
+            root.notchPinnedScreen = null;
+        } else {
+            root.notchPinnedScreen = screen;
+            root.notchHoveredScreen = screen;
+        }
+    }
+
+    function closeNotch() {
+        root.notchPinnedScreen = null;
+        root.notchHoveredScreen = null;
+    }
+
+    function activateWorkspace(workspace) {
+        if (workspace) {
+            workspace.activate();
+        }
+    }
+
+    function switchWorkspaceByWheel(direction) {
+        Hyprland.dispatch("workspace " + (direction > 0 ? "e+1" : "e-1"));
+    }
+
+    function workspaceOccupied(workspace) {
+        if (!workspace) {
+            return false;
+        }
+        if (workspace.focused || workspace.active) {
+            return true;
+        }
+        const toplevels = workspace.toplevels;
+        if (!toplevels) {
+            return false;
+        }
+        const values = toplevels.values;
+        return values ? values.length > 0 : false;
     }
 
     function toggleLauncher() {
@@ -343,216 +394,6 @@ ShellRoot {
         }
     }
 
-    Component { id: logoWidget
-        Item {
-            property var widgetData
-            implicitWidth: logoText.implicitWidth
-            implicitHeight: logoText.implicitHeight
-            Text {
-                id: logoText
-                text: root.bar.logo || "NixOS"
-                color: root.theme.accent
-                font.family: root.theme.fontFamily
-                font.weight: Font.Bold
-                font.pixelSize: root.theme.fontSizeMedium
-            }
-        }
-    }
-
-    Component { id: dividerWidget
-        Item {
-            property var widgetData
-            implicitWidth: dividerRect.width
-            implicitHeight: dividerRect.height
-            Rectangle {
-                id: dividerRect
-                width: 1
-                height: 20
-                color: root.bar.border
-            }
-        }
-    }
-
-    Component { id: workspacesWidget
-        Item {
-            property var widgetData
-            implicitWidth: workspaceRow.implicitWidth
-            implicitHeight: workspaceRow.implicitHeight
-            Row {
-                id: workspaceRow
-                spacing: 6
-                Repeater {
-                    model: Hyprland.workspaces
-                    delegate: Rectangle {
-                        required property var modelData
-                        width: 28
-                        height: 24
-                        radius: 7
-                        color: modelData.focused ? root.theme.accent : (modelData.active ? root.theme.accentMuted : "transparent")
-                        Text {
-                            anchors.centerIn: parent
-                            text: modelData.name
-                            color: modelData.focused ? root.theme.onAccent : root.theme.foregroundMuted
-                            font.family: root.theme.fontFamily
-                            font.weight: modelData.focused ? Font.Bold : Font.Normal
-                            font.pixelSize: root.theme.fontSizeSmall
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            onClicked: modelData.activate()
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    Component { id: spacerWidget
-        Item {
-            property var widgetData
-            implicitWidth: 0
-            implicitHeight: 1
-        }
-    }
-
-    Component { id: windowWidget
-        Item {
-            property var widgetData
-            implicitWidth: Math.min(windowTitle.implicitWidth, 320)
-            implicitHeight: windowTitle.implicitHeight
-            width: implicitWidth
-            Text {
-                id: windowTitle
-                width: parent.width
-                text: Hyprland.activeToplevel && Hyprland.activeToplevel.title ? Hyprland.activeToplevel.title : "Try NixOS"
-                color: root.theme.foregroundMuted
-                elide: Text.ElideRight
-                font.family: root.theme.fontFamily
-                font.pixelSize: root.theme.fontSizeNormal
-            }
-        }
-    }
-
-    Component { id: networkWidget
-        Item {
-            property var widgetData
-            implicitWidth: networkRow.implicitWidth
-            implicitHeight: networkRow.implicitHeight
-            RowLayout {
-                id: networkRow
-                spacing: 8
-                Rectangle {
-                    width: 8
-                    height: 8
-                    radius: 4
-                    color: root.networkConnected ? root.theme.success : root.theme.danger
-                }
-                Text {
-                    text: root.networkText
-                    color: root.theme.foregroundMuted
-                    font.family: root.theme.fontFamily
-                    font.pixelSize: root.theme.fontSizeSmall
-                }
-            }
-        }
-    }
-
-    Component { id: volumeWidget
-        Item {
-            property var widgetData
-            visible: root.volumeAvailable
-            implicitWidth: root.volumeAvailable ? volumeText.implicitWidth : 0
-            implicitHeight: root.volumeAvailable ? volumeText.implicitHeight : 0
-            Text {
-                id: volumeText
-                visible: root.volumeAvailable
-                text: root.volumeText
-                color: root.theme.foregroundMuted
-                font.family: root.theme.fontFamily
-                font.pixelSize: root.theme.fontSizeSmall
-            }
-        }
-    }
-
-    Component { id: trayWidget
-        Item {
-            property var widgetData
-            implicitWidth: trayRow.implicitWidth
-            implicitHeight: trayRow.implicitHeight
-            RowLayout {
-                id: trayRow
-                spacing: 4
-                Repeater {
-                    model: SystemTray.items
-                    delegate: Item {
-                        required property var modelData
-                        width: 22
-                        height: 22
-                        Image {
-                            anchors.fill: parent
-                            anchors.margins: 2
-                            source: modelData.icon || ""
-                            sourceSize: Qt.size(18, 18)
-                            fillMode: Image.PreserveAspectFit
-                            smooth: true
-                            visible: status === Image.Ready
-                        }
-                        Text {
-                            anchors.centerIn: parent
-                            visible: !modelData.icon
-                            text: (modelData.title || "?").charAt(0).toUpperCase()
-                            color: root.theme.foregroundMuted
-                            font.family: root.theme.fontFamily
-                            font.pixelSize: root.theme.fontSizeSmall
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-                            onClicked: mouse => {
-                                if (mouse.button === Qt.MiddleButton) {
-                                    modelData.secondaryActivate();
-                                } else {
-                                    modelData.activate();
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    Component { id: clockWidget
-        Item {
-            property var widgetData
-            implicitWidth: clockText.implicitWidth
-            implicitHeight: clockText.implicitHeight
-            Text {
-                id: clockText
-                text: Qt.formatDateTime(clock.date, widgetData && widgetData.format ? widgetData.format : "ddd dd MMM  HH:mm")
-                color: root.theme.foregroundMuted
-                font.family: root.theme.fontFamily
-                font.weight: Font.Medium
-                font.pixelSize: root.theme.fontSizeNormal
-            }
-        }
-    }
-
-    Component { id: textWidget
-        Item {
-            property var widgetData
-            implicitWidth: freeText.implicitWidth
-            implicitHeight: freeText.implicitHeight
-            Text {
-                id: freeText
-                text: widgetData && widgetData.text ? widgetData.text : ""
-                color: root.theme.foregroundMuted
-                font.family: root.theme.fontFamily
-                font.pixelSize: root.theme.fontSizeSmall
-            }
-        }
-    }
-
     Variants {
         model: Quickshell.screens
 
@@ -648,82 +489,325 @@ ShellRoot {
 
         delegate: Component {
             PanelWindow {
-                id: barWindow
+                id: notchCatcherWindow
                 required property var modelData
                 screen: modelData
-                anchors {
-                    top: root.bar.position !== "bottom"
-                    bottom: root.bar.position === "bottom"
-                    left: true
-                    right: true
-                }
-                implicitHeight: root.bar.height
-                exclusiveZone: root.bar.height
-                color: root.bar.background
-                focusable: false
-                exclusionMode: ExclusionMode.Normal
+                anchors { top: true; bottom: true; left: true; right: true }
+                visible: root.notchVisible && root.notchPinnedScreen === modelData
+                color: "transparent"
+                exclusionMode: ExclusionMode.Ignore
+                focusable: true
                 WlrLayershell.layer: WlrLayer.Top
+                WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+                WlrLayershell.namespace: "try-nixos-notch-catcher"
 
-                Rectangle {
+                FocusScope {
+                    id: catcherFocus
                     anchors.fill: parent
-                    color: root.bar.background
+                    focus: parent.visible
+                    onVisibleChanged: {
+                        if (visible) {
+                            forceActiveFocus();
+                        }
+                    }
+                    Keys.onEscapePressed: root.closeNotch()
+
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: root.closeNotch()
+                    }
+                }
+            }
+        }
+    }
+
+    Variants {
+        model: Quickshell.screens
+
+        delegate: Component {
+            PanelWindow {
+                id: notchWindow
+                required property var modelData
+                readonly property bool expanded: root.isNotchExpanded(modelData)
+                screen: modelData
+                anchors { top: true }
+                implicitWidth: expanded ? root.notch.expandedWidth : root.notch.compactWidth
+                implicitHeight: expanded ? root.notch.expandedHeight : root.notch.compactHeight
+                visible: root.notchVisible
+                color: "transparent"
+                focusable: false
+                exclusionMode: ExclusionMode.Ignore
+                WlrLayershell.layer: WlrLayer.Overlay
+                WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+                WlrLayershell.namespace: "try-nixos-notch"
+
+                Behavior on implicitWidth {
+                    NumberAnimation { duration: root.notch.animationDuration; easing.type: Easing.OutCubic }
+                }
+                Behavior on implicitHeight {
+                    NumberAnimation { duration: root.notch.animationDuration; easing.type: Easing.OutCubic }
                 }
 
                 Rectangle {
-                    anchors {
-                        left: parent.left
-                        right: parent.right
-                        bottom: parent.bottom
+                    id: notchShape
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    y: -radius
+                    width: parent.width
+                    height: parent.height + radius
+                    radius: notchWindow.expanded ? root.notch.expandedCornerRadius : root.notch.cornerRadius
+                    color: root.notch.background
+                    border.color: root.notch.border
+                    border.width: 1
+                    Behavior on radius {
+                        NumberAnimation { duration: root.notch.animationDuration; easing.type: Easing.OutCubic }
                     }
-                    height: 1
-                    visible: root.bar.position !== "bottom"
-                    color: root.bar.border
                 }
 
-                Rectangle {
-                    anchors {
-                        left: parent.left
-                        right: parent.right
-                        top: parent.top
-                    }
-                    height: 1
-                    visible: root.bar.position === "bottom"
-                    color: root.bar.border
-                }
-
-                RowLayout {
+                MouseArea {
+                    id: notchBackgroundArea
                     anchors.fill: parent
-                    anchors.leftMargin: root.bar.margin
-                    anchors.rightMargin: root.bar.margin
-                    spacing: root.bar.spacing
+                    onClicked: root.toggleNotchPin(notchWindow.modelData)
+                }
 
-                    Repeater {
-                        model: root.bar.widgets || []
+                Item {
+                    id: compactContent
+                    anchors.fill: parent
+                    visible: !notchWindow.expanded
+                    opacity: notchWindow.expanded ? 0 : 1
+                    Behavior on opacity {
+                        NumberAnimation { duration: root.notch.animationDuration; easing.type: Easing.OutCubic }
+                    }
 
-                        delegate: Item {
-                            id: widgetSlot
-                            required property var modelData
-                            visible: modelData.visible !== false
-                            implicitWidth: widgetLoader.item ? widgetLoader.item.implicitWidth : 0
-                            implicitHeight: widgetLoader.item ? widgetLoader.item.implicitHeight : 0
-                            Layout.fillWidth: modelData.id === "spacer"
-                            Layout.preferredWidth: implicitWidth
-                            Layout.preferredHeight: implicitHeight
-                            Layout.maximumWidth: modelData.id === "window" ? 320 : Infinity
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 15
+                        anchors.rightMargin: 15
+                        spacing: 10
 
-                            Loader {
-                                id: widgetLoader
-                                anchors.verticalCenter: parent.verticalCenter
-                                sourceComponent: root.widgetComponent(widgetSlot.modelData.id)
-                            }
+                        Row {
+                            spacing: 4
+                            Repeater {
+                                model: Hyprland.workspaces
+                                delegate: Rectangle {
+                                    id: compactWorkspace
+                                    required property var modelData
+                                    readonly property bool occupied: root.workspaceOccupied(modelData)
+                                    visible: occupied
+                                    width: occupied ? Math.max(22, compactWorkspaceText.implicitWidth + 12) : 0
+                                    height: 20
+                                    radius: 6
+                                    color: modelData.focused ? root.theme.accent : (compactWorkspaceMouse.containsMouse ? root.notch.foregroundMuted : root.notch.workspaceBackground)
+                                    Behavior on color { ColorAnimation { duration: 120 } }
 
-                            Binding {
-                                target: widgetLoader.item
-                                property: "widgetData"
-                                value: widgetSlot.modelData
-                                when: widgetLoader.item !== null
+                                    Text {
+                                        id: compactWorkspaceText
+                                        anchors.centerIn: parent
+                                        text: modelData.name
+                                        color: modelData.focused ? root.theme.onAccent : root.notch.foreground
+                                        font.family: root.theme.fontFamily
+                                        font.weight: modelData.focused ? Font.Bold : Font.Medium
+                                        font.pixelSize: root.theme.fontSizeSmall
+                                    }
+
+                                    MouseArea {
+                                        id: compactWorkspaceMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        onClicked: root.activateWorkspace(modelData)
+                                    }
+                                }
                             }
                         }
+
+                        Item { Layout.fillWidth: true }
+
+                        Text {
+                            text: Qt.formatDateTime(clock.date, root.notch.clockFormat || "ddd HH:mm")
+                            color: root.notch.foreground
+                            font.family: root.theme.fontFamily
+                            font.weight: Font.DemiBold
+                            font.pixelSize: root.theme.fontSizeNormal
+                        }
+                    }
+                }
+
+                Item {
+                    id: expandedContent
+                    anchors.fill: parent
+                    visible: notchWindow.expanded
+                    opacity: notchWindow.expanded ? 1 : 0
+                    Behavior on opacity {
+                        NumberAnimation { duration: Math.min(root.notch.animationDuration, 160); easing.type: Easing.OutCubic }
+                    }
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 18
+                        anchors.rightMargin: 18
+                        anchors.topMargin: 10
+                        anchors.bottomMargin: 14
+                        spacing: 8
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 12
+
+                            ColumnLayout {
+                                spacing: 0
+                                Text {
+                                    text: Qt.formatDateTime(clock.date, root.notch.dateFormat || "dddd d MMMM")
+                                    color: root.notch.foregroundMuted
+                                    font.family: root.theme.fontFamily
+                                    font.pixelSize: root.theme.fontSizeSmall
+                                }
+                                Text {
+                                    text: Qt.formatDateTime(clock.date, root.notch.largeTimeFormat || "HH:mm")
+                                    color: root.notch.foreground
+                                    font.family: root.theme.fontFamily
+                                    font.weight: Font.Bold
+                                    font.pixelSize: 30
+                                }
+                            }
+
+                            Item { Layout.fillWidth: true }
+
+                            ColumnLayout {
+                                visible: root.notch.showSystemStatus !== false
+                                spacing: 5
+                                Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+
+                                RowLayout {
+                                    spacing: 6
+                                    Rectangle {
+                                        width: 8
+                                        height: 8
+                                        radius: 4
+                                        color: root.networkConnected ? root.theme.success : root.theme.danger
+                                    }
+                                    Text {
+                                        text: root.networkText
+                                        color: root.notch.foreground
+                                        font.family: root.theme.fontFamily
+                                        font.pixelSize: root.theme.fontSizeSmall
+                                    }
+                                }
+
+                                Text {
+                                    visible: root.volumeAvailable
+                                    text: root.volumeText
+                                    color: root.notch.foregroundMuted
+                                    font.family: root.theme.fontFamily
+                                    font.pixelSize: root.theme.fontSizeSmall
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            height: 1
+                            color: root.notch.border
+                            opacity: 0.8
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+
+                            RowLayout {
+                                spacing: 5
+                                Repeater {
+                                    model: Hyprland.workspaces
+                                    delegate: Rectangle {
+                                        id: expandedWorkspace
+                                        required property var modelData
+                                        readonly property bool occupied: root.workspaceOccupied(modelData)
+                                        visible: occupied
+                                        Layout.preferredWidth: occupied ? Math.max(26, expandedWorkspaceText.implicitWidth + 14) : 0
+                                        Layout.preferredHeight: visible ? 24 : 0
+                                        radius: 8
+                                        color: modelData.focused ? root.theme.accent : (expandedWorkspaceMouse.containsMouse ? root.notch.foregroundMuted : root.notch.workspaceBackground)
+                                        Behavior on color { ColorAnimation { duration: 120 } }
+
+                                        Text {
+                                            id: expandedWorkspaceText
+                                            anchors.centerIn: parent
+                                            text: modelData.name
+                                            color: modelData.focused ? root.theme.onAccent : root.notch.foreground
+                                            font.family: root.theme.fontFamily
+                                            font.weight: modelData.focused ? Font.Bold : Font.Medium
+                                            font.pixelSize: root.theme.fontSizeNormal
+                                        }
+
+                                        MouseArea {
+                                            id: expandedWorkspaceMouse
+                                            anchors.fill: parent
+                                            hoverEnabled: true
+                                            onClicked: root.activateWorkspace(modelData)
+                                        }
+                                    }
+                                }
+                            }
+
+                            Item { Layout.fillWidth: true }
+
+                            RowLayout {
+                                visible: root.notch.showSystemStatus !== false
+                                spacing: 4
+                                Repeater {
+                                    model: SystemTray.items
+                                    delegate: Item {
+                                        required property var modelData
+                                        Layout.preferredWidth: 20
+                                        Layout.preferredHeight: 20
+
+                                        Image {
+                                            anchors.fill: parent
+                                            anchors.margins: 2
+                                            source: modelData.icon || ""
+                                            sourceSize: Qt.size(16, 16)
+                                            fillMode: Image.PreserveAspectFit
+                                            smooth: true
+                                            visible: status === Image.Ready
+                                        }
+
+                                        Text {
+                                            anchors.centerIn: parent
+                                            visible: !modelData.icon
+                                            text: (modelData.title || "?").charAt(0).toUpperCase()
+                                            color: root.notch.foregroundMuted
+                                            font.family: root.theme.fontFamily
+                                            font.pixelSize: root.theme.fontSizeSmall
+                                        }
+
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                                            onClicked: mouse => {
+                                                if (mouse.button === Qt.MiddleButton) {
+                                                    modelData.secondaryActivate();
+                                                } else {
+                                                    modelData.activate();
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                MouseArea {
+                    id: notchHoverArea
+                    anchors.fill: parent
+                    z: 100
+                    hoverEnabled: true
+                    acceptedButtons: Qt.NoButton
+                    onEntered: root.setNotchHover(notchWindow.modelData, true)
+                    onExited: root.setNotchHover(notchWindow.modelData, false)
+                    onWheel: wheel => {
+                        if (wheel.angleDelta.y < 0) root.switchWorkspaceByWheel(1);
+                        else if (wheel.angleDelta.y > 0) root.switchWorkspaceByWheel(-1);
                     }
                 }
             }

@@ -5,7 +5,7 @@ Try NixOS runs a NixOS virtual machine on Apple Silicon. This is what works in t
 ## What works
 
 - **Boot:** edk2 UEFI firmware starts systemd-boot from the ESP, which boots the NixOS generation from the ext4 root filesystem.
-- **Desktop:** after boot, Hyprland starts automatically as `nixos` with a lightweight Quickshell bar, wallpaper, status widgets and launcher. `sudo` works without a password.
+- **Desktop:** after boot, Hyprland starts automatically as `nixos` with a Quickshell top-center notch, wallpaper, status panel and launcher. The notch shows occupied workspaces and the time; hover expands it and click pins it open. `sudo` works without a password.
 - **Applications:** Firefox and Neovim are installed by default. Press **Command+Space** (`Super+Space`) for the application launcher.
 - **Terminal:** press **Command+Return** (`Super+Return`) to open `foot`, configured with JetBrainsMono Nerd Font. `nvim` is the default editor.
 - **Networking:** the guest uses DHCP through QEMU's virtual network.

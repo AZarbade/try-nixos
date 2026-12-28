@@ -12,38 +12,6 @@ DEFAULTS_PATH = AGENT_DIR / "defaults.json"
 GUIDE_PATH = AGENT_DIR / "AGENTS.md"
 HYPRLAND_TEMPLATE_PATH = AGENT_DIR.parent / "hyprland" / "hyprland.lua"
 
-WIDGET_IDS = [
-    "logo",
-    "divider",
-    "workspaces",
-    "spacer",
-    "window",
-    "network",
-    "volume",
-    "tray",
-    "clock",
-    "text",
-]
-
-KEYBINDING_ACTIONS = [
-    "terminal",
-    "launcher",
-    "close",
-    "exit",
-    "fullscreen",
-    "float",
-    "pseudo",
-    "split",
-    "focusLeft",
-    "focusRight",
-    "focusUp",
-    "focusDown",
-    "special",
-    "moveSpecial",
-    "workspaceModifier",
-    "moveWorkspaceModifier",
-]
-
 
 def _object(
     properties: dict[str, Any],
@@ -90,17 +58,27 @@ def _string(min_length: int = 0, max_length: int | None = None) -> dict[str, Any
     return value
 
 
-def build_schema() -> dict[str, Any]:
-    widget = _object(
-        {
-            "id": {"type": "string", "enum": WIDGET_IDS},
-            "visible": {"type": "boolean"},
-            "text": _string(max_length=200),
-            "format": _string(min_length=1, max_length=80),
-        },
-        required=["id"],
-    )
+KEYBINDING_ACTIONS = [
+    "terminal",
+    "launcher",
+    "close",
+    "exit",
+    "fullscreen",
+    "float",
+    "pseudo",
+    "split",
+    "focusLeft",
+    "focusRight",
+    "focusUp",
+    "focusDown",
+    "special",
+    "moveSpecial",
+    "workspaceModifier",
+    "moveWorkspaceModifier",
+]
 
+
+def build_schema() -> dict[str, Any]:
     keybindings: dict[str, Any] = {
         action: _string(min_length=1, max_length=120) for action in KEYBINDING_ACTIONS
     }
@@ -125,7 +103,7 @@ def build_schema() -> dict[str, Any]:
         "description": "Effective desktop configuration. The CLI also accepts partial objects and merges them over defaults.",
         "type": "object",
         "additionalProperties": False,
-        "required": ["schemaVersion", "theme", "wallpaper", "bar", "launcher", "windows", "keybindings"],
+        "required": ["schemaVersion", "theme", "wallpaper", "notch", "launcher", "windows", "keybindings"],
         "properties": {
             "schemaVersion": {"type": "integer", "const": 1},
             "theme": _object(
@@ -174,20 +152,26 @@ def build_schema() -> dict[str, Any]:
                     "orbOpacity": _number(0.0, 1.0),
                 }
             ),
-            "bar": _object(
+            "notch": _object(
                 {
-                    "position": {"type": "string", "enum": ["top", "bottom"]},
-                    "height": _integer(20, 120),
-                    "margin": _integer(0, 120),
-                    "spacing": _integer(0, 120),
+                    "enabled": {"type": "boolean"},
+                    "compactWidth": _integer(160, 600),
+                    "compactHeight": _integer(24, 80),
+                    "expandedWidth": _integer(240, 1000),
+                    "expandedHeight": _integer(100, 600),
+                    "cornerRadius": _integer(0, 40),
+                    "expandedCornerRadius": _integer(0, 60),
                     "background": _color(),
+                    "workspaceBackground": _color(),
                     "border": _color(),
-                    "logo": _string(max_length=80),
-                    "widgets": {
-                        "type": "array",
-                        "maxItems": 32,
-                        "items": widget,
-                    },
+                    "foreground": _color(),
+                    "foregroundMuted": _color(),
+                    "animationDuration": _integer(0, 1000),
+                    "clockFormat": _string(min_length=1, max_length=60),
+                    "dateFormat": _string(min_length=1, max_length=60),
+                    "largeTimeFormat": _string(min_length=1, max_length=60),
+                    "showSystemStatus": {"type": "boolean"},
+                    "hideInFullscreen": {"type": "boolean"},
                 }
             ),
             "launcher": _object(
@@ -443,25 +427,15 @@ def validate_config(config: Any, *, desktop_dir: Path | None = None) -> None:
             raise ValidationError(f"{path}.keys", f"duplicates {seen_chords[normalized]}: {item['keys']!r}")
         seen_chords[normalized] = f"{path}.keys"
 
-    widgets = config["bar"]["widgets"]
-    if widgets:
-        repeatable = {"spacer", "divider", "text"}
-        seen_ids = set()
-        for widget in widgets:
-            widget_id = widget["id"]
-            if widget_id not in repeatable:
-                if widget_id in seen_ids:
-                    raise ValidationError("$.bar.widgets", f"duplicate widget id {widget_id!r}")
-                seen_ids.add(widget_id)
-        for index, widget in enumerate(widgets):
-            if widget["id"] == "text" and not widget.get("text", "").strip():
-                raise ValidationError(f"$.bar.widgets[{index}].text", "is required for a text widget")
-            if widget["id"] == "clock" and "format" in widget and not widget["format"].strip():
-                raise ValidationError(f"$.bar.widgets[{index}].format", "must not be blank")
-            for field in ("text", "format"):
-                value = widget.get(field)
-                if isinstance(value, str) and ("\n" in value or "\r" in value):
-                    raise ValidationError(f"$.bar.widgets[{index}].{field}", "must be a single line")
+    notch = config["notch"]
+    if notch["expandedWidth"] < notch["compactWidth"]:
+        raise ValidationError("$.notch.expandedWidth", "must be at least compactWidth")
+    if notch["expandedHeight"] < notch["compactHeight"]:
+        raise ValidationError("$.notch.expandedHeight", "must be at least compactHeight")
+    for field in ("clockFormat", "dateFormat", "largeTimeFormat"):
+        value = notch[field]
+        if "\n" in value or "\r" in value:
+            raise ValidationError(f"$.notch.{field}", "must be a single line")
 
     wallpaper = config["wallpaper"]
     if wallpaper["kind"] == "image":

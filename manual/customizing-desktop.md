@@ -8,9 +8,9 @@ Open `foot` with **Command+Return** and install and run OpenCode as `nixos`. The
 
 Ask OpenCode for the change you want, such as:
 
-- “Make the accent purple and use larger bar text.”
-- “Move the bar to the bottom and hide the tray.”
-- “Use a dark solid wallpaper and put the clock on the left.”
+- “Make the accent purple and make the notch expanded panel wider.”
+- “Use a 24-hour clock without the weekday in the notch.”
+- “Use a dark solid wallpaper.”
 - “Change the terminal shortcut to Command+T.”
 
 The agent reads the schema, uses the CLI to validate and save the change, and reloads Quickshell and Hyprland.
@@ -25,7 +25,7 @@ try-nixos-desktop schema
 try-nixos-desktop show
 try-nixos-desktop set theme.accent '#cba6f7'
 try-nixos-desktop patch <<'JSON'
-{"bar":{"height":48},"wallpaper":{"kind":"solid","color":"#101820"}}
+{"notch":{"compactHeight":40,"expandedWidth":420},"wallpaper":{"kind":"solid","color":"#101820"}}
 JSON
 try-nixos-desktop validate
 try-nixos-desktop reload
@@ -34,9 +34,9 @@ try-nixos-desktop status
 
 `set` and `patch` validate, save, regenerate the Hyprland configuration and reload the desktop. Invalid values are rejected without changing the saved configuration.
 
-Supported structured settings cover theme colors, fonts and corner radius; solid, gradient and image wallpapers; bar position, height and widget order; launcher size and colors; Hyprland window gaps, borders, rounding, opacity, shadow and blur; and keybindings.
+Supported structured settings cover theme colors, fonts and corner radius; solid, gradient and image wallpapers; the top notch dimensions, colors, corner radii, clock/date formats, system status and fullscreen hiding; launcher size and colors; Hyprland window gaps, borders, rounding, opacity, shadow and blur; and keybindings.
 
-Supported bar widget IDs are `logo`, `divider`, `workspaces`, `spacer`, `window`, `network`, `volume`, `tray`, `clock` and `text`. The `bar.widgets` array defines order and visibility.
+The notch shows occupied workspaces and the clock at the top center of each screen. Hovering expands it, clicking pins it open, clicking outside or pressing Escape closes it, and the expanded panel shows workspace controls, date/time, network, volume and system tray. It hides while the focused workspace has a fullscreen window.
 
 ## Files and overlays
 
