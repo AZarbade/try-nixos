@@ -203,10 +203,10 @@ pip_sha256=71138adf1f4ca900cdb7d289c21b7494329f2332b6d85f0e1c42108c0384ed3e
 # The published bottle targets Tahoe; lowering only QEMU's target is insufficient.
 # Pin the commit behind 1.3.0, keeping the renderer source independent of its tag.
 virgl_commit=ca50e008863837e094747a69974dde3ae148aeaa
-virgl_source_root="virglrenderer-virglrenderer-1.3.0"
+virgl_source_root="virglrenderer-1.3.0"
 virgl_archive_name="$virgl_source_root.tar.gz"
 virgl_url="https://gitlab.freedesktop.org/virgl/virglrenderer/-/archive/$virgl_commit/$virgl_archive_name"
-virgl_sha256=56170f8caa1bb642a2624b649e3bcca095ec2834814e5c308efc8a85a709e4ce
+virgl_sha256=065bc56e89e6f631f96101cd62eba0748e48eb888b434edc86e89d05395e76f3
 # The tap's v1.0.42 tag moves when its CI changes, so pin the commit.
 virgl_tap_commit=e7daef144d249a38d6206153e6146539f893eae2
 virgl_tap_root="homebrew-virglrenderer-$virgl_tap_commit"
